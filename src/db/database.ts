@@ -1,12 +1,12 @@
 import Dexie, { type EntityTable } from 'dexie';
-import type { Idea, Project, Task, Transaction, WaitingItem } from '../types';
+import type { FinanceSettings, Idea, Project, Task, Transaction, WaitingItem } from '../types';
 
 export class ProjectHQDatabase extends Dexie {
   projects!: EntityTable<Project, 'id'>;
   tasks!: EntityTable<Task, 'id'>;
   ideas!: EntityTable<Idea, 'id'>;
   waiting!: EntityTable<WaitingItem, 'id'>;
-  transactions!: EntityTable<Transaction, 'id'>;
+  transactions!: EntityTable<Transaction, 'id'>;\n  financeSettings!: EntityTable<FinanceSettings, 'id'>;
 
   constructor() {
     super('ProjectHQ');
