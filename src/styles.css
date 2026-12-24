@@ -103,3 +103,5 @@
 .budget-settings input{width:100%;padding:11px 12px;border:1px solid #435575;border-radius:12px;background:#111725;color:var(--milk);font:inherit;font-size:14px}
 .budget-settings>small{font-size:10px;line-height:1.45;color:var(--muted)}
 @media(max-width:360px){.budget-small-grid{gap:7px}.budget-gauge{padding-left:5px;padding-right:5px}.gauge-amount{font-size:10px}}
+
+.gauge-surplus{fill:none;stroke:#b99be9;stroke-width:6;stroke-linecap:round;filter:drop-shadow(0 0 4px #b99be955)}
