@@ -1,0 +1,23 @@
+import Dexie, { type EntityTable } from 'dexie';
+import type { Idea, Project, Task, Transaction, WaitingItem } from '../types';
+
+export class ProjectHQDatabase extends Dexie {
+  projects!: EntityTable<Project, 'id'>;
+  tasks!: EntityTable<Task, 'id'>;
+  ideas!: EntityTable<Idea, 'id'>;
+  waiting!: EntityTable<WaitingItem, 'id'>;
+  transactions!: EntityTable<Transaction, 'id'>;
+
+  constructor() {
+    super('ProjectHQ');
+    this.version(1).stores({
+      projects: 'id, status, priority, updatedAt, deletedAt',
+      tasks: 'id, projectId, status, priority, dueDate, updatedAt, deletedAt',
+      ideas: 'id, projectId, category, status, updatedAt, deletedAt',
+      waiting: 'id, projectId, status, nextCheckAt, expectedAt, updatedAt, deletedAt',
+      transactions: 'id, projectId, type, status, date, updatedAt, deletedAt',
+    });
+  }
+}
+
+export const db = new ProjectHQDatabase();
