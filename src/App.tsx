@@ -7,6 +7,20 @@ import type {EntityKind,Project,Task,Idea,WaitingItem,Transaction} from './types
 type Page='home'|'projects'|'projectDetail'|'tasks'|'ideas'|'waiting'|'finance'|'more'|'settings'|'archive';
 type AnyRecord=Project|Task|Idea|WaitingItem|Transaction;
 type FormValues=Record<string,string>;
+type BudgetAccount='free'|'monthly'|'collection';
+const accountOptions:[string,string][]=[['free','Свободные средства'],['monthly','Месячный бюджет'],['collection','Бюджет коллекции']];
+function financeTotals(records:Transaction[],monthKey:string){
+ const paid=records.filter(t=>t.status==='paid');
+ const total=paid.filter(t=>t.type==='income'||t.type==='refund').reduce((n,t)=>n+t.amount,0)-paid.filter(t=>t.type==='expense'||t.type==='plannedExpense').reduce((n,t)=>n+t.amount,0);
+ const balance=(account:BudgetAccount,monthOnly=false)=>paid.reduce((n,t)=>{
+  if(monthOnly&&t.date.slice(0,7)!==monthKey)return n;
+  if(t.type==='income'||t.type==='refund')return n+((t.account||'free')===account?t.amount:0);
+  if(t.type==='expense'||t.type==='plannedExpense')return n-((t.account||((t.category||'').trim().toLocaleLowerCase('ru-RU')==='коллекция'?'collection':'monthly'))===account?t.amount:0);
+  if(t.type==='transfer')return n+((t.targetAccount||'free')===account?t.amount:0)-((t.account||'free')===account?t.amount:0);
+  return n;
+ },0);
+ return {total,free:balance('free'),monthly:balance('monthly',true),collection:balance('collection')};
+}
 const pageKinds:Record<string,EntityKind>={projects:'project',tasks:'task',ideas:'idea',waiting:'waiting',finance:'transaction'};
 const navItems:{id:Page;label:string;icon:typeof Home}[]=[{id:'home',label:'Главная',icon:Home},{id:'projects',label:'Проекты',icon:FolderKanban},{id:'tasks',label:'Задачи',icon:ListChecks},{id:'ideas',label:'Идеи',icon:Lightbulb},{id:'more',label:'Ещё',icon:Archive}];
 const statuses:Record<EntityKind,[string,string][]>={
@@ -17,9 +31,9 @@ const statuses:Record<EntityKind,[string,string][]>={
  transaction:[['planned','Запланировано'],['paid','Оплачено'],['cancelled','Отменено']]
 };
 const priorities:[string,string][]=[['low','Низкий'],['normal','Обычный'],['high','Высокий'],['critical','Критический']];
-const types:[string,string][]=[['plannedExpense','Плановый расход'],['expense','Расход'],['income','Доход'],['reserve','Резерв'],['refund','Возврат']];
+const types:[string,string][]=[['plannedExpense','Плановый расход'],['expense','Расход'],['income','Доход'],['transfer','Перевод'],['refund','Возврат']];
 const words:Record<string,string>={idea:'Идея',planned:'Запланирован',active:'Активен',paused:'На паузе',waiting:'Ожидает',completed:'Завершён',archived:'Архив',todo:'К выполнению',inProgress:'В работе',deferred:'Отложено',done:'Выполнено',new:'Новая',review:'На рассмотрении',promising:'Перспективная',converted:'Преобразована',rejected:'Отклонена',replied:'Ответ получен',remind:'Напомнить',overdue:'Просрочено',cancelled:'Отменено',plannedExpense:'Плановый расход',expense:'Расход',income:'Доход',reserve:'Резерв',refund:'Возврат',paid:'Оплачено'};
-function formDefaults(kind:EntityKind,record?:AnyRecord):FormValues{const r:any=record||{};return {title:r.title||'',description:r.description||'',category:r.category||'',status:r.status||(kind==='project'?'planned':kind==='task'?'todo':kind==='idea'?'new':kind==='waiting'?'waiting':'planned'),priority:r.priority||'normal',projectId:r.projectId||'',dueDate:r.dueDate||'',startDate:r.startDate||'',manualProgress:String(r.manualProgress??0),content:r.content||'',estimatedBudget:String(r.estimatedBudget??''),responsible:r.responsible||'',lastContactAt:r.lastContactAt||'',expectedAt:r.expectedAt||'',nextCheckAt:r.nextCheckAt||'',notes:r.notes||'',amount:String(r.amount??''),currency:r.currency||'RUB',type:r.type||'plannedExpense',date:r.date||new Date().toISOString().slice(0,10),comment:r.comment||''};}
+function formDefaults(kind:EntityKind,record?:AnyRecord):FormValues{const r:any=record||{};return {title:r.title||'',description:r.description||'',category:r.category||'',status:r.status||(kind==='project'?'planned':kind==='task'?'todo':kind==='idea'?'new':kind==='waiting'?'waiting':'planned'),priority:r.priority||'normal',projectId:r.projectId||'',dueDate:r.dueDate||'',startDate:r.startDate||'',manualProgress:String(r.manualProgress??0),content:r.content||'',estimatedBudget:String(r.estimatedBudget??''),responsible:r.responsible||'',lastContactAt:r.lastContactAt||'',expectedAt:r.expectedAt||'',nextCheckAt:r.nextCheckAt||'',notes:r.notes||'',amount:String(r.amount??''),currency:r.currency||'RUB',type:r.type||'plannedExpense',date:r.date||new Date().toISOString().slice(0,10),comment:r.comment||'',account:r.account||(r.category?.trim().toLocaleLowerCase('ru-RU')==='коллекция'?'collection':r.type==='income'?'free':'monthly'),targetAccount:r.targetAccount||'monthly'};}
 
 function App(){
  const [page,setPage]=useState<Page>('home');
@@ -62,17 +76,17 @@ function App(){
 function Heading({title,description,eyebrow='PROJECT HQ',action}:{title:string;description?:string;eyebrow?:string;action?:ReactNode}){return <div className="section-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1>{description&&<p>{description}</p>}</div>{action}</div>}
 function Stat({label,value,icon:Icon,tone='blue'}:{label:string;value:string|number;icon:typeof Home;tone?:string}){return <div className="stat-card"><div className={'stat-icon '+tone}><Icon size={18}/></div><div className="stat-value">{value}</div><div className="stat-label">{label}</div></div>}
 function Empty({title,description,action}:{title:string;description:string;action?:ReactNode}){return <div className="empty-state"><img className="empty-mascot" src="/azure-mascot.webp" alt="Azure"/><h3>{title}</h3><p>{description}</p>{action}</div>}
-function BudgetGauge({title,spent,limit,large=false,detail}:{title:string;spent:number;limit:number;large?:boolean;detail?:string}){
- const pct=limit>0?Math.min(100,Math.round(spent/limit*100)):0;
- const over=limit>0&&spent>limit;
+function BudgetGauge({title,remaining,limit,large=false,detail,overage=0}:{title:string;remaining:number;limit:number;large?:boolean;detail?:string;overage?:number}){
+ const pct=limit>0?Math.max(0,Math.min(100,Math.round(remaining/limit*100))):0;
+ const over=overage>0;
  return <div className={'budget-gauge '+(large?'budget-gauge-large':'')}>
   <div className="budget-gauge-title">{title}</div>
-  <svg className="gauge-svg" viewBox="0 0 180 104" role="img" aria-label={title+': '+money(spent)+(limit>0?' из '+money(limit):', лимит не задан')}>
+  <svg className="gauge-svg" viewBox="0 0 180 104" role="img" aria-label={title+': осталось '+money(remaining)+(limit>0?' из '+money(limit):', лимит не задан')}>
    <path className="gauge-track" d="M 18 90 A 72 72 0 0 1 162 90" pathLength="100"/>
    {limit>0&&<path className={'gauge-progress '+(over?'over':'')} d="M 18 90 A 72 72 0 0 1 162 90" pathLength="100" strokeDasharray={pct+' 100'}/>}
    <text className="gauge-percent" x="90" y="76" textAnchor="middle">{limit>0?pct+'%':'—'}</text>
   </svg>
-  <div className="gauge-amount">{money(spent)} <span>{limit>0?'/ '+money(limit):'/ лимит не задан'}</span></div>
+  <div className="gauge-amount">{money(remaining)} <span>{limit>0?'/ '+money(limit)+' осталось':'доступно'}</span></div>
   {detail&&<div className="gauge-detail">{detail}</div>}
  </div>;
 }
@@ -80,24 +94,18 @@ function Dashboard({data,budgetLimits,openTasks,late,onNavigate,onAdd,onEdit,onO
  const upcoming=data.tasks.filter(t=>t.status!=='done'&&t.dueDate).sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).slice(0,3);
  const planned=data.transactions.filter(t=>t.type==='plannedExpense'&&t.status==='planned').reduce((n,t)=>n+t.amount,0);
  const now=new Date(); const monthKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
- const isCounted=(t:Transaction)=>((['expense','plannedExpense'].includes(t.type)&&t.status==='paid')||(t.type==='plannedExpense'&&t.status==='planned'));
- const monthlyRows=data.transactions.filter(t=>isCounted(t)&&t.date.slice(0,7)===monthKey);
- const monthlySpent=monthlyRows.reduce((n,t)=>n+t.amount,0);
- const monthlyPaid=monthlyRows.filter(t=>t.status==='paid').reduce((n,t)=>n+t.amount,0);
- const monthlyPlanned=monthlyRows.filter(t=>t.status==='planned').reduce((n,t)=>n+t.amount,0);
- const monthlyDetail='Оплачено '+money(monthlyPaid)+' · в плане '+money(monthlyPlanned);
- const allSpent=data.transactions.filter(isCounted).reduce((n,t)=>n+t.amount,0);
- const collectionSpent=data.transactions.filter(t=>isCounted(t)&&t.category.trim().toLocaleLowerCase('ru-RU')==='коллекция').reduce((n,t)=>n+t.amount,0);
+ const finance=financeTotals(data.transactions,monthKey);
+ const monthlyDetail='Свободно '+money(finance.free)+' · общий остаток '+money(finance.total);
  const stats=[{label:'Активные проекты',value:data.projects.filter(p=>p.status==='active').length,icon:FolderKanban,page:'projects' as const},{label:'Открытые задачи',value:openTasks,icon:ListChecks,page:'tasks' as const},{label:'Проверить ожидания',value:late,icon:Clock3,page:'waiting' as const},{label:'Идеи',value:data.ideas.length,icon:Lightbulb,page:'ideas' as const}];
  const quick=[{label:'Проект',kind:'project' as const,icon:FolderKanban},{label:'Задача',kind:'task' as const,icon:ListChecks},{label:'Идея',kind:'idea' as const,icon:Lightbulb},{label:'Ожидание',kind:'waiting' as const,icon:Clock3},{label:'Финансы',kind:'transaction' as const,icon:Wallet}];
  return <><section className="welcome-card"><div className="welcome-copy"><div className="eyebrow">AZURE EDITION</div><h1>Привет! Я Azure ♡</h1><p>Разложим планы по полочкам? Начнём с самого важного.</p></div><img className="mascot" src="/azure-mascot.webp" alt="Azure, маскот Project HQ"/></section>
  <div className="stats-grid">{stats.map(s=>{const Icon=s.icon;return <button className="stat-card" key={s.page} onClick={()=>onNavigate(s.page)}><Icon className="stat-icon"/><div><strong>{s.value}</strong><span>{s.label}</span></div></button>})}</div>
  <section className="budget-section">
   <div className="section-heading"><h2>Бюджет</h2><button onClick={()=>onNavigate('finance')}>Настроить <ChevronRight size={15}/></button></div>
-  <BudgetGauge large title="Расходы за месяц" spent={monthlySpent} limit={budgetLimits.monthly} detail={monthlyDetail}/>
+  <BudgetGauge large title="Месячный бюджет" remaining={finance.monthly} limit={budgetLimits.monthly} detail={monthlyDetail}/>
   <div className="budget-small-grid">
-   <BudgetGauge title="Общий бюджет" spent={allSpent} limit={budgetLimits.overall}/>
-   <BudgetGauge title="Бюджет коллекции" spent={collectionSpent} limit={budgetLimits.collection}/>
+   <div className="budget-gauge"><div className="budget-gauge-title">Общий бюджет</div><div className="gauge-amount" style={{fontSize:22,margin:'24px 0 8px'}}>{money(finance.total)}</div><div className="gauge-detail">Финансовая подушка задаётся в финансах</div></div>
+   <BudgetGauge title="Бюджет коллекции" remaining={finance.collection} limit={budgetLimits.collection} overage={Math.max(0,finance.collection-budgetLimits.collection)} detail={finance.collection>budgetLimits.collection?'Мррр-запас '+money(finance.collection-budgetLimits.collection):'В пределах лимита'}/>
   </div>
  </section>
  <section className="quick-section"><div className="section-heading"><h2>Быстро добавить</h2><span>не потерять мысль</span></div><div className="quick-grid">{quick.map(q=>{const Icon=q.icon;return <button className="quick-action" key={q.kind} onClick={()=>onAdd(q.kind)}><Icon size={18}/><span>{q.label}</span></button>})}</div></section>
@@ -150,7 +158,7 @@ function RecordDialog({kind,record,projects,onClose,onSaved}:{kind:EntityKind;re
  if(kind==='task')p={...p,description:form.description,projectId:form.projectId||undefined,status:form.status,priority:form.priority,dueDate:form.dueDate||undefined,tags:(record as Task|undefined)?.tags||[],completedAt:form.status==='done'?new Date().toISOString():undefined};
  if(kind==='idea')p={...p,content:form.content,category:form.category,status:form.status,estimatedBudget:form.estimatedBudget?Number(form.estimatedBudget):undefined,projectId:form.projectId||undefined,links:(record as Idea|undefined)?.links||[]};
  if(kind==='waiting')p={...p,description:form.description,projectId:form.projectId||undefined,responsible:form.responsible,status:form.status,lastContactAt:form.lastContactAt||undefined,expectedAt:form.expectedAt||undefined,nextCheckAt:form.nextCheckAt||undefined,notes:form.notes};
- if(kind==='transaction')p={...p,projectId:form.projectId||undefined,amount:Number(form.amount)||0,currency:form.currency||'RUB',type:form.type,status:form.status,category:form.category,date:form.date,comment:form.comment};
+ if(kind==='transaction')p={...p,projectId:form.projectId||undefined,amount:Number(form.amount)||0,currency:form.currency||'RUB',type:form.type,status:form.status,category:form.category,date:form.date,comment:form.comment,account:form.type==='income'||form.type==='refund'?'free':form.account||'monthly',targetAccount:form.type==='transfer'?form.targetAccount:undefined};
  await saveRecord(kind,p);onSaved();
  }catch(e){setError(e instanceof Error?e.message:'Не удалось сохранить запись')}finally{setSaving(false)}};
  const field=(label:string,key:string,type='text',placeholder='')=><label className="form-field"><span>{label}</span><input type={type} value={form[key]||''} onChange={e=>set(key,e.target.value)} placeholder={placeholder}/></label>;
@@ -163,7 +171,7 @@ function RecordDialog({kind,record,projects,onClose,onSaved}:{kind:EntityKind;re
  {kind==='task'&&<>{select('Проект','projectId',projectOpts)}{select('Статус','status',statuses.task)}{select('Приоритет','priority',priorities)}{field('Срок','dueDate','date')}{area('Описание','description')}</>}
  {kind==='idea'&&<>{field('Категория','category','text','Направление идеи')}{select('Статус','status',statuses.idea)}{field('Оценка бюджета, ₽','estimatedBudget','number','0')}{select('Связанный проект','projectId',projectOpts)}{area('Содержание','content','Опиши задумку, ссылки и детали…')}</>}
  {kind==='waiting'&&<>{select('Проект','projectId',projectOpts)}{field('Кто должен ответить','responsible','text','Магазин, автор, доставка…')}{select('Статус','status',statuses.waiting)}{field('Последний контакт','lastContactAt','date')}{field('Ожидаемая дата','expectedAt','date')}{field('Следующая проверка','nextCheckAt','date')}{area('Описание','description')}{area('Заметки','notes')}</>}
- {kind==='transaction'&&<>{field('Название','title','text','Платёж, покупка, возврат…')}{field('Сумма','amount','number','0')}{select('Тип операции','type',types)}{select('Статус','status',form.type==='income'?[['planned','Запланирован'],['paid','Получено'],['cancelled','Отменено']]:form.type==='refund'?[['planned','Ожидается'],['paid','Возвращено'],['cancelled','Отменено']]:statuses.transaction)}{field('Категория','category','text','Покупки, работа, подписки…')}{field('Дата','date','date')}{select('Проект','projectId',projectOpts)}{field('Валюта','currency','text','RUB')}{area('Комментарий','comment')}</>}
+ {kind==='transaction'&&<>{field('Название','title','text','Платёж, покупка, возврат…')}{field('Сумма','amount','number','0')}{select('Тип операции','type',types)}{select('Статус','status',form.type==='income'?[['planned','Запланирован'],['paid','Получено'],['cancelled','Отменено']]:form.type==='refund'?[['planned','Ожидается'],['paid','Возвращено'],['cancelled','Отменено']]:statuses.transaction)}{(form.type==='expense'||form.type==='plannedExpense')&&select('Списать из бюджета','account',accountOptions)}{form.type==='transfer'&&<>{select('Откуда перевести','account',accountOptions)}{select('Куда перевести','targetAccount',accountOptions.filter(([v])=>v!==form.account))}</>}{field('Категория','category','text','Покупки, работа, подписки…')}{field('Дата','date','date')}{select('Проект','projectId',projectOpts)}{field('Валюта','currency','text','RUB')}{area('Комментарий','comment')}</>}
  </div>{error&&<p className="form-error">{error}</p>}<div className="dialog-actions"><button type="button" className="secondary-button" onClick={onClose}>Отмена</button><button className="primary-button" type="submit" disabled={saving}>{saving?'Сохраняю…':'Сохранить'}</button></div></form></div>;
 }
 export default App;
