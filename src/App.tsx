@@ -1,8 +1,8 @@
 import {useCallback,useEffect,useState,type FormEvent,type ReactNode} from 'react';
 import {Archive,ArrowDownToLine,ArrowUpFromLine,ArrowLeft,CalendarDays,CheckCircle2,ChevronRight,Clock3,FolderKanban,Home,Lightbulb,ListChecks,Pencil,Plus,Search,Settings,Trash2,Wallet,X} from 'lucide-react';
-import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecord,softDelete} from './lib/repository';
+import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecord,softDelete,getFinanceSettings,saveFinanceSettings,now} from './lib/repository';
 import {dateLabel,isPast,money} from './lib/format';
-import type {EntityKind,Project,Task,Idea,WaitingItem,Transaction} from './types';
+import type {EntityKind,Project,Task,Idea,WaitingItem,Transaction,FinanceSettings} from './types';
 
 type Page='home'|'projects'|'projectDetail'|'tasks'|'ideas'|'waiting'|'finance'|'more'|'settings'|'archive';
 type AnyRecord=Project|Task|Idea|WaitingItem|Transaction;
@@ -42,8 +42,9 @@ function App(){
  const [loading,setLoading]=useState(true),[search,setSearch]=useState(''),[dialog,setDialog]=useState<{kind:EntityKind;record?:AnyRecord}|null>(null),[toast,setToast]=useState(''),[selectedProjectId,setSelectedProjectId]=useState<string|null>(null);
  const [budgetLimits,setBudgetLimits]=useState<{monthly:number;overall:number;collection:number}>(()=>{try{const saved=localStorage.getItem('project-hq-budget-limits');return saved?{monthly:0,overall:0,collection:0,...JSON.parse(saved)}:{monthly:0,overall:0,collection:0}}catch{return {monthly:0,overall:0,collection:0}}});
  const [financialCushion,setFinancialCushion]=useState<number>(()=>{try{return Number(localStorage.getItem('project-hq-financial-cushion'))||0}catch{return 0}});
- useEffect(()=>{localStorage.setItem('project-hq-financial-cushion',String(financialCushion))},[financialCushion]);
- useEffect(()=>{localStorage.setItem('project-hq-budget-limits',JSON.stringify(budgetLimits))},[budgetLimits]);
+ const [financeSettingsLoaded,setFinanceSettingsLoaded]=useState(false);
+ useEffect(()=>{void getFinanceSettings().then(saved=>{if(saved){setBudgetLimits({monthly:saved.monthlyLimit,overall:0,collection:saved.collectionLimit});setFinancialCushion(saved.financialCushion)}setFinanceSettingsLoaded(true)}).catch(()=>setFinanceSettingsLoaded(true))},[]);
+ useEffect(()=>{localStorage.setItem('project-hq-financial-cushion',String(financialCushion));localStorage.setItem('project-hq-budget-limits',JSON.stringify(budgetLimits));if(financeSettingsLoaded){const stamp=now();const settings:FinanceSettings={id:'main',monthlyLimit:budgetLimits.monthly,collectionLimit:budgetLimits.collection,collectionBalance:0,monthlyBalance:0,freeBalance:0,financialCushion,currentMonth:new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'),updatedAt:stamp};void saveFinanceSettings(settings)}},[budgetLimits,financialCushion,financeSettingsLoaded]);
  const refresh=useCallback(async()=>{const [projects,tasks,ideas,waiting,transactions,deletedGroups]=await Promise.all([listActive<Project>('project'),listActive<Task>('task'),listActive<Idea>('idea'),listActive<WaitingItem>('waiting'),listActive<Transaction>('transaction'),Promise.all([listDeleted<Project>('project').then(rows=>rows.map(record=>({kind:'project' as const,record}))),listDeleted<Task>('task').then(rows=>rows.map(record=>({kind:'task' as const,record}))),listDeleted<Idea>('idea').then(rows=>rows.map(record=>({kind:'idea' as const,record}))),listDeleted<WaitingItem>('waiting').then(rows=>rows.map(record=>({kind:'waiting' as const,record}))),listDeleted<Transaction>('transaction').then(rows=>rows.map(record=>({kind:'transaction' as const,record})))])]);setData({projects,tasks,ideas,waiting,transactions,deleted:deletedGroups.flat()});setLoading(false)},[]);
  useEffect(()=>{void refresh()},[refresh]);
  useEffect(()=>{if(!toast)return;const t=window.setTimeout(()=>setToast(''),2400);return()=>window.clearTimeout(t)},[toast]);
