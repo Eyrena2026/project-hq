@@ -1,10 +1,10 @@
 import {useCallback,useEffect,useState,type FormEvent,type ReactNode} from 'react';
 import {Archive,ArrowDownToLine,ArrowUpFromLine,CalendarDays,CheckCircle2,ChevronRight,Clock3,FolderKanban,Home,Lightbulb,ListChecks,Plus,Search,Settings,Trash2,Wallet,X} from 'lucide-react';
-import {exportBackup,importBackup,listActive,saveRecord,softDelete} from './lib/repository';
+import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecord,softDelete} from './lib/repository';
 import {dateLabel,isPast,money} from './lib/format';
 import type {EntityKind,Project,Task,Idea,WaitingItem,Transaction} from './types';
 
-type Page='home'|'projects'|'tasks'|'ideas'|'waiting'|'finance'|'more'|'settings';
+type Page='home'|'projects'|'tasks'|'ideas'|'waiting'|'finance'|'more'|'settings'|'archive';
 type AnyRecord=Project|Task|Idea|WaitingItem|Transaction;
 type FormValues=Record<string,string>;
 const pageKinds:Record<string,EntityKind>={projects:'project',tasks:'task',ideas:'idea',waiting:'waiting',finance:'transaction'};
@@ -23,15 +23,15 @@ function formDefaults(kind:EntityKind,record?:AnyRecord):FormValues{const r:any=
 
 function App(){
  const [page,setPage]=useState<Page>('home');
- const [data,setData]=useState({projects:[] as Project[],tasks:[] as Task[],ideas:[] as Idea[],waiting:[] as WaitingItem[],transactions:[] as Transaction[]});
+ const [data,setData]=useState({projects:[] as Project[],tasks:[] as Task[],ideas:[] as Idea[],waiting:[] as WaitingItem[],transactions:[] as Transaction[],deleted:[] as {kind:EntityKind;record:AnyRecord}[]});
  const [loading,setLoading]=useState(true),[search,setSearch]=useState(''),[dialog,setDialog]=useState<{kind:EntityKind;record?:AnyRecord}|null>(null),[toast,setToast]=useState('');
- const refresh=useCallback(async()=>{const [projects,tasks,ideas,waiting,transactions]=await Promise.all([listActive<Project>('project'),listActive<Task>('task'),listActive<Idea>('idea'),listActive<WaitingItem>('waiting'),listActive<Transaction>('transaction')]);setData({projects,tasks,ideas,waiting,transactions});setLoading(false)},[]);
+ const refresh=useCallback(async()=>{const [projects,tasks,ideas,waiting,transactions,deletedGroups]=await Promise.all([listActive<Project>('project'),listActive<Task>('task'),listActive<Idea>('idea'),listActive<WaitingItem>('waiting'),listActive<Transaction>('transaction'),Promise.all([listDeleted<Project>('project').then(rows=>rows.map(record=>({kind:'project' as const,record}))),listDeleted<Task>('task').then(rows=>rows.map(record=>({kind:'task' as const,record}))),listDeleted<Idea>('idea').then(rows=>rows.map(record=>({kind:'idea' as const,record}))),listDeleted<WaitingItem>('waiting').then(rows=>rows.map(record=>({kind:'waiting' as const,record}))),listDeleted<Transaction>('transaction').then(rows=>rows.map(record=>({kind:'transaction' as const,record})))])]);setData({projects,tasks,ideas,waiting,transactions,deleted:deletedGroups.flat()});setLoading(false)},[]);
  useEffect(()=>{void refresh()},[refresh]);
  useEffect(()=>{if(!toast)return;const t=window.setTimeout(()=>setToast(''),2400);return()=>window.clearTimeout(t)},[toast]);
  const add=(kind:EntityKind)=>setDialog({kind});
  const edit=(kind:EntityKind,record:AnyRecord)=>setDialog({kind,record});
  const afterSave=async()=>{setDialog(null);await refresh();setToast('Сохранено')};
- const remove=async(kind:EntityKind,id:string)=>{if(!window.confirm('Переместить запись в корзину?'))return;await softDelete(kind,id);await refresh();setToast('Перемещено в корзину')};
+ const remove=async(kind:EntityKind,id:string)=>{if(!window.confirm('Переместить запись в корзину?'))return;await softDelete(kind,id);await refresh();setToast('Перемещено в корзину')}; const restore=async(kind:EntityKind,id:string)=>{await restoreRecord(kind,id);await refresh();setToast('Запись восстановлена')};
  const exportData=async()=>{const json=await exportBackup();const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='project-hq-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);setToast('Резервная копия создана')};
  const importData=async(file?:File)=>{if(!file)return;try{await importBackup(await file.text());await refresh();setToast('Резервная копия восстановлена')}catch(e){setToast(e instanceof Error?e.message:'Не удалось импортировать копию')}};
  const openTasks=data.tasks.filter(t=>t.status!=='done').length;
