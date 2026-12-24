@@ -108,7 +108,7 @@ function BudgetGauge({title,remaining,limit,large=false,detail,overage=0}:{title
    {limit>0&&<path className="gauge-progress" d="M 18 90 A 72 72 0 0 1 162 90" pathLength="100" strokeDasharray={pct+' 100'}/>} {overage>0&&<path className="gauge-surplus" d="M 25 90 A 65 65 0 0 1 155 90" pathLength="100" strokeDasharray={Math.min(100,overage/Math.max(1,limit)*100)+' 100'}/>} 
    <text className="gauge-percent" x="90" y="76" textAnchor="middle">{limit>0?pct+'%':'—'}</text>
   </svg>
-  <div className="gauge-amount">{money(remaining)} <span>{limit>0?'/ '+money(limit)+' осталось':'доступно'}</span></div>
+  <div className="gauge-amount">{money(remaining)} <span>{limit>0?'/ '+money(limit):'доступно'}</span></div>
   {detail&&<div className="gauge-detail">{detail}</div>}
  </div>;
 }
