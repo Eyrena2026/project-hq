@@ -82,7 +82,6 @@ function Stat({label,value,icon:Icon,tone='blue'}:{label:string;value:string|num
 function Empty({title,description,action}:{title:string;description:string;action?:ReactNode}){return <div className="empty-state"><img className="empty-mascot" src="/azure-mascot.webp" alt="Azure"/><h3>{title}</h3><p>{description}</p>{action}</div>}
 function BudgetGauge({title,remaining,limit,large=false,detail,overage=0}:{title:string;remaining:number;limit:number;large?:boolean;detail?:string;overage?:number}){
  const pct=limit>0?Math.max(0,Math.min(100,Math.round(remaining/limit*100))):0;
- const over=overage>0;
  return <div className={'budget-gauge '+(large?'budget-gauge-large':'')}>
   <div className="budget-gauge-title">{title}</div>
   <svg className="gauge-svg" viewBox="0 0 180 104" role="img" aria-label={title+': осталось '+money(remaining)+(limit>0?' из '+money(limit):', лимит не задан')}>
