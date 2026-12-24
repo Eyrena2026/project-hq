@@ -6,7 +6,8 @@ export class ProjectHQDatabase extends Dexie {
   tasks!: EntityTable<Task, 'id'>;
   ideas!: EntityTable<Idea, 'id'>;
   waiting!: EntityTable<WaitingItem, 'id'>;
-  transactions!: EntityTable<Transaction, 'id'>;\n  financeSettings!: EntityTable<FinanceSettings, 'id'>;
+  transactions!: EntityTable<Transaction, 'id'>;
+  financeSettings!: EntityTable<FinanceSettings, 'id'>;
 
   constructor() {
     super('ProjectHQ');
@@ -16,6 +17,14 @@ export class ProjectHQDatabase extends Dexie {
       ideas: 'id, projectId, category, status, updatedAt, deletedAt',
       waiting: 'id, projectId, status, nextCheckAt, expectedAt, updatedAt, deletedAt',
       transactions: 'id, projectId, type, status, date, updatedAt, deletedAt',
+    });
+    this.version(2).stores({
+      projects: 'id, status, priority, updatedAt, deletedAt',
+      tasks: 'id, projectId, status, priority, dueDate, updatedAt, deletedAt',
+      ideas: 'id, projectId, category, status, updatedAt, deletedAt',
+      waiting: 'id, projectId, status, nextCheckAt, expectedAt, updatedAt, deletedAt',
+      transactions: 'id, projectId, type, status, date, updatedAt, deletedAt',
+      financeSettings: 'id',
     });
   }
 }
