@@ -46,7 +46,7 @@ function App(){
    {page==='ideas'&&<ListPage kind="idea" title="Идеи" description="Банк задумок, ссылок и будущих направлений." records={data.ideas} search={search} setSearch={setSearch} onAdd={()=>add('idea')} onEdit={r=>edit('idea',r)} onDelete={id=>remove('idea',id)}/>}
    {page==='waiting'&&<ListPage kind="waiting" title="Ожидание" description="Заказы, ответы и внешние зависимости." records={data.waiting} search={search} setSearch={setSearch} onAdd={()=>add('waiting')} onEdit={r=>edit('waiting',r)} onDelete={id=>remove('waiting',id)}/>}
    {page==='finance'&&<FinancePage records={data.transactions} projects={data.projects} onAdd={()=>add('transaction')} onEdit={r=>edit('transaction',r)} onDelete={id=>remove('transaction',id)}/>}
-   {page==='more'&&<MorePage onFinance={()=>setPage('finance')} onSettings={()=>setPage('settings')} onArchive={()=>setPage('archive')} onExport={exportData}/ >}{page==='archive'&&<ArchivePage records={data.deleted} onRestore={restore}/ >}
+   {page==='more'&&<MorePage onFinance={()=>setPage('finance')} onSettings={()=>setPage('settings')} onArchive={()=>setPage('archive')} onExport={exportData}/>}{page==='archive'&&<ArchivePage records={data.deleted} onRestore={restore}/>}
    {page==='settings'&&<SettingsPage onExport={exportData} onImport={importData}/>}
   </>}</main>
   <button className="fab" onClick={()=>add(kind||'task')} aria-label="Добавить"><Plus size={23}/></button>
