@@ -10,14 +10,15 @@ type FormValues=Record<string,string>;
 type BudgetAccount='free'|'monthly'|'collection';
 const accountOptions:[string,string][]=[['free','Свободные средства'],['monthly','Месячный бюджет'],['collection','Бюджет коллекции']];
 function financeTotals(records:Transaction[],monthKey:string,monthlyLimit=0){
- const paid=records.filter(t=>t.status==='paid'&&t.type!=='plannedExpense').sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt.localeCompare(b.createdAt));
+ const paid=records.filter(t=>t.status==='paid'&&t.type!=='plannedExpense').sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||'').localeCompare(b.createdAt||''));
  const firstMonth=paid.length?paid[0].date.slice(0,7):monthKey;
  let free=0,monthly=0,collection=0,total=0,activeMonth=firstMonth;
  const moveToMonth=(nextMonth:string)=>{
   while(activeMonth<nextMonth){
    free+=Math.max(0,monthly);monthly=0;
    const [year,month]=activeMonth.split('-').map(Number);
-   activeMonth=new Date(year,month,1).toISOString().slice(0,7);
+   const nextYear=month===12?year+1:year,nextMonth=month===12?1:month+1;
+   activeMonth=nextYear+'-'+String(nextMonth).padStart(2,'0');
    const allocation=Math.min(Math.max(0,monthlyLimit),Math.max(0,free));
    free-=allocation;monthly=allocation;
   }
@@ -62,7 +63,7 @@ function App(){
  const [financialCushion,setFinancialCushion]=useState<number>(()=>{try{return Number(localStorage.getItem('project-hq-financial-cushion'))||0}catch{return 0}});
  const [financeSettingsLoaded,setFinanceSettingsLoaded]=useState(false);
  useEffect(()=>{void getFinanceSettings().then(saved=>{if(saved){setBudgetLimits({monthly:saved.monthlyLimit,overall:0,collection:saved.collectionLimit});setFinancialCushion(saved.financialCushion)}setFinanceSettingsLoaded(true)}).catch(()=>setFinanceSettingsLoaded(true))},[]);
- useEffect(()=>{localStorage.setItem('project-hq-financial-cushion',String(financialCushion));localStorage.setItem('project-hq-budget-limits',JSON.stringify(budgetLimits));if(financeSettingsLoaded){const stamp=now();const settings:FinanceSettings={id:'main',monthlyLimit:budgetLimits.monthly,collectionLimit:budgetLimits.collection,collectionBalance:0,monthlyBalance:0,freeBalance:0,financialCushion,currentMonth:new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'),updatedAt:stamp};void saveFinanceSettings(settings)}},[budgetLimits,financialCushion,financeSettingsLoaded]);
+ useEffect(()=>{localStorage.setItem('project-hq-financial-cushion',String(financialCushion));localStorage.setItem('project-hq-budget-limits',JSON.stringify(budgetLimits));if(financeSettingsLoaded){const stamp=now();const settings:FinanceSettings={id:'main',monthlyLimit:budgetLimits.monthly,collectionLimit:budgetLimits.collection,collectionBalance:financeTotals(data.transactions,new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'),budgetLimits.monthly).collection,monthlyBalance:financeTotals(data.transactions,new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'),budgetLimits.monthly).monthly,freeBalance:financeTotals(data.transactions,new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'),budgetLimits.monthly).free,financialCushion,currentMonth:new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'),updatedAt:stamp};void saveFinanceSettings(settings)}},[budgetLimits,financialCushion,financeSettingsLoaded,data.transactions]);
  const refresh=useCallback(async()=>{const [projects,tasks,ideas,waiting,transactions,deletedGroups]=await Promise.all([listActive<Project>('project'),listActive<Task>('task'),listActive<Idea>('idea'),listActive<WaitingItem>('waiting'),listActive<Transaction>('transaction'),Promise.all([listDeleted<Project>('project').then(rows=>rows.map(record=>({kind:'project' as const,record}))),listDeleted<Task>('task').then(rows=>rows.map(record=>({kind:'task' as const,record}))),listDeleted<Idea>('idea').then(rows=>rows.map(record=>({kind:'idea' as const,record}))),listDeleted<WaitingItem>('waiting').then(rows=>rows.map(record=>({kind:'waiting' as const,record}))),listDeleted<Transaction>('transaction').then(rows=>rows.map(record=>({kind:'transaction' as const,record})))])]);setData({projects,tasks,ideas,waiting,transactions,deleted:deletedGroups.flat()});setLoading(false)},[]);
  useEffect(()=>{void refresh()},[refresh]);
  useEffect(()=>{if(!toast)return;const t=window.setTimeout(()=>setToast(''),2400);return()=>window.clearTimeout(t)},[toast]);
