@@ -1,5 +1,5 @@
 import { db } from '../db/database';
-import type { BaseRecord, EntityKind } from '../types';
+import type { BaseRecord, EntityKind, FinanceSettings } from '../types';
 
 const tableFor = (kind: EntityKind) => {
   switch (kind) {
@@ -72,4 +72,12 @@ export async function importBackup(json: string): Promise<void> {
       db.financeSettings.bulkPut(financeSettings as never[]),
     ]);
   });
+}
+
+export async function getFinanceSettings(): Promise<FinanceSettings | undefined> {
+  return db.financeSettings.get('main');
+}
+
+export async function saveFinanceSettings(settings: FinanceSettings): Promise<void> {
+  await db.financeSettings.put({ ...settings, updatedAt: now() });
 }
