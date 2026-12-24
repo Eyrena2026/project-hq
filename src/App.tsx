@@ -9,18 +9,33 @@ type AnyRecord=Project|Task|Idea|WaitingItem|Transaction;
 type FormValues=Record<string,string>;
 type BudgetAccount='free'|'monthly'|'collection';
 const accountOptions:[string,string][]=[['free','Свободные средства'],['monthly','Месячный бюджет'],['collection','Бюджет коллекции']];
-function financeTotals(records:Transaction[],monthKey:string){
- const paid=records.filter(t=>t.status==='paid');
- const total=paid.filter(t=>t.type==='income'||t.type==='refund').reduce((n,t)=>n+t.amount,0)-paid.filter(t=>t.type==='expense'||t.type==='plannedExpense').reduce((n,t)=>n+t.amount,0);
- const balance=(account:BudgetAccount,monthOnly=false)=>paid.reduce((n,t)=>{
-  if(monthOnly&&t.date.slice(0,7)!==monthKey)return n;
-  if(t.type==='income'||t.type==='refund')return n+((t.account||'free')===account?t.amount:0);
-  if(t.type==='expense'||t.type==='plannedExpense')return n-((t.account||((t.category||'').trim().toLocaleLowerCase('ru-RU')==='коллекция'?'collection':'monthly'))===account?t.amount:0);
-  if(t.type==='transfer')return n+((t.targetAccount||'free')===account?t.amount:0)-((t.account||'free')===account?t.amount:0);
-  return n;
- },0);
- const monthly=balance('monthly',true),collection=balance('collection');
- return {total,free:total-monthly-collection,monthly,collection};
+function financeTotals(records:Transaction[],monthKey:string,monthlyLimit=0){
+ const paid=records.filter(t=>t.status==='paid'&&t.type!=='plannedExpense').sort((a,b)=>a.date.localeCompare(b.date)||a.createdAt.localeCompare(b.createdAt));
+ const firstMonth=paid.length?paid[0].date.slice(0,7):monthKey;
+ let free=0,monthly=0,collection=0,total=0,activeMonth=firstMonth;
+ const moveToMonth=(nextMonth:string)=>{
+  if(nextMonth===activeMonth)return;
+  free+=Math.max(0,monthly);monthly=0;activeMonth=nextMonth;
+  const allocation=Math.min(Math.max(0,monthlyLimit),Math.max(0,free));
+  free-=allocation;monthly=allocation;
+ };
+ for(const t of paid){
+  const transactionMonth=t.date.slice(0,7);
+  if(transactionMonth>activeMonth)moveToMonth(transactionMonth);
+  const amount=Math.max(0,Number(t.amount)||0);
+  const legacyAccount:BudgetAccount=(t.category||'').trim().toLocaleLowerCase('ru-RU')==='коллекция'?'collection':'monthly';
+  const account=(t.account||legacyAccount) as BudgetAccount;
+  if(t.type==='income'){free+=amount;total+=amount;}
+  else if(t.type==='refund'){const destination=(t.account||'free') as BudgetAccount;if(destination==='free')free+=amount;else if(destination==='monthly')monthly+=amount;else collection+=amount;total+=amount;}
+  else if(t.type==='expense'){if(account==='free')free-=amount;else if(account==='monthly')monthly-=amount;else collection-=amount;total-=amount;}
+  else if(t.type==='transfer'){
+   const source=(t.account||'free') as BudgetAccount,destination=(t.targetAccount||'monthly') as BudgetAccount;
+   if(source==='free')free-=amount;else if(source==='monthly')monthly-=amount;else collection-=amount;
+   if(destination==='free')free+=amount;else if(destination==='monthly')monthly+=amount;else collection+=amount;
+  }
+ }
+ if(activeMonth<monthKey)moveToMonth(monthKey);
+ return {total,free,monthly,collection};
 }
 const pageKinds:Record<string,EntityKind>={projects:'project',tasks:'task',ideas:'idea',waiting:'waiting',finance:'transaction'};
 const navItems:{id:Page;label:string;icon:typeof Home}[]=[{id:'home',label:'Главная',icon:Home},{id:'projects',label:'Проекты',icon:FolderKanban},{id:'tasks',label:'Задачи',icon:ListChecks},{id:'ideas',label:'Идеи',icon:Lightbulb},{id:'more',label:'Ещё',icon:Archive}];
@@ -97,7 +112,7 @@ function Dashboard({data,budgetLimits,financialCushion,openTasks,late,onNavigate
  const upcoming=data.tasks.filter(t=>t.status!=='done'&&t.dueDate).sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).slice(0,3);
  const planned=data.transactions.filter(t=>t.type==='plannedExpense'&&t.status==='planned').reduce((n,t)=>n+t.amount,0);
  const now=new Date(); const monthKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
- const finance=financeTotals(data.transactions,monthKey);
+ const finance=financeTotals(data.transactions,monthKey,budgetLimits.monthly);
  const monthlyDetail='Свободно '+money(finance.free)+' · общий остаток '+money(finance.total);
  const stats=[{label:'Активные проекты',value:data.projects.filter(p=>p.status==='active').length,icon:FolderKanban,page:'projects' as const},{label:'Открытые задачи',value:openTasks,icon:ListChecks,page:'tasks' as const},{label:'Проверить ожидания',value:late,icon:Clock3,page:'waiting' as const},{label:'Идеи',value:data.ideas.length,icon:Lightbulb,page:'ideas' as const}];
  const quick=[{label:'Проект',kind:'project' as const,icon:FolderKanban},{label:'Задача',kind:'task' as const,icon:ListChecks},{label:'Идея',kind:'idea' as const,icon:Lightbulb},{label:'Ожидание',kind:'waiting' as const,icon:Clock3},{label:'Финансы',kind:'transaction' as const,icon:Wallet}];
@@ -128,7 +143,7 @@ function ListPage({kind,title,description,records,search,setSearch,onAdd,onEdit,
  return <><Heading title={title} description={description}/><div className="page-toolbar"><SearchField value={search} onChange={setSearch}/><button className="primary-button" onClick={onAdd}><Plus size={17}/>Добавить</button></div>{filtered.length?<div className="entity-list">{filtered.map(r=><article className="entity-card" key={r.id}><button className="entity-main-button" onClick={()=>onOpen?onOpen(r):onEdit(r)}><div className="entity-top"><span className="record-icon">{kind==='project'?<FolderKanban size={18}/>:kind==='task'?<ListChecks size={18}/>:kind==='idea'?<Lightbulb size={18}/>:kind==='waiting'?<Clock3 size={18}/>:<Wallet size={18}/>}</span><span className="entity-copy"><b>{r.title}</b><small>{projects.find(p=>p.id===r.projectId)?.title||r.category||r.responsible||'Общее'}</small></span><span className="badge">{words[r.status]||r.status}</span></div>{(r.description||r.content||r.notes)&&<p className="entity-description">{r.description||r.content||r.notes}</p>}<div className="entity-meta"><span>{r.dueDate?dateLabel(r.dueDate):r.date?dateLabel(r.date):r.nextCheckAt?'Проверка: '+dateLabel(r.nextCheckAt):''}</span>{r.priority&&<span>{words[r.priority]||r.priority}</span>}{kind==='transaction'&&<strong>{money(r.amount,r.currency)}</strong>}</div></button><button className="delete-mini" onClick={()=>onDelete(r.id)} aria-label="В корзину"><Trash2 size={14}/></button></article>)}</div>:<Empty title={search?'Ничего не найдено':'Здесь пока пусто'} description={search?'Попробуй другой запрос.':'Добавь первую запись, чтобы начать.'} action={!search&&<button className="primary-button small" onClick={onAdd}><Plus size={15}/>Добавить</button>}/>}</>;
 }
 function FinancePage({records,projects,budgetLimits,financialCushion,onCushionChange,onBudgetChange,onAdd,onEdit,onDelete}:{records:Transaction[];projects:Project[];budgetLimits:{monthly:number;overall:number;collection:number};financialCushion:number;onCushionChange:(v:number)=>void;onBudgetChange:(v:{monthly:number;overall:number;collection:number})=>void;onAdd:()=>void;onEdit:(r:Transaction)=>void;onDelete:(id:string)=>void}){
- const planned=records.filter(t=>t.type==='plannedExpense'&&t.status==='planned').reduce((n,t)=>n+t.amount,0); const now=new Date(); const finance=financeTotals(records,now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'));
+ const planned=records.filter(t=>t.type==='plannedExpense'&&t.status==='planned').reduce((n,t)=>n+t.amount,0); const now=new Date(); const finance=financeTotals(records,now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),budgetLimits.monthly);
  const setLimit=(key:'monthly'|'overall'|'collection',value:string)=>onBudgetChange({...budgetLimits,[key]:Math.max(0,Number(value)||0)});
  return <><Heading eyebrow="КОНТРОЛЬ БЮДЖЕТА" title="Финансы" description="Планируй платежи и фиксируй фактические суммы."/>
  <section className="budget-settings">
@@ -161,7 +176,7 @@ function RecordDialog({kind,record,projects,onClose,onSaved}:{kind:EntityKind;re
  if(kind==='task')p={...p,description:form.description,projectId:form.projectId||undefined,status:form.status,priority:form.priority,dueDate:form.dueDate||undefined,tags:(record as Task|undefined)?.tags||[],completedAt:form.status==='done'?new Date().toISOString():undefined};
  if(kind==='idea')p={...p,content:form.content,category:form.category,status:form.status,estimatedBudget:form.estimatedBudget?Number(form.estimatedBudget):undefined,projectId:form.projectId||undefined,links:(record as Idea|undefined)?.links||[]};
  if(kind==='waiting')p={...p,description:form.description,projectId:form.projectId||undefined,responsible:form.responsible,status:form.status,lastContactAt:form.lastContactAt||undefined,expectedAt:form.expectedAt||undefined,nextCheckAt:form.nextCheckAt||undefined,notes:form.notes};
- if(kind==='transaction')p={...p,projectId:form.projectId||undefined,amount:Number(form.amount)||0,currency:form.currency||'RUB',type:form.type,status:form.status,category:form.category,date:form.date,comment:form.comment,account:form.type==='income'||form.type==='refund'?'free':form.account||'monthly',targetAccount:form.type==='transfer'?form.targetAccount:undefined};
+ if(kind==='transaction')p={...p,projectId:form.projectId||undefined,amount:Number(form.amount)||0,currency:form.currency||'RUB',type:form.type,status:form.status,category:form.category,date:form.date,comment:form.comment,account:form.type==='income'?'free':form.account||'monthly',targetAccount:form.type==='transfer'?form.targetAccount:undefined};
  await saveRecord(kind,p);onSaved();
  }catch(e){setError(e instanceof Error?e.message:'Не удалось сохранить запись')}finally{setSaving(false)}};
  const field=(label:string,key:string,type='text',placeholder='')=><label className="form-field"><span>{label}</span><input type={type} value={form[key]||''} onChange={e=>set(key,e.target.value)} placeholder={placeholder}/></label>;
@@ -174,7 +189,7 @@ function RecordDialog({kind,record,projects,onClose,onSaved}:{kind:EntityKind;re
  {kind==='task'&&<>{select('Проект','projectId',projectOpts)}{select('Статус','status',statuses.task)}{select('Приоритет','priority',priorities)}{field('Срок','dueDate','date')}{area('Описание','description')}</>}
  {kind==='idea'&&<>{field('Категория','category','text','Направление идеи')}{select('Статус','status',statuses.idea)}{field('Оценка бюджета, ₽','estimatedBudget','number','0')}{select('Связанный проект','projectId',projectOpts)}{area('Содержание','content','Опиши задумку, ссылки и детали…')}</>}
  {kind==='waiting'&&<>{select('Проект','projectId',projectOpts)}{field('Кто должен ответить','responsible','text','Магазин, автор, доставка…')}{select('Статус','status',statuses.waiting)}{field('Последний контакт','lastContactAt','date')}{field('Ожидаемая дата','expectedAt','date')}{field('Следующая проверка','nextCheckAt','date')}{area('Описание','description')}{area('Заметки','notes')}</>}
- {kind==='transaction'&&<>{field('Название','title','text','Платёж, покупка, возврат…')}{field('Сумма','amount','number','0')}{select('Тип операции','type',types)}{select('Статус','status',form.type==='income'?[['planned','Запланирован'],['paid','Получено'],['cancelled','Отменено']]:form.type==='refund'?[['planned','Ожидается'],['paid','Возвращено'],['cancelled','Отменено']]:statuses.transaction)}{(form.type==='expense'||form.type==='plannedExpense')&&select('Списать из бюджета','account',accountOptions)}{form.type==='transfer'&&<>{select('Откуда перевести','account',accountOptions)}{select('Куда перевести','targetAccount',accountOptions.filter(([v])=>v!==form.account))}</>}{field('Категория','category','text','Покупки, работа, подписки…')}{field('Дата','date','date')}{select('Проект','projectId',projectOpts)}{field('Валюта','currency','text','RUB')}{area('Комментарий','comment')}</>}
+ {kind==='transaction'&&<>{field('Название','title','text','Платёж, покупка, возврат…')}{field('Сумма','amount','number','0')}{select('Тип операции','type',types)}{select('Статус','status',form.type==='income'?[['planned','Запланирован'],['paid','Получено'],['cancelled','Отменено']]:form.type==='refund'?[['planned','Ожидается'],['paid','Возвращено'],['cancelled','Отменено']]:statuses.transaction)}{(form.type==='expense'||form.type==='plannedExpense'||form.type==='refund')&&select(form.type==='refund'?'Вернуть в бюджет':'Списать из бюджета','account',accountOptions)}{form.type==='transfer'&&<>{select('Откуда перевести','account',accountOptions)}{select('Куда перевести','targetAccount',accountOptions.filter(([v])=>v!==form.account))}</>}{field('Категория','category','text','Покупки, работа, подписки…')}{field('Дата','date','date')}{select('Проект','projectId',projectOpts)}{field('Валюта','currency','text','RUB')}{area('Комментарий','comment')}</>}
  </div>{error&&<p className="form-error">{error}</p>}<div className="dialog-actions"><button type="button" className="secondary-button" onClick={onClose}>Отмена</button><button className="primary-button" type="submit" disabled={saving}>{saving?'Сохраняю…':'Сохранить'}</button></div></form></div>;
 }
 export default App;
