@@ -55,7 +55,7 @@ export async function exportBackup(): Promise<string> {
   const [projects, tasks, ideas, waiting, transactions] = await Promise.all([
     db.projects.toArray(), db.tasks.toArray(), db.ideas.toArray(), db.waiting.toArray(), db.transactions.toArray(),
   ]);
-  return JSON.stringify({ format: 'project-hq-backup', version: 1, exportedAt: now(), data: { projects, tasks, ideas, waiting, transactions } }, null, 2);
+  const financeSettings = await db.financeSettings.toArray();\n  return JSON.stringify({ format: 'project-hq-backup', version: 2, exportedAt: now(), data: { projects, tasks, ideas, waiting, transactions, financeSettings } }, null, 2);
 }
 
 export async function importBackup(json: string): Promise<void> {
@@ -67,7 +67,7 @@ export async function importBackup(json: string): Promise<void> {
   await db.transaction('rw', db.projects, db.tasks, db.ideas, db.waiting, db.transactions, async () => {
     await Promise.all([
       db.projects.bulkPut(projects as never[]), db.tasks.bulkPut(tasks as never[]), db.ideas.bulkPut(ideas as never[]),
-      db.waiting.bulkPut(waiting as never[]), db.transactions.bulkPut(transactions as never[]),
+      db.waiting.bulkPut(waiting as never[]), db.transactions.bulkPut(transactions as never[]),\n      db.financeSettings.bulkPut(financeSettings as never[]),
     ]);
   });
 }
