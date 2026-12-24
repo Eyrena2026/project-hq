@@ -14,10 +14,13 @@ function financeTotals(records:Transaction[],monthKey:string,monthlyLimit=0){
  const firstMonth=paid.length?paid[0].date.slice(0,7):monthKey;
  let free=0,monthly=0,collection=0,total=0,activeMonth=firstMonth;
  const moveToMonth=(nextMonth:string)=>{
-  if(nextMonth===activeMonth)return;
-  free+=Math.max(0,monthly);monthly=0;activeMonth=nextMonth;
-  const allocation=Math.min(Math.max(0,monthlyLimit),Math.max(0,free));
-  free-=allocation;monthly=allocation;
+  while(activeMonth<nextMonth){
+   free+=Math.max(0,monthly);monthly=0;
+   const [year,month]=activeMonth.split('-').map(Number);
+   activeMonth=new Date(year,month,1).toISOString().slice(0,7);
+   const allocation=Math.min(Math.max(0,monthlyLimit),Math.max(0,free));
+   free-=allocation;monthly=allocation;
+  }
  };
  for(const t of paid){
   const transactionMonth=t.date.slice(0,7);
@@ -88,7 +91,7 @@ function App(){
   </>}</main>
   <button className="fab" onClick={()=>add(kind||'task')} aria-label="Добавить"><Plus size={23}/></button>
   <nav className="bottom-nav">{navItems.map(n=>{const Icon=n.icon;return <button key={n.id} className={'nav-item '+(page===n.id||(n.id==='more'&&(page==='archive'||page==='settings'||page==='finance'||page==='waiting'))?'active':'')} onClick={()=>{setPage(n.id);setSearch('')}}><Icon size={19}/><span>{n.label}</span></button>})}</nav>
-  {dialog&&<RecordDialog kind={dialog.kind} record={dialog.record} projects={data.projects} onClose={()=>setDialog(null)} onSaved={afterSave}/>}
+  {dialog&&<RecordDialog kind={dialog.kind} record={dialog.record} projects={data.projects} transactions={data.transactions} monthlyLimit={budgetLimits.monthly} onClose={()=>setDialog(null)} onSaved={afterSave}/>}
   {toast&&<div className="toast"><CheckCircle2 size={16}/>{toast}</div>}
  </div>;
 }
@@ -165,7 +168,7 @@ function ArchivePage({records,onRestore}:{records:{kind:EntityKind;record:AnyRec
 function SettingsPage({onExport,onImport}:{onExport:()=>void;onImport:(f?:File)=>void}){
  return <><Heading title="Настройки" description="Резервные копии и хранение данных."/><div className="settings-card"><div className="settings-icon"><ArrowDownToLine size={20}/></div><div className="settings-copy"><b>Резервная копия</b><small>Все проекты, задачи, идеи, ожидания и финансы в JSON.</small></div><button className="secondary-button" onClick={onExport}>Экспорт</button></div><label className="settings-card import-card"><div className="settings-icon"><ArrowUpFromLine size={20}/></div><div className="settings-copy"><b>Восстановление</b><small>Импортировать ранее созданную копию.</small></div><span className="secondary-button">Импорт</span><input type="file" accept="application/json,.json" onChange={e=>onImport(e.target.files?.[0])} hidden/></label><div className="settings-info"><div><span>Хранение</span><b>Локально на устройстве</b></div><div><span>Сеть</span><b>Не требуется для работы с данными</b></div><div><span>Версия</span><b>0.1.0 · MVP</b></div></div><p className="subtle-note">Перед очисткой данных приложения сохрани резервную копию отдельно.</p></>;
 }
-function RecordDialog({kind,record,projects,onClose,onSaved}:{kind:EntityKind;record?:AnyRecord;projects:Project[];onClose:()=>void;onSaved:()=>void}){
+function RecordDialog({kind,record,projects,transactions,monthlyLimit,onClose,onSaved}:{kind:EntityKind;record?:AnyRecord;projects:Project[];transactions:Transaction[];monthlyLimit:number;onClose:()=>void;onSaved:()=>void}){
  const [form,setForm]=useState<FormValues>(()=>formDefaults(kind,record)),[saving,setSaving]=useState(false),[error,setError]=useState('');
  const title=kind==='project'?'Проект':kind==='task'?'Задача':kind==='idea'?'Идея':kind==='waiting'?'Ожидание':'Финансовая операция';
  const set=(key:string,value:string)=>setForm(p=>({...p,[key]:value}));
@@ -176,7 +179,18 @@ function RecordDialog({kind,record,projects,onClose,onSaved}:{kind:EntityKind;re
  if(kind==='task')p={...p,description:form.description,projectId:form.projectId||undefined,status:form.status,priority:form.priority,dueDate:form.dueDate||undefined,tags:(record as Task|undefined)?.tags||[],completedAt:form.status==='done'?new Date().toISOString():undefined};
  if(kind==='idea')p={...p,content:form.content,category:form.category,status:form.status,estimatedBudget:form.estimatedBudget?Number(form.estimatedBudget):undefined,projectId:form.projectId||undefined,links:(record as Idea|undefined)?.links||[]};
  if(kind==='waiting')p={...p,description:form.description,projectId:form.projectId||undefined,responsible:form.responsible,status:form.status,lastContactAt:form.lastContactAt||undefined,expectedAt:form.expectedAt||undefined,nextCheckAt:form.nextCheckAt||undefined,notes:form.notes};
- if(kind==='transaction')p={...p,projectId:form.projectId||undefined,amount:Number(form.amount)||0,currency:form.currency||'RUB',type:form.type,status:form.status,category:form.category,date:form.date,comment:form.comment,account:form.type==='income'?'free':form.account||'monthly',targetAccount:form.type==='transfer'?form.targetAccount:undefined};
+ if(kind==='transaction'){
+  p={...p,projectId:form.projectId||undefined,amount:Number(form.amount)||0,currency:form.currency||'RUB',type:form.type,status:form.status,category:form.category,date:form.date,comment:form.comment,account:form.type==='income'?'free':form.account||'monthly',targetAccount:form.type==='transfer'?form.targetAccount:undefined};
+  if(!(p.amount>0)){setError('Укажи сумму больше нуля.');setSaving(false);return}
+  if(p.status==='paid'&&(p.type==='expense'||p.type==='transfer')){
+   const candidate=[...transactions.filter(t=>t.id!==p.id),p as Transaction];
+   const today=new Date(),month=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0');
+   const balances=financeTotals(candidate,month,monthlyLimit);
+   const source=p.type==='transfer'?p.account:p.account;
+   const available=source==='free'?balances.free:source==='collection'?balances.collection:balances.monthly;
+   if(available< -0.001){setError('Недостаточно средств в выбранном бюджете. Сначала пополни его переводом.');setSaving(false);return}
+  }
+ }
  await saveRecord(kind,p);onSaved();
  }catch(e){setError(e instanceof Error?e.message:'Не удалось сохранить запись')}finally{setSaving(false)}};
  const field=(label:string,key:string,type='text',placeholder='')=><label className="form-field"><span>{label}</span><input type={type} value={form[key]||''} onChange={e=>set(key,e.target.value)} placeholder={placeholder}/></label>;
