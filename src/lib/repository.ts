@@ -19,7 +19,12 @@ export async function listActive<T extends BaseRecord>(kind: EntityKind): Promis
   return rows.filter((row) => !row.deletedAt) as unknown as T[];
 }
 
-export async function listDeleted<T extends BaseRecord>(kind: EntityKind): Promise<T[]> {\n  const rows = await tableFor(kind).toArray();\n  return rows.filter((row) => Boolean(row.deletedAt)) as unknown as T[];\n}\n\nexport async function saveRecord<T extends BaseRecord>(kind: EntityKind, data: Omit<T, keyof BaseRecord> & Partial<BaseRecord>): Promise<T> {
+export async function listDeleted<T extends BaseRecord>(kind: EntityKind): Promise<T[]> {
+  const rows = await tableFor(kind).toArray();
+  return rows.filter((row) => Boolean(row.deletedAt)) as unknown as T[];
+}
+
+export async function saveRecord<T extends BaseRecord>(kind: EntityKind, data: Omit<T, keyof BaseRecord> & Partial<BaseRecord>): Promise<T> {
   const timestamp = now();
   const record = {
     ...data,
