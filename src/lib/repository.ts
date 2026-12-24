@@ -16,7 +16,7 @@ export const now = () => new Date().toISOString();
 
 export async function listActive<T extends BaseRecord>(kind: EntityKind): Promise<T[]> {
   const rows = await tableFor(kind).toArray();
-  return rows.filter((row) => !row.deletedAt) as T[];
+  return rows.filter((row) => !row.deletedAt) as unknown as T[];
 }
 
 export async function saveRecord<T extends BaseRecord>(kind: EntityKind, data: Omit<T, keyof BaseRecord> & Partial<BaseRecord>): Promise<T> {
