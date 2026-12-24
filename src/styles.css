@@ -73,3 +73,5 @@
 .form-error{color:#f0a0b4;font-size:12px;margin:10px 0}
 .loading-state{text-align:center;padding:50px 10px;color:var(--muted)}
 @media(max-width:420px){.quick-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.finance-stats{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.form-field.full{grid-column:auto}.section-heading h1{font-size:20px}}
+
+.archive-item{display:flex;align-items:center;gap:12px;padding:12px}.archive-restore{white-space:nowrap;font-size:11px;padding:9px 12px}
