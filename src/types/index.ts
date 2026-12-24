@@ -64,6 +64,8 @@ export interface Transaction extends BaseRecord {
   category: string;
   date: string;
   comment: string;
+  account?: 'free' | 'monthly' | 'collection';
+  targetAccount?: 'free' | 'monthly' | 'collection';
 }
 export type EntityKind = 'project' | 'task' | 'idea' | 'waiting' | 'transaction';
 
