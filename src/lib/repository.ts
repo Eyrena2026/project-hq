@@ -70,7 +70,6 @@ export async function importBackup(json: string): Promise<void> {
       db.projects.bulkPut(projects as never[]), db.tasks.bulkPut(tasks as never[]), db.ideas.bulkPut(ideas as never[]),
       db.waiting.bulkPut(waiting as never[]), db.transactions.bulkPut(transactions as never[]),
       db.financeSettings.bulkPut(financeSettings as never[]),
-      db.financeSettings.bulkPut(financeSettings as never[]),
     ]);
   });
 }
