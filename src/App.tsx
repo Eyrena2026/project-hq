@@ -1,16 +1,16 @@
 import {useCallback,useEffect,useState,type FormEvent,type ReactNode} from 'react';
-import {Archive,ArrowDownToLine,ArrowUpFromLine,CalendarDays,CheckCircle2,ChevronRight,Clock3,FolderKanban,Home,Lightbulb,ListChecks,Plus,Search,Settings,Trash2,Wallet,X} from 'lucide-react';
+import {Archive,ArrowDownToLine,ArrowUpFromLine,ArrowLeft,CalendarDays,CheckCircle2,ChevronRight,Clock3,FolderKanban,Home,Lightbulb,ListChecks,Pencil,Plus,Search,Settings,Trash2,Wallet,X} from 'lucide-react';
 import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecord,softDelete} from './lib/repository';
 import {dateLabel,isPast,money} from './lib/format';
 import type {EntityKind,Project,Task,Idea,WaitingItem,Transaction} from './types';
 
-type Page='home'|'projects'|'tasks'|'ideas'|'waiting'|'finance'|'more'|'settings'|'archive';
+type Page='home'|'projects'|'projectDetail'|'tasks'|'ideas'|'waiting'|'finance'|'more'|'settings'|'archive';
 type AnyRecord=Project|Task|Idea|WaitingItem|Transaction;
 type FormValues=Record<string,string>;
 const pageKinds:Record<string,EntityKind>={projects:'project',tasks:'task',ideas:'idea',waiting:'waiting',finance:'transaction'};
 const navItems:{id:Page;label:string;icon:typeof Home}[]=[{id:'home',label:'Главная',icon:Home},{id:'projects',label:'Проекты',icon:FolderKanban},{id:'tasks',label:'Задачи',icon:ListChecks},{id:'ideas',label:'Идеи',icon:Lightbulb},{id:'more',label:'Ещё',icon:Archive}];
 const statuses:Record<EntityKind,[string,string][]>={
- project:[['idea','Идея'],['planned','Запланирован'],['active','Активен'],['paused','На паузе'],['waiting','Ожидает'],['completed','Завершён'],['archived','Архив']],
+ project:[['planned','Запланирован'],['active','Активен'],['paused','На паузе'],['waiting','Ожидает'],['completed','Завершён'],['archived','Архив']],
  task:[['todo','К выполнению'],['inProgress','В работе'],['waiting','Ожидает'],['deferred','Отложено'],['done','Выполнено']],
  idea:[['new','Новая'],['review','На рассмотрении'],['promising','Перспективная'],['converted','Преобразована'],['rejected','Отклонена']],
  waiting:[['waiting','Ожидание'],['replied','Получен ответ'],['remind','Напомнить'],['overdue','Просрочено'],['done','Завершено'],['cancelled','Отменено']],
@@ -19,17 +19,18 @@ const statuses:Record<EntityKind,[string,string][]>={
 const priorities:[string,string][]=[['low','Низкий'],['normal','Обычный'],['high','Высокий'],['critical','Критический']];
 const types:[string,string][]=[['plannedExpense','Плановый расход'],['expense','Расход'],['income','Доход'],['reserve','Резерв'],['refund','Возврат']];
 const words:Record<string,string>={idea:'Идея',planned:'Запланирован',active:'Активен',paused:'На паузе',waiting:'Ожидает',completed:'Завершён',archived:'Архив',todo:'К выполнению',inProgress:'В работе',deferred:'Отложено',done:'Выполнено',new:'Новая',review:'На рассмотрении',promising:'Перспективная',converted:'Преобразована',rejected:'Отклонена',replied:'Ответ получен',remind:'Напомнить',overdue:'Просрочено',cancelled:'Отменено',plannedExpense:'Плановый расход',expense:'Расход',income:'Доход',reserve:'Резерв',refund:'Возврат',paid:'Оплачено'};
-function formDefaults(kind:EntityKind,record?:AnyRecord):FormValues{const r:any=record||{};return {title:r.title||'',description:r.description||'',category:r.category||'',status:r.status||(kind==='project'?'idea':kind==='task'?'todo':kind==='idea'?'new':kind==='waiting'?'waiting':'planned'),priority:r.priority||'normal',projectId:r.projectId||'',dueDate:r.dueDate||'',startDate:r.startDate||'',manualProgress:String(r.manualProgress??0),content:r.content||'',estimatedBudget:String(r.estimatedBudget??''),responsible:r.responsible||'',lastContactAt:r.lastContactAt||'',expectedAt:r.expectedAt||'',nextCheckAt:r.nextCheckAt||'',notes:r.notes||'',amount:String(r.amount??''),currency:r.currency||'RUB',type:r.type||'plannedExpense',date:r.date||new Date().toISOString().slice(0,10),comment:r.comment||''};}
+function formDefaults(kind:EntityKind,record?:AnyRecord):FormValues{const r:any=record||{};return {title:r.title||'',description:r.description||'',category:r.category||'',status:r.status||(kind==='project'?'planned':kind==='task'?'todo':kind==='idea'?'new':kind==='waiting'?'waiting':'planned'),priority:r.priority||'normal',projectId:r.projectId||'',dueDate:r.dueDate||'',startDate:r.startDate||'',manualProgress:String(r.manualProgress??0),content:r.content||'',estimatedBudget:String(r.estimatedBudget??''),responsible:r.responsible||'',lastContactAt:r.lastContactAt||'',expectedAt:r.expectedAt||'',nextCheckAt:r.nextCheckAt||'',notes:r.notes||'',amount:String(r.amount??''),currency:r.currency||'RUB',type:r.type||'plannedExpense',date:r.date||new Date().toISOString().slice(0,10),comment:r.comment||''};}
 
 function App(){
  const [page,setPage]=useState<Page>('home');
  const [data,setData]=useState({projects:[] as Project[],tasks:[] as Task[],ideas:[] as Idea[],waiting:[] as WaitingItem[],transactions:[] as Transaction[],deleted:[] as {kind:EntityKind;record:AnyRecord}[]});
- const [loading,setLoading]=useState(true),[search,setSearch]=useState(''),[dialog,setDialog]=useState<{kind:EntityKind;record?:AnyRecord}|null>(null),[toast,setToast]=useState('');
+ const [loading,setLoading]=useState(true),[search,setSearch]=useState(''),[dialog,setDialog]=useState<{kind:EntityKind;record?:AnyRecord}|null>(null),[toast,setToast]=useState(''),[selectedProjectId,setSelectedProjectId]=useState<string|null>(null);
  const refresh=useCallback(async()=>{const [projects,tasks,ideas,waiting,transactions,deletedGroups]=await Promise.all([listActive<Project>('project'),listActive<Task>('task'),listActive<Idea>('idea'),listActive<WaitingItem>('waiting'),listActive<Transaction>('transaction'),Promise.all([listDeleted<Project>('project').then(rows=>rows.map(record=>({kind:'project' as const,record}))),listDeleted<Task>('task').then(rows=>rows.map(record=>({kind:'task' as const,record}))),listDeleted<Idea>('idea').then(rows=>rows.map(record=>({kind:'idea' as const,record}))),listDeleted<WaitingItem>('waiting').then(rows=>rows.map(record=>({kind:'waiting' as const,record}))),listDeleted<Transaction>('transaction').then(rows=>rows.map(record=>({kind:'transaction' as const,record})))])]);setData({projects,tasks,ideas,waiting,transactions,deleted:deletedGroups.flat()});setLoading(false)},[]);
  useEffect(()=>{void refresh()},[refresh]);
  useEffect(()=>{if(!toast)return;const t=window.setTimeout(()=>setToast(''),2400);return()=>window.clearTimeout(t)},[toast]);
  const add=(kind:EntityKind)=>setDialog({kind});
  const edit=(kind:EntityKind,record:AnyRecord)=>setDialog({kind,record});
+  const openProject=(project:Project)=>{setSelectedProjectId(project.id);setPage('projectDetail')};
  const afterSave=async()=>{setDialog(null);await refresh();setToast('Сохранено')};
  const remove=async(kind:EntityKind,id:string)=>{if(!window.confirm('Переместить запись в корзину?'))return;await softDelete(kind,id);await refresh();setToast('Перемещено в корзину')}; const restore=async(kind:EntityKind,id:string)=>{await restoreRecord(kind,id);await refresh();setToast('Запись восстановлена')};
  const exportData=async()=>{const json=await exportBackup();const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='project-hq-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);setToast('Резервная копия создана')};
@@ -40,8 +41,8 @@ function App(){
  return <div className="app-shell">
   <header className="topbar"><button className="brand-mark" onClick={()=>setPage('home')} aria-label="Главная"><span>♉</span></button><div className="brand-copy"><div className="brand-title">Project <span>HQ</span></div><div className="brand-subtitle">Azure Edition · личный центр</div></div><button className="icon-button" onClick={()=>setPage('tasks')} aria-label="Поиск"><Search size={19}/></button><button className="avatar-button" onClick={()=>setPage('settings')} aria-label="Настройки">A</button></header>
   <main className="main-content">{loading?<div className="loading-state">Поднимаю наши проекты…</div>:<>
-   {page==='home'&&<Dashboard data={data} openTasks={openTasks} late={late} onNavigate={setPage} onAdd={add} onEdit={edit}/>}
-   {page==='projects'&&<ListPage kind="project" title="Проекты" description="Направления, инициативы и личные планы." records={data.projects} search={search} setSearch={setSearch} onAdd={()=>add('project')} onEdit={r=>edit('project',r)} onDelete={id=>remove('project',id)}/>}
+   {page==='home'&&<Dashboard data={data} openTasks={openTasks} late={late} onNavigate={setPage} onAdd={add} onEdit={edit} onOpenProject={openProject}/>}
+   {page==='projects'&&<ListPage kind="project" title="Проекты" description="Направления, инициативы и личные планы." records={data.projects} search={search} setSearch={setSearch} onAdd={()=>add('project')} onEdit={r=>edit('project',r)} onOpen={r=>openProject(r as Project)} onDelete={id=>remove('project',id)}/>}
    {page==='tasks'&&<ListPage kind="task" title="Задачи" description="Конкретные действия и ближайшие шаги." records={data.tasks} search={search} setSearch={setSearch} onAdd={()=>add('task')} onEdit={r=>edit('task',r)} onDelete={id=>remove('task',id)} projects={data.projects}/>}
    {page==='ideas'&&<ListPage kind="idea" title="Идеи" description="Банк задумок, ссылок и будущих направлений." records={data.ideas} search={search} setSearch={setSearch} onAdd={()=>add('idea')} onEdit={r=>edit('idea',r)} onDelete={id=>remove('idea',id)}/>}
    {page==='waiting'&&<ListPage kind="waiting" title="Ожидание" description="Заказы, ответы и внешние зависимости." records={data.waiting} search={search} setSearch={setSearch} onAdd={()=>add('waiting')} onEdit={r=>edit('waiting',r)} onDelete={id=>remove('waiting',id)}/>}
