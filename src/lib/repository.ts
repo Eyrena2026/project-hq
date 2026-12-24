@@ -65,7 +65,7 @@ export async function importBackup(json: string): Promise<void> {
     throw new Error('Файл не похож на резервную копию Project HQ.');
   }
   const { projects = [], tasks = [], ideas = [], waiting = [], transactions = [], financeSettings = [] } = parsed.data;
-  await db.transaction('rw', db.projects, db.tasks, db.ideas, db.waiting, db.transactions, db.financeSettings, async () => {
+  await db.transaction('rw', [db.projects, db.tasks, db.ideas, db.waiting, db.transactions, db.financeSettings], async () => {
     await Promise.all([
       db.projects.bulkPut(projects as never[]), db.tasks.bulkPut(tasks as never[]), db.ideas.bulkPut(ideas as never[]),
       db.waiting.bulkPut(waiting as never[]), db.transactions.bulkPut(transactions as never[]),
