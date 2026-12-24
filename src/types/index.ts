@@ -26,6 +26,7 @@ export interface Project extends BaseRecord {
 }
 export interface Task extends BaseRecord {
   projectId?: string;
+  photos?: string[];
   title: string;
   description: string;
   status: TaskStatus;
@@ -36,6 +37,7 @@ export interface Task extends BaseRecord {
 }
 export interface Idea extends BaseRecord {
   title: string;
+  photos?: string[];
   content: string;
   category: string;
   status: IdeaStatus;
