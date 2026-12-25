@@ -2,6 +2,7 @@ import {useCallback,useEffect,useState,type FormEvent,type ReactNode} from 'reac
 import {Archive,ArrowDownToLine,ArrowUpFromLine,ArrowLeft,CalendarDays,CheckCircle2,ChevronRight,Clock3,FolderKanban,Home,Lightbulb,ListChecks,Pencil,Plus,Search,Settings,Trash2,Wallet,X} from 'lucide-react';
 import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecord,softDelete,getFinanceSettings,saveFinanceSettings,now} from './lib/repository';
 import {dateLabel,isPast,money} from './lib/format';
+import {compressImage} from './lib/images';
 import type {EntityKind,Project,Task,Idea,WaitingItem,Transaction,FinanceSettings} from './types';
 
 type Page='home'|'projects'|'projectDetail'|'tasks'|'ideas'|'waiting'|'finance'|'more'|'settings'|'archive'|'trash';
@@ -175,7 +176,7 @@ function SettingsPage({onExport,onImport}:{onExport:()=>void;onImport:(f?:File)=
 }
 function RecordDialog({kind,record,projects,transactions,monthlyLimit,onClose,onSaved}:{kind:EntityKind;record?:AnyRecord;projects:Project[];transactions:Transaction[];monthlyLimit:number;onClose:()=>void;onSaved:()=>void}){
  const [form,setForm]=useState<FormValues>(()=>formDefaults(kind,record)),[photos,setPhotos]=useState<string[]>((record as Task|Idea|undefined)?.photos||[]),[saving,setSaving]=useState(false),[error,setError]=useState('');
- const addPhotos=(files:FileList|null)=>{if(!files)return;Array.from(files).filter(file=>file.type.startsWith('image/')).forEach(file=>{const reader=new FileReader();reader.onload=()=>setPhotos(current=>[...current,String(reader.result)]);reader.readAsDataURL(file)})};
+ const addPhotos=(files:FileList|null)=>{if(!files)return;Array.from(files).filter(file=>file.type.startsWith('image/')).forEach(file=>{void compressImage(file).then(dataUrl=>setPhotos(current=>[...current,dataUrl])).catch(error=>setError(error instanceof Error?error.message:'Не удалось обработать изображение.'))})};
  const title=kind==='project'?'Проект':kind==='task'?'Задача':kind==='idea'?'Идея':kind==='waiting'?'Ожидание':'Финансовая операция';
  const set=(key:string,value:string)=>setForm(p=>({...p,[key]:value}));
  const save=async(e:FormEvent)=>{e.preventDefault();if(kind!=='transaction'&&!form.title.trim()){setError('Добавь название.');return}setSaving(true);setError('');try{
