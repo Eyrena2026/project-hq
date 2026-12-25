@@ -69,7 +69,7 @@ function sortByDueDate<T extends {dueDate?:string;status?:string}>(records:T[]){
 function pluralRu(n:number,one:string,few:string,many:string){const n10=n%10,n100=n%100;return n100>=11&&n100<=14?many:n10===1?one:n10>=2&&n10<=4?few:many;}
 function Heading({title,description,eyebrow='PROJECT HQ',action}:{title:string;description?:string;eyebrow?:string;action?:ReactNode}){return <div className="section-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1>{description&&<p>{description}</p>}</div>{action}</div>}
 function Stat({label,value,icon:Icon,tone='blue'}:{label:string;value:string|number;icon:typeof Home;tone?:string}){return <div className="stat-card"><div className={'stat-icon '+tone}><Icon size={18}/></div><div className="stat-value">{value}</div><div className="stat-label">{label}</div></div>}
-function Empty({title,description,action}:{title:string;description:string;action?:ReactNode}){return <div className="empty-state"><img className="empty-mascot" src="/azure-mascot.webp" alt="Azure"/><h3>{title}</h3><p>{description}</p>{action}</div>}
+function Empty({title,description,action}:{title:string;description:string;action?:ReactNode}){return <div className="empty-state"><h3>{title}</h3><p>{description}</p>{action}</div>}
 function BudgetGauge({title,remaining,limit,large=false,detail,overage=0}:{title:string;remaining:number;limit:number;large?:boolean;detail?:string;overage?:number}){
  const pct=limit>0?Math.max(0,Math.min(100,Math.round(remaining/limit*100))):0;
  return <div className={'budget-gauge '+(large?'budget-gauge-large':'')}>
@@ -91,7 +91,7 @@ function Dashboard({data,budgetLimits,financialCushion,openTasks,late,onNavigate
  const monthlyDetail='Свободно '+money(finance.free)+' · общий остаток '+money(finance.total);
  const stats=[{label:'Активные проекты',value:data.projects.filter(p=>p.status==='active').length,icon:FolderKanban,page:'projects' as const},{label:'Открытые задачи',value:openTasks,icon:ListChecks,page:'tasks' as const},{label:'Проверить ожидания',value:late,icon:Clock3,page:'waiting' as const},{label:'Идеи',value:data.ideas.length,icon:Lightbulb,page:'ideas' as const}];
  const quick=[{label:'Проект',kind:'project' as const,icon:FolderKanban},{label:'Задача',kind:'task' as const,icon:ListChecks},{label:'Идея',kind:'idea' as const,icon:Lightbulb},{label:'Ожидание',kind:'waiting' as const,icon:Clock3},{label:'Финансы',kind:'transaction' as const,icon:Wallet}];
- return <><section className="welcome-card"><div className="welcome-copy"><div className="eyebrow">AZURE EDITION</div><h1>Привет! Я Azure ♡</h1><p>Разложим планы по полочкам? Начнём с самого важного.</p></div><img className="mascot" src="/azure-mascot.webp" alt="Azure, маскот Project HQ"/></section>
+ return <><section className="welcome-card"><div className="welcome-copy"><div className="eyebrow">AZURE EDITION</div><h1>Привет! Я Azure ♡</h1><p>Разложим планы по полочкам? Начнём с самого важного.</p></div></section>
  <div className="stats-grid">{stats.map(s=>{const Icon=s.icon;return <button className="stat-card" key={s.page} onClick={()=>onNavigate(s.page)}><Icon className="stat-icon"/><div><strong>{s.value}</strong><span>{s.label}</span></div></button>})}</div>
  <section className="budget-section">
   <div className="section-heading"><h2>Бюджет</h2><button onClick={()=>onNavigate('finance')}>Настроить <ChevronRight size={15}/></button></div>
