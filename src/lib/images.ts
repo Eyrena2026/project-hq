@@ -12,7 +12,8 @@ function readAsDataUrl(file: File): Promise<string> {
 
 export async function compressImage(file: File): Promise<string> {
   if (!file.type.startsWith('image/')) throw new Error('Выбранный файл не является изображением.');
-  if (typeof createImageBitmap !== 'function') return readAsDataUrl(file);
+  // Preserve animated and vector formats instead of flattening them through canvas.
+  if (['image/gif', 'image/webp', 'image/svg+xml'].includes(file.type) || typeof createImageBitmap !== 'function') return readAsDataUrl(file);
 
   let bitmap: ImageBitmap | undefined;
   try {
