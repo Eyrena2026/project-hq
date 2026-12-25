@@ -59,12 +59,75 @@ export async function exportBackup(): Promise<string> {
   return JSON.stringify({ format: 'project-hq-backup', version: 2, exportedAt: now(), data: { projects, tasks, ideas, waiting, transactions, financeSettings } }, null, 2);
 }
 
+type BackupRow = Record<string, unknown>;
+
+function isObject(value: unknown): value is BackupRow {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function validateBackupRows(name: string, value: unknown, required: string[] = []): BackupRow[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw new Error(`Раздел «${name}» в резервной копии повреждён.`);
+  return value.map((item, index) => {
+    if (!isObject(item)) throw new Error(`Запись ${index + 1} в разделе «${name}» имеет неверный формат.`);
+    for (const field of required) {
+      if (typeof item[field] !== 'string' || !item[field].trim()) {
+        throw new Error(`В записи ${index + 1} раздела «${name}» отсутствует обязательное поле «${field}».`);
+      }
+    }
+    if (typeof item.id !== 'string' || !item.id.trim()) {
+      throw new Error(`В записи ${index + 1} раздела «${name}» отсутствует идентификатор.`);
+    }
+    for (const field of ['title', 'description', 'category', 'content', 'responsible', 'notes', 'comment', 'date', 'status', 'type', 'currency', 'createdAt', 'updatedAt']) {
+      if (item[field] !== undefined && typeof item[field] !== 'string') {
+        throw new Error(`Поле «${field}» в разделе «${name}» имеет неверный формат.`);
+      }
+    }
+    for (const field of ['amount', 'manualProgress', 'estimatedBudget']) {
+      if (item[field] !== undefined && (typeof item[field] !== 'number' || !Number.isFinite(item[field]))) {
+        throw new Error(`Числовое поле «${field}» в разделе «${name}» имеет неверный формат.`);
+      }
+    }
+    for (const field of ['photos', 'tags', 'links']) {
+      if (item[field] !== undefined && (!Array.isArray(item[field]) || !(item[field] as unknown[]).every(entry => typeof entry === 'string'))) {
+        throw new Error(`Список «${field}» в разделе «${name}» имеет неверный формат.`);
+      }
+    }
+    return item;
+  });
+}
+
 export async function importBackup(json: string): Promise<void> {
-  const parsed = JSON.parse(json) as { format?: string; version?: number; data?: Record<string, unknown[]> };
-  if (parsed.format !== 'project-hq-backup' || ![1, 2].includes(parsed.version || 0) || !parsed.data) {
+  let parsed: { format?: string; version?: number; data?: unknown };
+  try {
+    parsed = JSON.parse(json) as typeof parsed;
+  } catch {
+    throw new Error('Не удалось прочитать JSON-файл резервной копии.');
+  }
+  if (parsed.format !== 'project-hq-backup' || ![1, 2].includes(parsed.version || 0) || !isObject(parsed.data)) {
     throw new Error('Файл не похож на резервную копию Project HQ.');
   }
-  const { projects = [], tasks = [], ideas = [], waiting = [], transactions = [], financeSettings = [] } = parsed.data;
+
+  const data = parsed.data;
+  const projects = validateBackupRows('проекты', data.projects, ['title', 'status']);
+  const tasks = validateBackupRows('задачи', data.tasks, ['title', 'status']);
+  const ideas = validateBackupRows('идеи', data.ideas, ['title', 'status']);
+  const waiting = validateBackupRows('ожидания', data.waiting, ['title', 'status']);
+  const transactions = validateBackupRows('финансы', data.transactions, ['title', 'date', 'type', 'status']);
+  for (const [index, transaction] of transactions.entries()) {
+    if (typeof transaction.amount !== 'number' || !Number.isFinite(transaction.amount) || transaction.amount < 0) {
+      throw new Error(`Сумма операции ${index + 1} в разделе «финансы» имеет неверный формат.`);
+    }
+  }
+  const financeSettings = validateBackupRows('настройки финансов', data.financeSettings);
+  for (const [index, settings] of financeSettings.entries()) {
+    for (const field of ['monthlyLimit', 'collectionLimit', 'collectionBalance', 'monthlyBalance', 'freeBalance', 'financialCushion']) {
+      if (settings[field] !== undefined && (typeof settings[field] !== 'number' || !Number.isFinite(settings[field]))) {
+        throw new Error(`Поле «${field}» в финансовых настройках ${index + 1} имеет неверный формат.`);
+      }
+    }
+  }
+
   await db.transaction('rw', [db.projects, db.tasks, db.ideas, db.waiting, db.transactions, db.financeSettings], async () => {
     await Promise.all([
       db.projects.bulkPut(projects as never[]), db.tasks.bulkPut(tasks as never[]), db.ideas.bulkPut(ideas as never[]),
