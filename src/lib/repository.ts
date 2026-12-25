@@ -121,9 +121,17 @@ export async function importBackup(json: string): Promise<void> {
   }
   const financeSettings = validateBackupRows('настройки финансов', data.financeSettings);
   for (const [index, settings] of financeSettings.entries()) {
+    if (settings.id !== 'main') {
+      throw new Error(`Финансовые настройки ${index + 1} имеют неизвестный идентификатор.`);
+    }
     for (const field of ['monthlyLimit', 'collectionLimit', 'collectionBalance', 'monthlyBalance', 'freeBalance', 'financialCushion']) {
-      if (settings[field] !== undefined && (typeof settings[field] !== 'number' || !Number.isFinite(settings[field]))) {
+      if (typeof settings[field] !== 'number' || !Number.isFinite(settings[field])) {
         throw new Error(`Поле «${field}» в финансовых настройках ${index + 1} имеет неверный формат.`);
+      }
+    }
+    for (const field of ['currentMonth', 'updatedAt']) {
+      if (typeof settings[field] !== 'string' || !settings[field].trim()) {
+        throw new Error(`Поле «${field}» в финансовых настройках ${index + 1} отсутствует или имеет неверный формат.`);
       }
     }
   }
