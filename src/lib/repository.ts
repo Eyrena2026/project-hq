@@ -80,3 +80,18 @@ export async function getFinanceSettings(): Promise<FinanceSettings | undefined>
 export async function saveFinanceSettings(settings: FinanceSettings): Promise<void> {
   await db.financeSettings.put({ ...settings, updatedAt: now() });
 }
+
+ 
+export async function getAppSetting<T>(id: string): Promise<T | undefined> {
+  const setting = await db.appSettings.get(id);
+  if (!setting) return undefined;
+  try {
+    return JSON.parse(setting.value) as T;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function saveAppSetting(id: string, value: unknown): Promise<void> {
+  await db.appSettings.put({ id, value: JSON.stringify(value) });
+}
