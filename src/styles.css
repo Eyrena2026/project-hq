@@ -680,7 +680,7 @@ button,input,textarea,select{color:inherit}
 @media(max-width:420px){
  .azure-masthead{margin-bottom:0}
  .azure-header-art img{
-  height:130px;
+  height:100%;
   aspect-ratio:auto;
   object-fit:cover;
   object-position:center top;
