@@ -693,3 +693,9 @@ button,input,textarea,select{color:inherit}
 @media(max-width:420px){
  .topbar.azure-masthead .azure-header-composition{aspect-ratio:1.57 / 1}
 }
+
+
+/* Keep the personalization preview geometry identical to the live mobile masthead. */
+@media(max-width:420px){
+ .header-preview .azure-header-composition{aspect-ratio:1.57 / 1}
+}
