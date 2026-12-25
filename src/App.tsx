@@ -10,8 +10,8 @@ type AnyRecord=Project|Task|Idea|WaitingItem|Transaction;
 type FormValues=Record<string,string>;
 type BudgetAccount='free'|'monthly'|'collection';
 const accountOptions:[string,string][]=[['free','Свободные средства'],['monthly','Месячный бюджет'],['collection','Бюджет коллекции']];
-function financeTotals(records:Transaction[],monthKey:string,monthlyLimit=0){
- const paid=records.filter(t=>t.status==='paid'&&t.date.slice(0,7)<=monthKey).sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||'').localeCompare(b.createdAt||''));
+function financeTotals(records:Transaction[],monthKey:string,monthlyLimit=0,through?:{date:string;createdAt:string}){
+ const paid=records.filter(t=>t.status==='paid'&&t.date.slice(0,7)<=monthKey&&(!through||t.date<through.date||(t.date===through.date&&(t.createdAt||'')<=through.createdAt))).sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||'').localeCompare(b.createdAt||''));
  const firstMonth=paid.length?paid[0].date.slice(0,7):monthKey;
  let free=0,monthly=0,collection=0,total=0,activeMonth=firstMonth;
  const moveToMonth=(nextMonth:string)=>{
@@ -181,7 +181,7 @@ function RecordDialog({kind,record,projects,transactions,monthlyLimit,onClose,on
  const set=(key:string,value:string)=>setForm(p=>({...p,[key]:value}));
  const save=async(e:FormEvent)=>{e.preventDefault();if(kind!=='transaction'&&!form.title.trim()){setError('Добавь название.');return}setSaving(true);setError('');try{
  const common=record?{id:record.id,createdAt:record.createdAt,deletedAt:record.deletedAt}:{};
- let p:any={...common,title:form.title.trim()||'Финансовая операция'};
+ let p:any={...common,createdAt:common.createdAt||new Date().toISOString(),title:form.title.trim()||'Финансовая операция'};
  if(kind==='project')p={...p,description:form.description,category:form.category,status:form.status,priority:form.priority,startDate:form.startDate||undefined,dueDate:form.dueDate||undefined,progressMode:'automatic',manualProgress:0};
  if(kind==='task')p={...p,description:form.description,projectId:form.projectId||undefined,status:form.status,priority:form.priority,dueDate:form.dueDate||undefined,tags:(record as Task|undefined)?.tags||[],photos,completedAt:form.status==='done'?new Date().toISOString():undefined};
  if(kind==='idea')p={...p,content:form.content,category:form.category,status:form.status,estimatedBudget:form.estimatedBudget?Number(form.estimatedBudget):undefined,projectId:form.projectId||undefined,links:(record as Idea|undefined)?.links||[],photos};
@@ -192,7 +192,7 @@ function RecordDialog({kind,record,projects,transactions,monthlyLimit,onClose,on
   if(p.status==='paid'&&(p.type==='expense'||p.type==='plannedExpense'||p.type==='transfer')){
    const candidate=[...transactions.filter(t=>t.id!==p.id),p as Transaction];
    const operationMonth=typeof p.date==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(p.date)?p.date.slice(0,7):new Date().toISOString().slice(0,7);
-   const balances=financeTotals(candidate,operationMonth,monthlyLimit);
+   const balances=financeTotals(candidate,operationMonth,monthlyLimit,{date:p.date,createdAt:p.createdAt});
    const source=p.type==='transfer'?p.account:p.account;
    const available=source==='free'?balances.free:source==='collection'?balances.collection:balances.monthly;
    if(available< -0.001){setError('Недостаточно средств в выбранном бюджете. Сначала пополни его переводом.');setSaving(false);return}
