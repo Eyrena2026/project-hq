@@ -67,10 +67,11 @@ test('backup validation rejects invalid financial amounts, dates, types, statuse
     { status: 'pending' },
     { account: 'unknown' },
     { targetAccount: 'unknown' },
+    { currency: 'USD' },
   ]) {
     assert.throws(
       () => parseBackup(backup(2, { transactions: [{ ...validTransaction, ...override }] })),
-      /Сумма операции|Дата операции|Тип операции|Статус операции|Счёт/,
+      /Валюту операции|Сумма операции|Дата операции|Тип операции|Статус операции|Счёт/,
     );
   }
 });
@@ -82,4 +83,11 @@ test('backup validation rejects invalid financial settings before import', () =>
   assert.throws(() => parseBackup(backup(2, {
     financeSettings: [{ ...validFinanceSettings, id: 'other' }],
   })), /неизвестный идентификатор/);
+  assert.throws(() => parseBackup(backup(2, {
+    financeSettings: [{ ...validFinanceSettings, financialCushion: -1 }],
+  })), /не может быть отрицательным/);
+  assert.throws(() => parseBackup(backup(2, {
+    financeSettings: [{ ...validFinanceSettings, monthlyLimit: -1 }],
+  })), /не может быть отрицательным/);
+  assert.throws(() => parseBackup(backup('2' as unknown as number)), /Файл не похож/);
 });
