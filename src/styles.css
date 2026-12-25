@@ -370,3 +370,17 @@ button,input,textarea,select{color:inherit}
  .primary-button,.nav-item,.fab,.more-card{transition:transform .16s ease,box-shadow .16s ease,background .16s ease}
  .more-card:active{transform:scale(.99)}
 }
+
+/* Collection budget is the only dedicated pink accent zone */
+.budget-small-grid .budget-gauge:nth-child(2){
+ border-color:#e7b6df;
+ background:linear-gradient(150deg,#fff4fc,#f5e8fa);
+ box-shadow:0 8px 20px #b94ea51a,inset 0 1px #fff;
+}
+.budget-small-grid .budget-gauge:nth-child(2) .budget-gauge-title{color:#9b4a9c}
+.budget-small-grid .budget-gauge:nth-child(2) .gauge-amount{color:#643d72}
+.budget-small-grid .budget-gauge:nth-child(2) .gauge-amount span,
+.budget-small-grid .budget-gauge:nth-child(2) .gauge-detail{color:#946b9a}
+.budget-small-grid .budget-gauge:nth-child(2) .gauge-track{stroke:#ebd4e9}
+.budget-small-grid .budget-gauge:nth-child(2) .gauge-progress{stroke:#d068c8;filter:drop-shadow(0 0 4px #d068c855)}
+.budget-small-grid .budget-gauge:nth-child(2) .gauge-surplus{stroke:#9b4a9c;filter:drop-shadow(0 0 4px #9b4a9c55)}
