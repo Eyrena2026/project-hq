@@ -711,16 +711,15 @@ button,input,textarea,select{color:inherit}
 .showcase-heading .eyebrow{margin-bottom:4px;letter-spacing:1.5px}
 .showcase-heading h2{margin:0;color:#282848;font-size:20px;line-height:1.15}
 .showcase-heading p{margin:5px 0 0;color:#777895;font-size:11px;line-height:1.35}
-.showcase-manage{display:inline-flex;align-items:center;justify-content:center;gap:7px;flex:none;min-height:38px;padding:0 11px;border:1px solid #b8dff0;border-radius:13px;background:linear-gradient(145deg,#fff,#e6f6ff);color:#087dbd;font-size:11px;font-weight:700}
 .showcase-stage{position:relative;flex:1;min-height:0;margin:0 9px 9px;overflow:hidden;border:1px solid rgba(160,177,220,.58);border-radius:20px 16px 22px 17px;background:radial-gradient(ellipse at 50% 0%,rgba(117,162,210,.18),transparent 68%),linear-gradient(145deg,#e8edf8,#dfe8f3 55%,#e8efff);touch-action:pan-y;outline:none}
 .showcase-stage:focus-visible{outline:3px solid #59bde7;outline-offset:-3px}
-.showcase-image{position:absolute;inset:0;display:block;width:100%;height:100%;padding:8px 8px 38px;object-fit:contain;object-position:center;user-select:none;-webkit-user-drag:none}
+.showcase-image{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;object-fit:contain;object-position:center;user-select:none;-webkit-user-drag:none}
 .showcase-arrow{position:absolute;z-index:2;top:50%;display:grid;place-items:center;width:38px;height:48px;padding:0;transform:translateY(-50%);border:1px solid rgba(255,255,255,.72);border-radius:13px;background:rgba(24,32,67,.56);color:#fff;box-shadow:0 4px 14px #101a3b35;backdrop-filter:blur(8px)}
 .showcase-arrow-left{left:9px}.showcase-arrow-right{right:9px}
 .showcase-counter{position:absolute;z-index:2;top:10px;right:10px;padding:5px 9px;border:1px solid rgba(255,255,255,.5);border-radius:999px;background:rgba(24,32,67,.56);color:#fff;font-size:10px;font-variant-numeric:tabular-nums;backdrop-filter:blur(8px)}
-.showcase-dots{position:absolute;z-index:2;left:50%;bottom:9px;display:flex;align-items:center;justify-content:center;gap:6px;max-width:calc(100% - 24px);padding:6px 9px;overflow-x:auto;transform:translateX(-50%);border:1px solid rgba(255,255,255,.54);border-radius:999px;background:rgba(24,32,67,.52);backdrop-filter:blur(8px)}
+.showcase-dots{position:absolute;z-index:2;left:50%;bottom:8px;display:flex;align-items:center;justify-content:center;gap:5px;max-width:calc(100% - 24px);padding:5px 8px;overflow-x:auto;transform:translateX(-50%);border:1px solid rgba(255,255,255,.48);border-radius:999px;background:rgba(24,32,67,.43);backdrop-filter:blur(8px)}
 .showcase-dot{flex:none;width:6px;height:6px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.48)}
-.showcase-dot.active{width:18px;border-radius:999px;background:#82d8ff}
+.showcase-dot.active{width:16px;border-radius:999px;background:#82d8ff}
 .showcase-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;min-height:215px;padding:22px 20px;text-align:center}
 .showcase-empty-icon{display:grid;place-items:center;width:60px;height:60px;margin-bottom:12px;border:1px solid #a9dff5;border-radius:19px;background:linear-gradient(145deg,#fff,#dff5ff);color:#168fc8;box-shadow:0 7px 18px #315a9a12}
 .showcase-empty h3{margin:0 0 7px;color:#282848;font-size:18px}
@@ -751,4 +750,4 @@ button,input,textarea,select{color:inherit}
  .photo-remove-button span{display:none}
  .photo-remove-button{width:30px;padding:0}
 }
-@media(prefers-reduced-motion:no-preference){.showcase-arrow,.showcase-manage,.photo-order-button,.photo-remove-button{transition:background .15s ease,transform .15s ease}.showcase-arrow:active{transform:translateY(-50%) scale(.96)}.showcase-manage:active,.photo-order-button:active,.photo-remove-button:active{transform:scale(.97)}}
+@media(prefers-reduced-motion:no-preference){.showcase-arrow,.photo-order-button,.photo-remove-button{transition:background .15s ease,transform .15s ease}.showcase-arrow:active{transform:translateY(-50%) scale(.96)}.photo-order-button:active,.photo-remove-button:active{transform:scale(.97)}}
