@@ -1,5 +1,5 @@
-import {useCallback,useEffect,useState,useRef,type FormEvent,type ReactNode,type PointerEvent as ReactPointerEvent} from 'react';
-import {Archive,ArrowDownToLine,ArrowUpFromLine,ArrowLeft,CalendarDays,CheckCircle2,ChevronRight,Clock3,FolderKanban,Home,Image as ImageIcon,Lightbulb,ListChecks,Pencil,Plus,RotateCcw,Search,Settings,Trash2,Upload,Wallet,X} from 'lucide-react';
+import {useCallback,useEffect,useState,useRef,type FormEvent,type ReactNode,type PointerEvent as ReactPointerEvent,type TouchEvent as ReactTouchEvent,type KeyboardEvent as ReactKeyboardEvent} from 'react';
+import {Archive,ArrowDownToLine,ArrowUpFromLine,ArrowLeft,CalendarDays,CheckCircle2,ChevronLeft,ChevronRight,ChevronUp,ChevronDown,Clock3,FolderKanban,Home,Image as ImageIcon,Lightbulb,ListChecks,Pencil,Plus,RotateCcw,Search,Settings,Trash2,Upload,Wallet,X} from 'lucide-react';
 import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecord,softDelete,getFinanceSettings,saveFinanceSettings,getAppSetting,saveAppSetting,now} from './lib/repository';
 import {dateLabel,isPast,money,todayDate} from './lib/format';
 import {compressImage} from './lib/images';
@@ -12,6 +12,10 @@ type AnyRecord=Project|Task|Idea|WaitingItem|Transaction;
 type FormValues=Record<string,string>;
 const pageKinds:Record<string,EntityKind>={projects:'project',tasks:'task',ideas:'idea',waiting:'waiting',finance:'transaction'};
 type HeaderConfig={image:string;zoom:number;x:number;y:number};
+type ShowcaseImage={id:string;src:string;name:string};
+const MAX_SHOWCASE_IMAGES=24;
+const MAX_SHOWCASE_IMAGE_CHARS=12_000_000;
+const MAX_SHOWCASE_TOTAL_CHARS=48_000_000;
 const defaultHeaderConfig:HeaderConfig={image:'',zoom:1,x:50,y:50};
 function readHeaderConfig():HeaderConfig{try{return {...defaultHeaderConfig,...JSON.parse(localStorage.getItem('project-hq-header-config')||'{}')}}catch{return defaultHeaderConfig}}
 const navItems:{id:Page;label:string;icon:typeof Home}[]=[{id:'home',label:'Главная',icon:Home},{id:'projects',label:'Проекты',icon:FolderKanban},{id:'tasks',label:'Задачи',icon:ListChecks},{id:'ideas',label:'Идеи',icon:Lightbulb},{id:'archive',label:'Архив',icon:Archive},{id:'more',label:'Ещё',icon:Settings}];
@@ -50,8 +54,11 @@ function App(){
  const [financialCushion,setFinancialCushion]=useState<number>(()=>{try{return Number(localStorage.getItem('project-hq-financial-cushion'))||0}catch{return 0}});
  const [financeSettingsLoaded,setFinanceSettingsLoaded]=useState(false);
  const [headerConfig,setHeaderConfig]=useState<HeaderConfig>(defaultHeaderConfig);
- useEffect(()=>{let active=true;void (async()=>{const saved=await getAppSetting<HeaderConfig>('header-config');if(!active)return;if(saved){setHeaderConfig({...defaultHeaderConfig,...saved});return}const legacy=readHeaderConfig();if(legacy.image){setHeaderConfig(legacy);await saveAppSetting('header-config',legacy)}})().catch(error=>console.warn('Unable to load header personalization',error));return()=>{active=false}},[]);
+ const [showcaseImages,setShowcaseImages]=useState<ShowcaseImage[]>([]);
+ const [personalizationLoaded,setPersonalizationLoaded]=useState(false);
+ useEffect(()=>{let active=true;void (async()=>{const [savedHeader,savedShowcase]=await Promise.all([getAppSetting<HeaderConfig>('header-config'),getAppSetting<ShowcaseImage[]>('showcase-images')]);if(!active)return;if(savedHeader)setHeaderConfig({...defaultHeaderConfig,...savedHeader});else{const legacy=readHeaderConfig();if(legacy.image){setHeaderConfig(legacy);await saveAppSetting('header-config',legacy)}}if(Array.isArray(savedShowcase))setShowcaseImages(savedShowcase.filter(item=>item&&typeof item.id==='string'&&typeof item.src==='string'&&typeof item.name==='string').slice(0,MAX_SHOWCASE_IMAGES));setPersonalizationLoaded(true)})().catch(error=>{console.warn('Unable to load personalization',error);if(active)setPersonalizationLoaded(true)});return()=>{active=false}},[]);
  const saveHeaderConfig=async(value:HeaderConfig)=>{await saveAppSetting('header-config',value);setHeaderConfig(value)};
+ const saveShowcaseImages=async(value:ShowcaseImage[])=>{await saveAppSetting('showcase-images',value);setShowcaseImages(value)};
  useEffect(()=>{void getFinanceSettings().then(saved=>{if(saved){setBudgetLimits({monthly:saved.monthlyLimit,overall:0,collection:saved.collectionLimit});setFinancialCushion(saved.financialCushion)}setFinanceSettingsLoaded(true)}).catch(()=>setFinanceSettingsLoaded(true))},[]);
  useEffect(()=>{localStorage.setItem('project-hq-financial-cushion',String(financialCushion));localStorage.setItem('project-hq-budget-limits',JSON.stringify(budgetLimits));if(financeSettingsLoaded){const stamp=now();const settings:FinanceSettings={id:'main',monthlyLimit:budgetLimits.monthly,collectionLimit:budgetLimits.collection,collectionBalance:financeTotals(data.transactions,new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'),budgetLimits.monthly).collection,monthlyBalance:financeTotals(data.transactions,new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'),budgetLimits.monthly).monthly,freeBalance:financeTotals(data.transactions,new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'),budgetLimits.monthly).free,financialCushion,currentMonth:new Date().getFullYear()+'-'+String(new Date().getMonth()+1).padStart(2,'0'),updatedAt:stamp};void saveFinanceSettings(settings)}},[budgetLimits,financialCushion,financeSettingsLoaded,data.transactions]);
  const refresh=useCallback(async()=>{const [projects,tasks,ideas,waiting,transactions,deletedGroups]=await Promise.all([listActive<Project>('project'),listActive<Task>('task'),listActive<Idea>('idea'),listActive<WaitingItem>('waiting'),listActive<Transaction>('transaction'),Promise.all([listDeleted<Project>('project').then(rows=>rows.map(record=>({kind:'project' as const,record}))),listDeleted<Task>('task').then(rows=>rows.map(record=>({kind:'task' as const,record}))),listDeleted<Idea>('idea').then(rows=>rows.map(record=>({kind:'idea' as const,record}))),listDeleted<WaitingItem>('waiting').then(rows=>rows.map(record=>({kind:'waiting' as const,record}))),listDeleted<Transaction>('transaction').then(rows=>rows.map(record=>({kind:'transaction' as const,record})))])]);setData({projects,tasks,ideas,waiting,transactions,deleted:deletedGroups.flat()});setLoading(false)},[]);
@@ -70,7 +77,7 @@ function App(){
  return <div className="app-shell">
   <header className="topbar azure-masthead"><HeaderComposition config={headerConfig} onHome={()=>setPage('home')} onSearch={()=>setPage('tasks')} onSettings={()=>setPage('settings')}/></header>
   <main className="main-content">{loading?<div className="loading-state">Поднимаю наши проекты…</div>:<>
-   {page==='home'&&<Dashboard data={data} budgetLimits={budgetLimits} financialCushion={financialCushion} openTasks={openTasks} late={late} onNavigate={setPage} onAdd={add} onEdit={edit} onOpenProject={openProject}/>}
+   {page==='home'&&<Dashboard data={data} budgetLimits={budgetLimits} financialCushion={financialCushion} openTasks={openTasks} late={late} showcaseImages={showcaseImages} onManageShowcase={()=>setPage('personalization')} onNavigate={setPage} onAdd={add} onEdit={edit} onOpenProject={openProject}/>}
    {page==='projects'&&<ListPage kind="project" title="Проекты" description="Направления, инициативы и личные планы." records={data.projects.filter(p=>p.status!=='completed'&&p.status!=='archived')} search={search} setSearch={setSearch} onAdd={()=>add('project')} onEdit={r=>edit('project',r)} onOpen={r=>openProject(r as Project)} onDelete={id=>remove('project',id)}/>}
    {page==='projectDetail'&&data.projects.find(p=>p.id===selectedProjectId)&&<ProjectDetail project={data.projects.find(p=>p.id===selectedProjectId)!} tasks={data.tasks.filter(t=>t.projectId===selectedProjectId)} ideas={data.ideas.filter(i=>i.projectId===selectedProjectId)} waiting={data.waiting.filter(w=>w.projectId===selectedProjectId)} transactions={data.transactions.filter(t=>t.projectId===selectedProjectId)} onBack={()=>setPage('projects')} onEdit={()=>{const p=data.projects.find(p=>p.id===selectedProjectId);if(p)edit('project',p)}} onEditTask={r=>edit('task',r)} onEditIdea={r=>edit('idea',r)} onAddTask={()=>add('task')}/>}
    {page==='tasks'&&<ListPage kind="task" title="Задачи" description="Конкретные действия и ближайшие шаги." records={data.tasks} search={search} setSearch={setSearch} onAdd={()=>add('task')} onEdit={r=>edit('task',r)} onDelete={id=>remove('task',id)} projects={data.projects}/>}
@@ -78,7 +85,7 @@ function App(){
    {page==='waiting'&&<ListPage kind="waiting" title="Ожидание" description="Заказы, ответы и внешние зависимости." records={data.waiting} search={search} setSearch={setSearch} onAdd={()=>add('waiting')} onEdit={r=>edit('waiting',r)} onDelete={id=>remove('waiting',id)}/>}
    {page==='finance'&&<FinancePage records={data.transactions} projects={data.projects} budgetLimits={budgetLimits} financialCushion={financialCushion} onCushionChange={setFinancialCushion} onBudgetChange={setBudgetLimits} onAdd={()=>add('transaction')} onEdit={r=>edit('transaction',r)} onDelete={id=>remove('transaction',id)}/>}
    {page==='more'&&<MorePage onFinance={()=>setPage('finance')} onSettings={()=>setPage('settings')} onTrash={()=>setPage('trash')} onWaiting={()=>setPage('waiting')} onExport={exportData}/>}{page==='archive'&&<ArchivePage projects={data.projects.filter(p=>p.status==='completed'||p.status==='archived')} onOpenProject={openProject}/>}{page==='trash'&&<TrashPage records={data.deleted} onRestore={restore}/>}
-   {page==='settings'&&<SettingsPage onExport={exportData} onImport={importData} onPersonalization={()=>setPage('personalization')}/>}{page==='personalization'&&<PersonalizationPage config={headerConfig} onSave={saveHeaderConfig} onBack={()=>setPage('settings')}/>}
+   {page==='settings'&&<SettingsPage onExport={exportData} onImport={importData} onPersonalization={()=>setPage('personalization')}/>}{page==='personalization'&&<PersonalizationPage config={headerConfig} onSave={saveHeaderConfig} showcaseImages={showcaseImages} onSaveShowcase={saveShowcaseImages} loaded={personalizationLoaded} onBack={()=>setPage('settings')}/>}
   </>}</main>
   {page!=='archive'&&page!=='trash'&&<button className="fab" onClick={()=>add(kind||'task')} aria-label="Добавить"><Plus size={23}/></button>}
   <nav className="bottom-nav">{navItems.map(n=>{const Icon=n.icon;return <button key={n.id} className={'nav-item '+(page===n.id||(n.id==='more'&&(page==='settings'||page==='finance'||page==='waiting'||page==='trash'||page==='personalization'))?'active':'')} onClick={()=>{setPage(n.id);setSearch('')}}><Icon size={19}/><span>{n.label}</span></button>})}</nav>
@@ -104,7 +111,39 @@ function BudgetGauge({title,remaining,limit,large=false,detail,overage=0}:{title
   {detail&&<div className="gauge-detail">{detail}</div>}
  </div>;
 }
-function Dashboard({data,budgetLimits,financialCushion,openTasks,late,onNavigate,onAdd,onEdit,onOpenProject}:{data:{projects:Project[];tasks:Task[];ideas:Idea[];waiting:WaitingItem[];transactions:Transaction[]};budgetLimits:{monthly:number;overall:number;collection:number};financialCushion:number;openTasks:number;late:number;onNavigate:(p:Page)=>void;onAdd:(k:EntityKind)=>void;onEdit:(k:EntityKind,r:AnyRecord)=>void;onOpenProject:(p:Project)=>void}){
+function ShowcaseGallery({images,onManage}:{images:ShowcaseImage[];onManage:()=>void}){
+ const [activeIndex,setActiveIndex]=useState(0);
+ const touchStart=useRef<number|null>(null);
+ useEffect(()=>{setActiveIndex(current=>Math.min(current,Math.max(0,images.length-1)))},[images.length]);
+ const move=(direction:number)=>{if(images.length<2)return;setActiveIndex(current=>(current+direction+images.length)%images.length)};
+ const onTouchStart=(event:ReactTouchEvent<HTMLDivElement>)=>{touchStart.current=event.changedTouches[0]?.clientX??null};
+ const onTouchEnd=(event:ReactTouchEvent<HTMLDivElement>)=>{const start=touchStart.current;touchStart.current=null;if(start===null)return;const delta=(event.changedTouches[0]?.clientX??start)-start;if(Math.abs(delta)>44)move(delta<0?1:-1)};
+ const onKeyDown=(event:ReactKeyboardEvent<HTMLDivElement>)=>{if(event.key==='ArrowRight'){event.preventDefault();move(1)}else if(event.key==='ArrowLeft'){event.preventDefault();move(-1)}};
+ const current=images[activeIndex];
+ return <section className="showcase-gallery" aria-label="Витрина">
+  <div className="showcase-heading">
+   <div><div className="eyebrow">AZURE EDITION</div><h2>Витрина</h2><p>Арты, коллекция и то, что хочется сохранить рядом.</p></div>
+   <button type="button" className="showcase-manage" onClick={onManage}><Pencil size={16}/><span>Настроить</span></button>
+  </div>
+  <div className="showcase-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onKeyDown={onKeyDown} tabIndex={images.length>1?0:undefined} role="group" aria-roledescription="карусель" aria-label="Фотографии витрины">
+   {current?<>
+    <img className="showcase-image" src={current.src} alt={current.name||'Изображение витрины'} draggable={false}/>
+    {images.length>1&&<>
+     <button type="button" className="showcase-arrow showcase-arrow-left" onClick={()=>move(-1)} aria-label="Предыдущее фото"><ChevronLeft size={24}/></button>
+     <button type="button" className="showcase-arrow showcase-arrow-right" onClick={()=>move(1)} aria-label="Следующее фото"><ChevronRight size={24}/></button>
+     <div className="showcase-counter">{activeIndex+1} / {images.length}</div>
+     <div className="showcase-dots" aria-label="Выбор изображения">{images.map((image,index)=><button key={image.id} type="button" className={'showcase-dot'+(index===activeIndex?' active':'')} onClick={()=>setActiveIndex(index)} aria-label={'Показать фото '+(index+1)} aria-current={index===activeIndex?'true':undefined}/>)}</div>
+    </>}
+   </>:<div className="showcase-empty">
+    <div className="showcase-empty-icon"><ImageIcon size={34}/></div><h3>Твоя витрина пока пуста</h3>
+    <p>Добавь любимые арты, фотографии коллекции или изображения, которые хочется держать на виду.</p>
+    <button type="button" className="primary-button" onClick={onManage}><Upload size={16}/> Добавить фотографии</button>
+   </div>}
+  </div>
+ </section>;
+}
+
+function Dashboard({data,budgetLimits,financialCushion,openTasks,late,showcaseImages,onManageShowcase,onNavigate,onAdd,onEdit,onOpenProject}:{data:{projects:Project[];tasks:Task[];ideas:Idea[];waiting:WaitingItem[];transactions:Transaction[]};budgetLimits:{monthly:number;overall:number;collection:number};financialCushion:number;openTasks:number;late:number;showcaseImages:ShowcaseImage[];onManageShowcase:()=>void;onNavigate:(p:Page)=>void;onAdd:(k:EntityKind)=>void;onEdit:(k:EntityKind,r:AnyRecord)=>void;onOpenProject:(p:Project)=>void}){
  const upcoming=data.tasks.filter(t=>t.status!=='done'&&t.dueDate).sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).slice(0,3);
  const planned=data.transactions.filter(t=>t.type==='plannedExpense'&&t.status==='planned').reduce((n,t)=>n+t.amount,0);
  const now=new Date(); const monthKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
@@ -112,7 +151,7 @@ function Dashboard({data,budgetLimits,financialCushion,openTasks,late,onNavigate
  const monthlyDetail='Свободно '+money(finance.free)+' · общий остаток '+money(finance.total);
  const stats=[{label:'Активные проекты',value:data.projects.filter(p=>p.status==='active').length,icon:FolderKanban,page:'projects' as const},{label:'Открытые задачи',value:openTasks,icon:ListChecks,page:'tasks' as const},{label:'Проверить ожидания',value:late,icon:Clock3,page:'waiting' as const},{label:'Идеи',value:data.ideas.length,icon:Lightbulb,page:'ideas' as const}];
  const quick=[{label:'Проект',kind:'project' as const,icon:FolderKanban},{label:'Задача',kind:'task' as const,icon:ListChecks},{label:'Идея',kind:'idea' as const,icon:Lightbulb},{label:'Ожидание',kind:'waiting' as const,icon:Clock3},{label:'Финансы',kind:'transaction' as const,icon:Wallet}];
- return <><section className="welcome-card"><div className="welcome-copy"><div className="eyebrow">AZURE EDITION</div><h1>Привет! Я Azure ♡</h1><p>Разложим планы по полочкам? Начнём с самого важного.</p></div></section>
+ return <><ShowcaseGallery images={showcaseImages} onManage={onManageShowcase}/>
  <div className="stats-grid">{stats.map(s=>{const Icon=s.icon;return <button className="stat-card" key={s.page} onClick={()=>onNavigate(s.page)}><Icon className="stat-icon"/><div><strong>{s.value}</strong><span>{s.label}</span></div></button>})}</div>
  <section className="budget-section">
   <div className="section-heading"><h2>Бюджет</h2><button onClick={()=>onNavigate('finance')}>Настроить <ChevronRight size={15}/></button></div>
@@ -162,26 +201,51 @@ function TrashPage({records,onRestore}:{records:{kind:EntityKind;record:AnyRecor
  return <><Heading eyebrow="УДАЛЁННЫЕ ЗАПИСИ" title="Корзина" description="Здесь только удалённые записи. Их можно восстановить."/>{records.length?<div className="entity-list">{records.map(({kind,record})=><article className="entity-card" key={kind+'-'+record.id}><div className="entity-main-button archive-item"><span className="entity-copy"><b>{record.title}</b><small>{kindNames[kind]}</small></span><button className="secondary-button archive-restore" onClick={()=>onRestore(kind,record.id)}>Восстановить</button></div></article>)}</div>:<Empty title="Корзина пуста" description="Удалённые записи появятся здесь. Они не связаны с архивом проектов."/>}</>;
 }
 function SettingsPage({onExport,onImport,onPersonalization}:{onExport:()=>void;onImport:(f?:File)=>void;onPersonalization:()=>void}){
- return <><Heading title="Настройки" description="Персонализация, резервные копии и хранение данных."/><button className="settings-card settings-card-button" onClick={onPersonalization}><div className="settings-icon"><ImageIcon size={20}/></div><div className="settings-copy"><b>Персонализация</b><small>Изображение и внешний вид шапки приложения.</small></div><ChevronRight size={19}/></button><div className="settings-card"><div className="settings-icon"><ArrowDownToLine size={20}/></div><div className="settings-copy"><b>Резервная копия</b><small>Все проекты, задачи, идеи, ожидания и финансы в JSON.</small></div><button className="secondary-button" onClick={onExport}>Экспорт</button></div><label className="settings-card import-card"><div className="settings-icon"><ArrowUpFromLine size={20}/></div><div className="settings-copy"><b>Восстановление</b><small>Импорт объединяет записи по ID: совпадающие записи обновятся, остальные добавятся.</small></div><span className="secondary-button">Импорт</span><input type="file" accept="application/json,.json" onChange={e=>onImport(e.target.files?.[0])} hidden/></label><div className="settings-info"><div><span>Хранение</span><b>Локально на устройстве</b></div><div><span>Сеть</span><b>Не требуется для работы с данными</b></div><div><span>Версия</span><b>1.0 · стабильная версия</b></div></div><p className="subtle-note">Перед очисткой данных приложения сохрани резервную копию отдельно.</p></>;
+ return <><Heading title="Настройки" description="Персонализация, резервные копии и хранение данных."/><button className="settings-card settings-card-button" onClick={onPersonalization}><div className="settings-icon"><ImageIcon size={20}/></div><div className="settings-copy"><b>Персонализация</b><small>Шапка и галерея на главной странице.</small></div><ChevronRight size={19}/></button><div className="settings-card"><div className="settings-icon"><ArrowDownToLine size={20}/></div><div className="settings-copy"><b>Резервная копия</b><small>Все проекты, задачи, идеи, ожидания и финансы в JSON.</small></div><button className="secondary-button" onClick={onExport}>Экспорт</button></div><label className="settings-card import-card"><div className="settings-icon"><ArrowUpFromLine size={20}/></div><div className="settings-copy"><b>Восстановление</b><small>Импорт объединяет записи по ID: совпадающие записи обновятся, остальные добавятся.</small></div><span className="secondary-button">Импорт</span><input type="file" accept="application/json,.json" onChange={e=>onImport(e.target.files?.[0])} hidden/></label><div className="settings-info"><div><span>Хранение</span><b>Локально на устройстве</b></div><div><span>Сеть</span><b>Не требуется для работы с данными</b></div><div><span>Версия</span><b>1.0 · стабильная версия</b></div></div><p className="subtle-note">Перед очисткой данных приложения сохрани резервную копию отдельно.</p></>;
 }
-function PersonalizationPage({config,onSave,onBack}:{config:HeaderConfig;onSave:(value:HeaderConfig)=>Promise<void>;onBack:()=>void}){
+function PersonalizationPage({config,onSave,showcaseImages,onSaveShowcase,loaded,onBack}:{config:HeaderConfig;onSave:(value:HeaderConfig)=>Promise<void>;showcaseImages:ShowcaseImage[];onSaveShowcase:(value:ShowcaseImage[])=>Promise<void>;loaded:boolean;onBack:()=>void}){
  const [draft,setDraft]=useState<HeaderConfig>(config),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const [galleryDraft,setGalleryDraft]=useState<ShowcaseImage[]>(showcaseImages),[galleryBusy,setGalleryBusy]=useState(false),[galleryError,setGalleryError]=useState('');
+ useEffect(()=>{if(loaded)setGalleryDraft(showcaseImages)},[loaded,showcaseImages]);
  const dragState=useRef<{pointerId:number;startX:number;startY:number;originX:number;originY:number}|null>(null);
  const beginDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{if(!draft.image)return;event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);dragState.current={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,originX:draft.x,originY:draft.y}};
  const moveDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{const drag=dragState.current;if(!drag||drag.pointerId!==event.pointerId)return;const rect=event.currentTarget.getBoundingClientRect();setDraft(p=>({...p,x:Math.max(0,Math.min(100,drag.originX-(event.clientX-drag.startX)/Math.max(1,rect.width)*100)),y:Math.max(0,Math.min(100,drag.originY-(event.clientY-drag.startY)/Math.max(1,rect.height)*100))}))};
  const endDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{if(dragState.current?.pointerId===event.pointerId)dragState.current=null};
  const choose=async(file?:File)=>{if(!file)return;if(!file.type.startsWith('image/')){setError('Выбери файл изображения.');return}setBusy(true);setError('');try{const image=await compressImage(file);if(image.length>12000000)throw new Error('Файл слишком большой. Выбери изображение меньшего размера.');setDraft(p=>({...p,image}))}catch(e){setError(e instanceof Error?e.message:'Не удалось загрузить изображение.')}finally{setBusy(false)}};
- const save=async()=>{try{await onSave(draft);onBack()}catch{setError('Не удалось сохранить оформление. Попробуй ещё раз.')}};
+ const addShowcaseImages=async(files:FileList|null)=>{if(!files?.length)return;setGalleryError('');const available=MAX_SHOWCASE_IMAGES-galleryDraft.length;if(available<=0){setGalleryError('В витрине уже максимальное количество фотографий.');return}setGalleryBusy(true);let totalChars=galleryDraft.reduce((sum,item)=>sum+item.src.length,0);const added:ShowcaseImage[]=[];const problems:string[]=[];const selected=Array.from(files).slice(0,available);for(const file of selected){if(!file.type.startsWith('image/')){problems.push(file.name+': неподдерживаемый тип файла');continue}try{const src=await compressImage(file);if(src.length>MAX_SHOWCASE_IMAGE_CHARS)throw new Error('после сжатия файл всё ещё слишком большой');if(totalChars+src.length>MAX_SHOWCASE_TOTAL_CHARS)throw new Error('достигнут лимит объёма витрины');added.push({id:crypto.randomUUID(),src,name:file.name||'Изображение'});totalChars+=src.length}catch(e){problems.push(file.name+': '+(e instanceof Error?e.message:'не удалось обработать изображение'))}}if(added.length)setGalleryDraft(current=>[...current,...added]);if(files.length>available)problems.push('Добавлены первые '+available+' файлов: достигнут лимит '+MAX_SHOWCASE_IMAGES+' изображений');setGalleryError(problems.length?problems.join('. ')+'.':'');setGalleryBusy(false)};
+ const moveShowcaseImage=(index:number,direction:number)=>setGalleryDraft(current=>{const next=[...current],target=index+direction;if(target<0||target>=next.length)return current;[next[index],next[target]]=[next[target],next[index]];return next});
+ const save=async()=>{if(!loaded){setError('Настройки ещё загружаются.');return}try{await Promise.all([onSave(draft),onSaveShowcase(galleryDraft)]);onBack()}catch{setError('Не удалось сохранить персонализацию. Попробуй ещё раз.')}};
  return <><button className="secondary-button personalization-back" onClick={onBack}><ArrowLeft size={16}/> Назад</button>
- <Heading title="Персонализация" description="Настрой изображение в шапке приложения."/>
+ <Heading title="Персонализация" description="Настрой шапку и личную витрину на главной странице."/>
  <section className="personalization-section"><div className="personalization-label"><ImageIcon size={18}/><b>Шапка приложения</b></div>
  <div className="header-preview"><HeaderComposition config={draft} preview dragHandlers={{onPointerDown:beginDrag,onPointerMove:moveDrag,onPointerUp:endDrag,onPointerCancel:endDrag}}/></div>
  {draft.image&&<p className="personalization-hint">Перетаскивай изображение прямо в предпросмотре или используй точные ползунки ниже.</p>}
  <label className="upload-image-button"><Upload size={17}/>{busy?'Обработка…':draft.image?'Заменить изображение':'Выбрать изображение'}<input type="file" accept="image/*" onChange={e=>{void choose(e.target.files?.[0]);e.currentTarget.value=''}} hidden/></label>
  {draft.image ? <div className="personalization-controls"><label className="personalization-control"><span>Масштаб <b>{draft.zoom.toFixed(2)}×</b></span><input type="range" min="1" max="2.5" step="0.05" value={draft.zoom} onChange={e=>setDraft(p=>({...p,zoom:Number(e.target.value)}))}/></label><label className="personalization-control"><span>Положение по горизонтали <b>{draft.x}%</b></span><input type="range" min="0" max="100" value={draft.x} onChange={e=>setDraft(p=>({...p,x:Number(e.target.value)}))}/></label><label className="personalization-control"><span>Положение по вертикали <b>{draft.y}%</b></span><input type="range" min="0" max="100" value={draft.y} onChange={e=>setDraft(p=>({...p,y:Number(e.target.value)}))}/></label></div> : null}
- </section>{error&&<p className="form-error">{error}</p>}
- <div className="personalization-actions"><button className="secondary-button" onClick={()=>setDraft(defaultHeaderConfig)}><RotateCcw size={15}/> Сбросить</button><button className="primary-button" onClick={save} disabled={busy}>Сохранить</button></div>
- <p className="subtle-note">Изображение и настройки хранятся локально на этом устройстве. Без изображения шапка остаётся пустой.</p></>;
+ </section>
+ <section className="personalization-section showcase-personalization">
+  <div className="personalization-label"><ImageIcon size={18}/><b>Витрина главной страницы</b></div>
+  <p className="personalization-hint">Добавляй арты, фотографии фигурок и другие изображения. На главной их можно листать свайпом влево и вправо. Изображения сохраняются только на этом устройстве.</p>
+  {!loaded?<div className="subtle-note">Загружаю сохранённую витрину…</div>:<>
+   <div className="showcase-gallery-toolbar"><span>Фотографии · <b>{galleryDraft.length}</b> / {MAX_SHOWCASE_IMAGES}</span>
+    <label className={'upload-image-button showcase-upload'+(galleryBusy||galleryDraft.length>=MAX_SHOWCASE_IMAGES?' disabled':'')}><Upload size={16}/>{galleryBusy?'Обрабатываю…':'Добавить фотографии'}<input type="file" accept="image/*" multiple disabled={galleryBusy||galleryDraft.length>=MAX_SHOWCASE_IMAGES} onChange={e=>{void addShowcaseImages(e.target.files);e.currentTarget.value=''}} hidden/></label>
+   </div>
+   {galleryDraft.length?<div className="showcase-management-grid">{galleryDraft.map((photo,index)=><article className="showcase-photo-card" key={photo.id}>
+    <div className="showcase-photo-thumb"><img src={photo.src} alt={photo.name||'Фотография витрины'} loading="lazy"/></div>
+    <div className="showcase-photo-name" title={photo.name}>{photo.name||'Изображение'}</div>
+    <div className="showcase-photo-actions">
+     <button type="button" className="photo-order-button" onClick={()=>moveShowcaseImage(index,-1)} disabled={index===0} aria-label="Переместить выше"><ChevronUp size={15}/></button>
+     <button type="button" className="photo-order-button" onClick={()=>moveShowcaseImage(index,1)} disabled={index===galleryDraft.length-1} aria-label="Переместить ниже"><ChevronDown size={15}/></button>
+     <button type="button" className="photo-remove-button" onClick={()=>setGalleryDraft(current=>current.filter(item=>item.id!==photo.id))} aria-label={'Удалить '+(photo.name||'изображение')}><Trash2 size={15}/><span>Удалить</span></button>
+    </div>
+   </article>)}</div>:<div className="showcase-management-empty"><ImageIcon size={25}/><b>Пока нет фотографий</b><span>Выбери одно или несколько изображений, чтобы наполнить витрину.</span></div>}
+   {galleryError&&<p className="form-error">{galleryError}</p>}
+   <p className="personalization-hint">До {MAX_SHOWCASE_IMAGES} изображений. Каждое фото сжимается перед сохранением; общий объём витрины ограничен {Math.round(MAX_SHOWCASE_TOTAL_CHARS/1_000_000)} МБ.</p>
+  </>}
+ </section>
+ {error&&<p className="form-error">{error}</p>}
+ <div className="personalization-actions"><button className="secondary-button" onClick={()=>setDraft(defaultHeaderConfig)}><RotateCcw size={15}/> Сбросить шапку</button><button className="primary-button" onClick={save} disabled={busy||galleryBusy||!loaded}>Сохранить</button></div>
+ <p className="subtle-note">Шапка и витрина хранятся локально на этом устройстве в IndexedDB. Они не загружаются в интернет.</p></>;
 }
 function RecordDialog({kind,record,projects,transactions,monthlyLimit,onClose,onSaved}:{kind:EntityKind;record?:AnyRecord;projects:Project[];transactions:Transaction[];monthlyLimit:number;onClose:()=>void;onSaved:()=>void}){
  const [form,setForm]=useState<FormValues>(()=>formDefaults(kind,record)),[photos,setPhotos]=useState<string[]>((record as Task|Idea|undefined)?.photos||[]),[saving,setSaving]=useState(false),[processingPhotos,setProcessingPhotos]=useState(0),[error,setError]=useState('');
