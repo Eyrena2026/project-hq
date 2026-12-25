@@ -658,3 +658,16 @@ button,input,textarea,select{color:inherit}
 }
 .azure-header-composition .fur-tuft{filter:drop-shadow(0 3px 3px rgba(5,9,30,.24))}
 
+
+
+/* Compact illustrated masthead: flowing side wisps, clear brand controls */
+.azure-header-composition{aspect-ratio:4.6 / 1}
+.azure-header-composition .brand-row{height:38%;background:rgba(17,21,47,.78)}
+.azure-header-composition .azure-fur-overlay{z-index:4;overflow:hidden}
+.azure-header-composition .fur-tuft{filter:drop-shadow(0 1px 2px rgba(5,9,30,.28))}
+.azure-header-composition .fur-tuft-left,
+.azure-header-composition .fur-tuft-right{opacity:.96}
+@media(max-width:420px){
+ .azure-header-composition{aspect-ratio:4.45 / 1;border-radius:19px}
+ .azure-header-composition .brand-row{height:39%;border-radius:0 0 17px 17px}
+}
