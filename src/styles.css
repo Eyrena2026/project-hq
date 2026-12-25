@@ -479,3 +479,5 @@ button,input,textarea,select{color:inherit}
 .upload-image-button{display:flex;justify-content:center;align-items:center;gap:9px;padding:12px;border:1px solid #a9dff5;border-radius:14px;background:linear-gradient(145deg,#e4f7ff,#dce7ff);color:#087dbd;font-weight:700;cursor:pointer}
 .personalization-control{display:grid;gap:8px;color:#383878;font-size:12px}.personalization-control span{display:flex;justify-content:space-between;gap:10px}.personalization-control input{width:100%;accent-color:#20a8de}
 .personalization-actions{display:flex;justify-content:space-between;gap:10px}.personalization-actions button{display:inline-flex;align-items:center;gap:7px}.personalization-actions .primary-button{padding:10px 17px}
+
+.personalization-controls{display:grid;gap:14px}
