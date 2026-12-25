@@ -455,3 +455,27 @@ button,input,textarea,select{color:inherit}
  .azure-masthead .icon-button{padding:6px}
  .azure-masthead .avatar-button{flex-basis:36px;width:36px;height:36px}
 }
+
+/* Azure Edition — translucent, image-ready single masthead */
+.azure-masthead{display:block;position:relative;overflow:hidden;margin:-16px -16px 22px;padding:0 16px;min-height:164px;border:1px solid rgba(139,151,218,.48);border-radius:0 0 30px 30px;background:rgba(17,21,47,.22);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);box-shadow:0 12px 30px rgba(21,24,60,.12)}
+.azure-header-art{position:relative;width:calc(100% + 32px);height:104px;margin:0 -16px;overflow:hidden;background:linear-gradient(180deg,rgba(17,21,47,.08),rgba(17,21,47,.22))}
+.azure-header-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.brand-row{position:relative;z-index:1;display:flex;align-items:center;gap:12px;min-height:58px;margin:0 -16px;padding:9px 18px 11px;color:#f7f7ff;background:rgba(17,21,47,.58);border-top:1px solid rgba(169,177,237,.22);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.azure-masthead .brand-mark{flex:0 0 48px;width:48px;height:48px;border:1px solid rgba(169,223,245,.72);border-radius:15px;background:rgba(228,247,255,.88);color:#087dbd;box-shadow:0 4px 12px rgba(8,125,189,.12)}
+.azure-masthead .brand-title{color:#f7f7ff;font-size:20px;line-height:1.15}.azure-masthead .brand-title span{color:#58c8f0}.azure-masthead .brand-subtitle{color:#d1d3ed;font-size:11px}.azure-masthead .icon-button{flex:0 0 auto;color:#e7edff;padding:9px}.azure-masthead .avatar-button{flex:0 0 44px;width:44px;height:44px;background:rgba(217,244,255,.92);color:#315a9a}
+@media(max-width:420px){.azure-masthead{margin:-16px -14px 20px;padding:0 14px;border-radius:0 0 26px 26px;min-height:151px}.azure-header-art{width:calc(100% + 28px);height:94px;margin:0 -14px}.brand-row{gap:9px;min-height:56px;margin:0 -14px;padding:8px 14px 10px}.azure-masthead .brand-mark{flex-basis:46px;width:46px;height:46px}.azure-masthead .brand-title{font-size:18px}.azure-masthead .brand-subtitle{font-size:10px}.azure-masthead .avatar-button{flex-basis:40px;width:40px;height:40px}}
+@media(max-width:350px){.brand-row{gap:7px}.azure-masthead .brand-mark{flex-basis:42px;width:42px;height:42px}.azure-masthead .brand-title{font-size:16px}.azure-masthead .brand-subtitle{font-size:9px}.azure-masthead .icon-button{padding:6px}.azure-masthead .avatar-button{flex-basis:36px;width:36px;height:36px}}
+.settings-card-button{width:100%;text-align:left;cursor:pointer}.settings-card-button>svg{color:#58c8f0;flex:none}
+.personalization-back{display:inline-flex;align-items:center;gap:7px;margin-bottom:6px}
+.personalization-section{display:grid;gap:15px;margin-top:18px;padding:15px;border:1px solid #d9daf0;border-radius:20px;background:linear-gradient(145deg,#fff,#eef0ff);box-shadow:0 8px 22px #34387812}
+.personalization-label{display:flex;align-items:center;gap:9px;color:#087dbd}
+.header-preview{overflow:hidden;border:1px solid rgba(139,151,218,.6);border-radius:19px;background:rgba(17,21,47,.24);box-shadow:0 8px 20px #28284818}
+.header-preview-art{height:105px;overflow:hidden;background:linear-gradient(180deg,rgba(17,21,47,.08),rgba(17,21,47,.2))}
+.header-preview-art img{width:100%;height:100%;display:block;object-fit:cover;transform-origin:center}
+.header-preview-brand{display:flex;align-items:center;gap:10px;padding:9px 12px;color:#f7f7ff;background:rgba(17,21,47,.64);backdrop-filter:blur(12px)}
+.brand-mark-preview{display:grid;place-items:center;flex:none;width:42px;height:42px;border:1px solid #a9dff5;border-radius:13px;background:rgba(228,247,255,.9);color:#087dbd}
+.preview-brand-copy{display:grid;gap:3px;flex:1;min-width:0}.preview-brand-copy b{font-size:16px}.preview-brand-copy i{font-style:normal;color:#58c8f0}.preview-brand-copy small{font-size:9px;color:#d1d3ed}
+.header-preview-brand>svg{flex:none;color:#e7edff}.avatar-preview{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#d9f4ff;color:#315a9a;font-weight:800}
+.upload-image-button{display:flex;justify-content:center;align-items:center;gap:9px;padding:12px;border:1px solid #a9dff5;border-radius:14px;background:linear-gradient(145deg,#e4f7ff,#dce7ff);color:#087dbd;font-weight:700;cursor:pointer}
+.personalization-control{display:grid;gap:8px;color:#383878;font-size:12px}.personalization-control span{display:flex;justify-content:space-between;gap:10px}.personalization-control input{width:100%;accent-color:#20a8de}
+.personalization-actions{display:flex;justify-content:space-between;gap:10px}.personalization-actions button{display:inline-flex;align-items:center;gap:7px}.personalization-actions .primary-button{padding:10px 17px}
