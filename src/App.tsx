@@ -32,25 +32,7 @@ function HeaderComposition({config,onHome,onSearch,onSettings,preview=false,drag
   <div className="azure-header-art" aria-label={preview?"Предпросмотр изображения шапки":undefined} {...dragHandlers}>
    {config.image&&<img src={config.image} alt="" draggable={false} style={{objectPosition:config.x+"% "+config.y+"%",transform:"scale("+config.zoom+")"}}/>}
   </div>
-  <svg className="azure-fur-overlay" viewBox="0 0 1200 470" preserveAspectRatio="none" aria-hidden="true">
-   <defs>
-    <linearGradient id="fur-indigo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#263d88"/><stop offset=".52" stop-color="#171d4d"/><stop offset="1" stop-color="#101632"/></linearGradient>
-    <linearGradient id="fur-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b7a0ed"/><stop offset=".5" stop-color="#7868bd"/><stop offset="1" stop-color="#30366f"/></linearGradient>
-    <linearGradient id="fur-cyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8cecff"/><stop offset=".48" stop-color="#39b9e8"/><stop offset="1" stop-color="#285a9d"/></linearGradient>
-   </defs>
-   <g className="fur-tuft fur-tuft-left">
-    <path d="M-24 354 C35 327 72 315 104 321 C137 327 153 351 190 355 C149 368 116 358 86 349 C54 341 20 352 -24 381Z" fill="url(#fur-indigo)"/>
-    <path d="M-10 343 C39 315 80 310 111 326 C137 339 153 350 183 352 C145 355 119 340 93 334 C61 326 29 342 -10 365Z" fill="url(#fur-violet)"/>
-    <path d="M-12 365 C34 345 69 340 101 347 C127 353 147 365 170 366 C130 378 103 364 75 360 C44 356 17 371 -12 385Z" fill="url(#fur-cyan)"/>
-    <path d="M22 333 C61 312 94 312 124 327 C95 320 69 328 44 344Z" fill="#d8d0ff" opacity=".88"/>
-   </g>
-   <g className="fur-tuft fur-tuft-right">
-    <path d="M1068 -18 C1090 29 1120 47 1162 42 C1136 69 1101 67 1078 50 C1093 91 1142 107 1208 88 L1215 17 C1168 24 1120 12 1068 -18Z" fill="url(#fur-indigo)"/>
-    <path d="M1090 -20 C1114 17 1144 29 1182 24 C1157 47 1125 46 1104 32 C1127 70 1166 76 1210 65 L1215 4 C1173 8 1133 -1 1090 -20Z" fill="url(#fur-violet)"/>
-    <path d="M1110 -16 C1134 12 1158 17 1191 12 C1173 29 1149 31 1129 22 C1150 47 1180 51 1210 42 L1215 -5Z" fill="url(#fur-cyan)"/>
-    <path d="M1124 4 C1150 19 1174 19 1198 12" fill="none" stroke="#e0d9ff" strokeWidth="4" strokeLinecap="round"/>
-   </g>
-  </svg>
+  
   <div className="brand-row">
    <button type="button" className="brand-mark" onClick={onHome} aria-label="Главная"><span>♉</span></button>
    <div className="brand-copy"><div className="brand-title">Project <span>HQ</span></div><div className="brand-subtitle">Azure Edition · личный центр</div></div>
