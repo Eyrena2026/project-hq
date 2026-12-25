@@ -750,4 +750,4 @@ button,input,textarea,select{color:inherit}
  .photo-remove-button span{display:none}
  .photo-remove-button{width:30px;padding:0}
 }
-@media(prefers-reduced-motion:no-preference){.showcase-arrow,.photo-order-button,.photo-remove-button{transition:background .15s ease,transform .15s ease}.showcase-arrow:active{transform:translateY(-50%) scale(.96)}.showcase-manage:active,.photo-order-button:active,.photo-remove-button:active{transform:scale(.97)}}
+@media(prefers-reduced-motion:no-preference){.showcase-arrow,.photo-order-button,.photo-remove-button{transition:background .15s ease,transform .15s ease}.showcase-arrow:active{transform:translateY(-50%) scale(.96)}.photo-order-button:active,.photo-remove-button:active{transform:scale(.97)}}
