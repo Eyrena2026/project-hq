@@ -247,7 +247,7 @@ function PersonalizationPage({config,onSave,logoConfig,onSaveLogo,showcaseImages
   {logoDraft.image?<div className="personalization-controls">
    <label className="personalization-control"><span>Масштаб <b>{logoDraft.zoom.toFixed(2)}×</b></span><input type="range" min="1" max="3" step="0.05" value={logoDraft.zoom} onChange={e=>setLogoDraft(p=>({...p,zoom:Number(e.target.value)}))}/></label>
    <label className="personalization-control"><span>Положение по горизонтали <b>{logoDraft.x}%</b></span><input type="range" min="0" max="100" value={logoDraft.x} onChange={e=>setLogoDraft(p=>({...p,x:Number(e.target.value)}))}/></label>
-   <label className="personalization-control"><span>Положение по вертикали <b>{logoDraft.y}%</b></span><input type="range" min="0" max="100" value={logoDraft.y} onChange={e=>setLogoDraft(p=>({...p,y:Number(e.target.value)}))}/></div>:null}
+   <label className="personalization-control"><span>Положение по вертикали <b>{logoDraft.y}%</b></span><input type="range" min="0" max="100" value={logoDraft.y} onChange={e=>setLogoDraft(p=>({...p,y:Number(e.target.value)}))}/></label></div>:null}
   <div className="personalization-header-actions">
    <button className="secondary-button" onClick={()=>setLogoDraft(defaultLogoConfig)} disabled={logoBusy||logoSaving}><RotateCcw size={15}/> Сбросить логотип</button>
    <button className="primary-button" onClick={saveLogo} disabled={logoBusy||logoSaving||!loaded}>{logoSaving?'Сохраняю…':'Сохранить логотип'}</button>
