@@ -660,14 +660,14 @@ button,input,textarea,select{color:inherit}
 
 
 
-/* Compact illustrated masthead: flowing side wisps, clear brand controls */
-.azure-header-composition{aspect-ratio:4.6 / 1}
-.azure-header-composition .brand-row{height:38%;background:rgba(17,21,47,.78)}
+/* Approved Azure header proportions and restrained asymmetrical fur */
+.azure-header-composition{aspect-ratio:2.55 / 1}
+.azure-header-composition .brand-row{height:36%;background:rgba(17,25,62,.58)}
 .azure-header-composition .azure-fur-overlay{z-index:4;overflow:hidden}
-.azure-header-composition .fur-tuft{filter:drop-shadow(0 1px 2px rgba(5,9,30,.28))}
-.azure-header-composition .fur-tuft-left,
-.azure-header-composition .fur-tuft-right{opacity:.96}
+.azure-header-composition .fur-tuft{filter:drop-shadow(0 2px 2px rgba(5,9,30,.22))}
+.azure-header-composition .fur-tuft-left{opacity:.92}
+.azure-header-composition .fur-tuft-right{opacity:.9}
 @media(max-width:420px){
- .azure-header-composition{aspect-ratio:4.45 / 1;border-radius:19px}
- .azure-header-composition .brand-row{height:39%;border-radius:0 0 17px 17px}
+ .azure-header-composition{aspect-ratio:2.55 / 1;border-radius:25px}
+ .azure-header-composition .brand-row{height:36%;border-radius:0 0 23px 23px;background:rgba(17,25,62,.58)}
 }
