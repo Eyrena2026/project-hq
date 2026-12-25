@@ -1,0 +1,115 @@
+type BackupRow = Record<string, unknown>;
+
+function isObject(value: unknown): value is BackupRow {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function validateBackupRows(name: string, value: unknown, required: string[] = []): BackupRow[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw new Error(`Раздел «${name}» в резервной копии повреждён.`);
+  const ids = new Set<string>();
+  return value.map((item, index) => {
+    if (!isObject(item)) throw new Error(`Запись ${index + 1} в разделе «${name}» имеет неверный формат.`);
+    for (const field of required) {
+      if (typeof item[field] !== 'string' || !item[field].trim()) {
+        throw new Error(`В записи ${index + 1} раздела «${name}» отсутствует обязательное поле «${field}».`);
+      }
+    }
+    if (typeof item.id !== 'string' || !item.id.trim()) {
+      throw new Error(`В записи ${index + 1} раздела «${name}» отсутствует идентификатор.`);
+    }
+    if (ids.has(item.id)) {
+      throw new Error(`Идентификатор «${item.id}» повторяется в разделе «${name}» резервной копии.`);
+    }
+    ids.add(item.id);
+    for (const field of ['title', 'description', 'category', 'content', 'responsible', 'notes', 'comment', 'date', 'status', 'type', 'currency', 'createdAt', 'updatedAt', 'projectId', 'startDate', 'dueDate', 'lastContactAt', 'expectedAt', 'nextCheckAt', 'priority', 'progressMode', 'completedAt', 'cover']) {
+      if (item[field] !== undefined && typeof item[field] !== 'string') {
+        throw new Error(`Поле «${field}» в разделе «${name}» имеет неверный формат.`);
+      }
+    }
+    if (item.deletedAt !== undefined && item.deletedAt !== null && typeof item.deletedAt !== 'string') {
+      throw new Error(`Поле «deletedAt» в разделе «${name}» имеет неверный формат.`);
+    }
+    for (const field of ['amount', 'manualProgress', 'estimatedBudget']) {
+      if (item[field] !== undefined && (typeof item[field] !== 'number' || !Number.isFinite(item[field]))) {
+        throw new Error(`Числовое поле «${field}» в разделе «${name}» имеет неверный формат.`);
+      }
+    }
+    for (const field of ['photos', 'tags', 'links']) {
+      if (item[field] !== undefined && (!Array.isArray(item[field]) || !(item[field] as unknown[]).every(entry => typeof entry === 'string'))) {
+        throw new Error(`Список «${field}» в разделе «${name}» имеет неверный формат.`);
+      }
+    }
+    return item;
+  });
+}
+
+export interface ValidatedBackup {
+  projects: BackupRow[];
+  tasks: BackupRow[];
+  ideas: BackupRow[];
+  waiting: BackupRow[];
+  transactions: BackupRow[];
+  financeSettings: BackupRow[];
+}
+
+/** Parse and validate the complete backup before any IndexedDB write begins. */
+export function parseBackup(json: string): ValidatedBackup {
+  let root: unknown;
+  try {
+    root = JSON.parse(json) as unknown;
+  } catch {
+    throw new Error('Не удалось прочитать JSON-файл резервной копии.');
+  }
+  if (!isObject(root) || root.format !== 'project-hq-backup' || ![1, 2].includes(Number(root.version)) || !isObject(root.data)) {
+    throw new Error('Файл не похож на резервную копию Project HQ.');
+  }
+
+  const data = root.data;
+  const projects = validateBackupRows('проекты', data.projects, ['title', 'status']);
+  const tasks = validateBackupRows('задачи', data.tasks, ['title', 'status']);
+  const ideas = validateBackupRows('идеи', data.ideas, ['title', 'status']);
+  const waiting = validateBackupRows('ожидания', data.waiting, ['title', 'status']);
+  const transactions = validateBackupRows('финансы', data.transactions, ['title', 'date', 'type', 'status']);
+
+  for (const [index, transaction] of transactions.entries()) {
+    if (typeof transaction.amount !== 'number' || !Number.isFinite(transaction.amount) || transaction.amount <= 0) {
+      throw new Error(`Сумма операции ${index + 1} в разделе «финансы» имеет неверный формат.`);
+    }
+    if (!['plannedExpense', 'expense', 'income', 'reserve', 'refund', 'transfer'].includes(String(transaction.type))) {
+      throw new Error(`Тип операции ${index + 1} в разделе «финансы» неизвестен.`);
+    }
+    if (!['planned', 'paid', 'cancelled'].includes(String(transaction.status))) {
+      throw new Error(`Статус операции ${index + 1} в разделе «финансы» неизвестен.`);
+    }
+    const date = typeof transaction.date === 'string' ? transaction.date : '';
+    const parsedDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(date) ? new Date(`${date}T00:00:00.000Z`) : null;
+    if (!parsedDate || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) {
+      throw new Error(`Дата операции ${index + 1} в разделе «финансы» имеет неверный формат.`);
+    }
+    for (const field of ['account', 'targetAccount']) {
+      if (transaction[field] !== undefined && !['free', 'monthly', 'collection'].includes(String(transaction[field]))) {
+        throw new Error(`Счёт «${field}» операции ${index + 1} в разделе «финансы» неизвестен.`);
+      }
+    }
+  }
+
+  const financeSettings = validateBackupRows('настройки финансов', data.financeSettings);
+  for (const [index, settings] of financeSettings.entries()) {
+    if (settings.id !== 'main') {
+      throw new Error(`Финансовые настройки ${index + 1} имеют неизвестный идентификатор.`);
+    }
+    for (const field of ['monthlyLimit', 'collectionLimit', 'collectionBalance', 'monthlyBalance', 'freeBalance', 'financialCushion']) {
+      if (typeof settings[field] !== 'number' || !Number.isFinite(settings[field])) {
+        throw new Error(`Поле «${field}» в финансовых настройках ${index + 1} имеет неверный формат.`);
+      }
+    }
+    for (const field of ['currentMonth', 'updatedAt']) {
+      if (typeof settings[field] !== 'string' || !settings[field].trim()) {
+        throw new Error(`Поле «${field}» в финансовых настройках ${index + 1} отсутствует или имеет неверный формат.`);
+      }
+    }
+  }
+
+  return { projects, tasks, ideas, waiting, transactions, financeSettings };
+}
