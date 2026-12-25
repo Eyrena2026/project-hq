@@ -668,3 +668,8 @@ button,input,textarea,select{color:inherit}
  .azure-header-composition{aspect-ratio:2.35 / 1;border-radius:25px}
  .azure-header-composition .brand-row{height:36%;border-radius:0 0 23px 23px;background:rgba(17,25,62,.58)}
 }
+
+
+/* Header now meets the Azure Edition welcome block without a dead gap */
+.azure-masthead{margin-bottom:0}
+.main-content{padding-top:0}
