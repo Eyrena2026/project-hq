@@ -42,7 +42,7 @@ function financeTotals(records:Transaction[],monthKey:string,monthlyLimit=0){
  return {total,free,monthly,collection};
 }
 const pageKinds:Record<string,EntityKind>={projects:'project',tasks:'task',ideas:'idea',waiting:'waiting',finance:'transaction'};
-const navItems:{id:Page;label:string;icon:typeof Home}[]=[{id:'home',label:'Главная',icon:Home},{id:'projects',label:'Проекты',icon:FolderKanban},{id:'tasks',label:'Задачи',icon:ListChecks},{id:'ideas',label:'Идеи',icon:Lightbulb},{id:'more',label:'Ещё',icon:Archive}];
+const navItems:{id:Page;label:string;icon:typeof Home}[]=[{id:'home',label:'Главная',icon:Home},{id:'projects',label:'Проекты',icon:FolderKanban},{id:'tasks',label:'Задачи',icon:ListChecks},{id:'ideas',label:'Идеи',icon:Lightbulb},{id:'archive',label:'Архив',icon:Archive},{id:'more',label:'Ещё',icon:Settings}];
 const statuses:Record<EntityKind,[string,string][]>={
  project:[['planned','Запланирован'],['active','Активен'],['paused','На паузе'],['waiting','Ожидает'],['completed','Завершён'],['archived','Архив']],
  task:[['todo','К выполнению'],['inProgress','В работе'],['waiting','Ожидает'],['deferred','Отложено'],['done','Выполнено']],
@@ -90,8 +90,8 @@ function App(){
    {page==='more'&&<MorePage onFinance={()=>setPage('finance')} onSettings={()=>setPage('settings')} onArchive={()=>setPage('archive')} onWaiting={()=>setPage('waiting')} onExport={exportData}/>}{page==='archive'&&<ArchivePage records={data.deleted} projects={data.projects.filter(p=>p.status==='completed'||p.status==='archived')} onRestore={restore} onOpenProject={openProject}/>}
    {page==='settings'&&<SettingsPage onExport={exportData} onImport={importData}/>}
   </>}</main>
-  <button className="fab" onClick={()=>add(kind||'task')} aria-label="Добавить"><Plus size={23}/></button>
-  <nav className="bottom-nav">{navItems.map(n=>{const Icon=n.icon;return <button key={n.id} className={'nav-item '+(page===n.id||(n.id==='more'&&(page==='archive'||page==='settings'||page==='finance'||page==='waiting'))?'active':'')} onClick={()=>{setPage(n.id);setSearch('')}}><Icon size={19}/><span>{n.label}</span></button>})}</nav>
+  {page!=='archive'&&<button className="fab" onClick={()=>add(kind||'task')} aria-label="Добавить"><Plus size={23}/></button>}
+  <nav className="bottom-nav">{navItems.map(n=>{const Icon=n.icon;return <button key={n.id} className={'nav-item '+(page===n.id||(n.id==='more'&&(page==='settings'||page==='finance'||page==='waiting'))?'active':'')} onClick={()=>{setPage(n.id);setSearch('')}}><Icon size={19}/><span>{n.label}</span></button>})}</nav>
   {dialog&&<RecordDialog kind={dialog.kind} record={dialog.record} projects={data.projects} transactions={data.transactions} monthlyLimit={budgetLimits.monthly} onClose={()=>setDialog(null)} onSaved={afterSave}/>}
   {toast&&<div className="toast"><CheckCircle2 size={16}/>{toast}</div>}
  </div>;
