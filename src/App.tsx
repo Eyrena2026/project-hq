@@ -3,45 +3,12 @@ import {Archive,ArrowDownToLine,ArrowUpFromLine,ArrowLeft,CalendarDays,CheckCirc
 import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecord,softDelete,getFinanceSettings,saveFinanceSettings,now} from './lib/repository';
 import {dateLabel,isPast,money} from './lib/format';
 import {compressImage} from './lib/images';
+import {financeTotals} from './lib/finance';
 import type {EntityKind,Project,Task,Idea,WaitingItem,Transaction,FinanceSettings} from './types';
 
 type Page='home'|'projects'|'projectDetail'|'tasks'|'ideas'|'waiting'|'finance'|'more'|'settings'|'archive'|'trash';
 type AnyRecord=Project|Task|Idea|WaitingItem|Transaction;
 type FormValues=Record<string,string>;
-type BudgetAccount='free'|'monthly'|'collection';
-const accountOptions:[string,string][]=[['free','Свободные средства'],['monthly','Месячный бюджет'],['collection','Бюджет коллекции']];
-function financeTotals(records:Transaction[],monthKey:string,monthlyLimit=0,through?:{date:string;createdAt:string}){
- const paid=records.filter(t=>t.status==='paid'&&t.date.slice(0,7)<=monthKey&&(!through||t.date<through.date||(t.date===through.date&&(t.createdAt||'')<=through.createdAt))).sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||'').localeCompare(b.createdAt||''));
- const firstMonth=paid.length?paid[0].date.slice(0,7):monthKey;
- let free=0,monthly=0,collection=0,total=0,activeMonth=firstMonth;
- const moveToMonth=(nextMonth:string)=>{
-  while(activeMonth<nextMonth){
-   free+=Math.max(0,monthly);monthly=0;
-   const [year,month]=activeMonth.split('-').map(Number);
-   const nextYear=month===12?year+1:year,nextMonth=month===12?1:month+1;
-   activeMonth=nextYear+'-'+String(nextMonth).padStart(2,'0');
-   const allocation=Math.min(Math.max(0,monthlyLimit),Math.max(0,free));
-   free-=allocation;monthly=allocation;
-  }
- };
- for(const t of paid){
-  const transactionMonth=t.date.slice(0,7);
-  if(transactionMonth>activeMonth)moveToMonth(transactionMonth);
-  const amount=Math.max(0,Number(t.amount)||0);
-  const legacyAccount:BudgetAccount=(t.category||'').trim().toLocaleLowerCase('ru-RU')==='коллекция'?'collection':'monthly';
-  const account=(t.account||legacyAccount) as BudgetAccount;
-  if(t.type==='income'){free+=amount;total+=amount;}
-  else if(t.type==='refund'){const destination=(t.account||'free') as BudgetAccount;if(destination==='free')free+=amount;else if(destination==='monthly')monthly+=amount;else collection+=amount;total+=amount;}
-  else if(t.type==='expense'||t.type==='plannedExpense'){if(account==='free')free-=amount;else if(account==='monthly')monthly-=amount;else collection-=amount;total-=amount;}
-  else if(t.type==='transfer'){
-   const source=(t.account||'free') as BudgetAccount,destination=(t.targetAccount||'monthly') as BudgetAccount;
-   if(source==='free')free-=amount;else if(source==='monthly')monthly-=amount;else collection-=amount;
-   if(destination==='free')free+=amount;else if(destination==='monthly')monthly+=amount;else collection+=amount;
-  }
- }
- if(activeMonth<monthKey)moveToMonth(monthKey);
- return {total,free,monthly,collection};
-}
 const pageKinds:Record<string,EntityKind>={projects:'project',tasks:'task',ideas:'idea',waiting:'waiting',finance:'transaction'};
 const navItems:{id:Page;label:string;icon:typeof Home}[]=[{id:'home',label:'Главная',icon:Home},{id:'projects',label:'Проекты',icon:FolderKanban},{id:'tasks',label:'Задачи',icon:ListChecks},{id:'ideas',label:'Идеи',icon:Lightbulb},{id:'archive',label:'Архив',icon:Archive},{id:'more',label:'Ещё',icon:Settings}];
 const statuses:Record<EntityKind,[string,string][]>={
