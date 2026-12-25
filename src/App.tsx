@@ -34,23 +34,23 @@ function HeaderComposition({config,onHome,onSearch,onSettings,preview=false,drag
   </div>
   <svg className="azure-fur-overlay" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
    <defs>
-    <linearGradient id="fur-indigo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#28356f"/><stop offset=".48" stop-color="#111936"/><stop offset="1" stop-color="#080d25"/></linearGradient>
-    <linearGradient id="fur-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8174c9"/><stop offset=".45" stop-color="#39366f"/><stop offset="1" stop-color="#151b42"/></linearGradient>
-    <linearGradient id="fur-cyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#69d9f4"/><stop offset=".45" stop-color="#277fb8"/><stop offset="1" stop-color="#24386f"/></linearGradient>
+    <linearGradient id="fur-indigo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#28356f"/><stop offset=".55" stop-color="#171b45"/><stop offset="1" stop-color="#0b102b"/></linearGradient>
+    <linearGradient id="fur-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a7bd0"/><stop offset=".5" stop-color="#514b91"/><stop offset="1" stop-color="#24264f"/></linearGradient>
+    <linearGradient id="fur-cyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67d9f5"/><stop offset=".5" stop-color="#318fc9"/><stop offset="1" stop-color="#263c78"/></linearGradient>
    </defs>
-   <g className="fur-tuft fur-tuft-right">
-    <path fill="url(#fur-indigo)" d="M858 257 C886 236 908 211 928 174 C926 205 917 227 901 248 C936 232 963 198 984 153 C980 190 967 222 944 246 C981 237 1015 208 1045 170 C1031 207 1008 237 979 258 C1025 252 1063 228 1101 196 C1080 229 1054 252 1022 269 C1080 270 1130 248 1177 217 C1148 249 1115 272 1074 285 L1200 294 L1200 400 L865 400 Z"/>
-    <path fill="url(#fur-violet)" d="M925 260 C953 230 970 198 977 164 C988 197 982 226 967 253 C1006 230 1035 195 1050 139 C1054 183 1042 221 1017 254 C1060 241 1093 213 1122 178 C1110 218 1087 248 1056 269 C1104 263 1148 243 1192 212 C1170 248 1136 277 1091 296 L1200 306 L1200 400 L920 400 Z"/>
-    <path fill="url(#fur-cyan)" d="M1000 252 C1021 221 1032 190 1030 160 C1050 188 1052 218 1040 247 C1071 224 1093 193 1104 154 C1110 191 1098 225 1075 254 C1111 239 1143 216 1170 185 C1154 222 1131 252 1099 275 C1140 271 1174 258 1200 239 L1200 319 C1135 311 1070 291 1000 280 Z"/>
-    <path fill="#b8a7ec" d="M883 254 C913 230 935 201 950 171 C946 208 927 239 899 265 C934 255 965 233 990 205 C973 240 945 267 909 285 Z" opacity=".95"/>
-    <path fill="#65d8f4" d="M1062 257 C1093 235 1118 209 1136 178 C1129 215 1104 248 1068 272 Z"/>
+   <g className="fur-tuft fur-tuft-left" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M-18 286 C36 267 75 253 112 250 C143 247 165 253 188 268" stroke="url(#fur-indigo)" strokeWidth="13"/>
+    <path d="M-12 276 C39 252 80 240 118 242 C144 243 163 251 181 264" stroke="url(#fur-violet)" strokeWidth="6"/>
+    <path d="M-8 297 C42 280 78 266 111 264 C139 263 159 269 178 281" stroke="url(#fur-cyan)" strokeWidth="5"/>
+    <path d="M28 255 C67 230 105 222 143 232 C157 236 170 244 184 255" stroke="#8b80d2" strokeWidth="3.5" opacity=".8"/>
+    <path d="M58 310 C98 290 132 285 168 293" stroke="#4b4a83" strokeWidth="3" opacity=".75"/>
    </g>
-   <g className="fur-tuft fur-tuft-left">
-    <path fill="url(#fur-indigo)" d="M0 292 C42 278 76 252 103 216 C95 252 77 278 48 299 C94 291 130 265 163 227 C150 266 124 296 88 315 C132 311 170 291 207 260 C184 296 151 321 108 337 C158 337 204 322 247 294 C218 327 179 350 129 363 L0 400 Z"/>
-    <path fill="url(#fur-violet)" d="M0 324 C37 304 61 276 78 243 C81 278 66 307 39 331 C78 322 109 302 137 273 C122 307 98 334 64 352 C103 348 139 333 173 308 C151 341 121 365 82 381 L0 400 Z"/>
-    <path fill="url(#fur-cyan)" d="M0 350 C31 333 54 310 69 281 C69 315 53 343 25 365 C58 358 86 342 111 319 C96 348 73 372 40 389 L0 400 Z"/>
-    <path fill="#b6a4e9" d="M17 303 C52 284 81 257 99 225 C95 263 68 296 29 319 Z"/>
-    <path fill="#62d6f2" d="M0 363 C28 350 48 332 65 308 C60 339 38 367 0 386 Z"/>
+   <g className="fur-tuft fur-tuft-right" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M1010 269 C1050 247 1090 240 1130 249 C1160 256 1185 271 1220 286" stroke="url(#fur-indigo)" strokeWidth="13"/>
+    <path d="M1002 258 C1044 231 1087 225 1128 235 C1160 244 1190 261 1220 274" stroke="url(#fur-violet)" strokeWidth="6"/>
+    <path d="M1020 282 C1064 264 1100 260 1138 270 C1170 278 1196 293 1220 306" stroke="url(#fur-cyan)" strokeWidth="5"/>
+    <path d="M1030 244 C1072 218 1115 212 1155 226 C1180 235 1200 249 1220 263" stroke="#8b80d2" strokeWidth="3.5" opacity=".8"/>
+    <path d="M1040 300 C1080 286 1118 287 1153 300 C1178 309 1200 323 1220 337" stroke="#4b4a83" strokeWidth="3" opacity=".75"/>
    </g>
   </svg>
   <div className="brand-row">
