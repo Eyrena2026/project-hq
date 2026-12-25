@@ -687,3 +687,9 @@ button,input,textarea,select{color:inherit}
  }
  .main-content{padding-top:0}
 }
+
+
+/* Mobile masthead: increase the complete header composition height by 50%. */
+@media(max-width:420px){
+ .topbar.azure-masthead .azure-header-composition{aspect-ratio:1.57 / 1}
+}
