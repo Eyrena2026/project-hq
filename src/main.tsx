@@ -6,12 +6,12 @@ import App from './App';
 import './styles.css';
 
 // Keep Android's status bar visible above the web app instead of drawing
-// the page underneath it. The pale Azure header uses dark system icons.
+// the page underneath it. The Azure character masthead uses a deep indigo background and light system icons.
 if (Capacitor.isNativePlatform()) {
   void (async () => {
     await StatusBar.setOverlaysWebView({ overlay: false });
-    await StatusBar.setBackgroundColor({ color: '#f1f2fc' });
-    await StatusBar.setStyle({ style: Style.Dark });
+    await StatusBar.setBackgroundColor({ color: '#11152f' });
+    await StatusBar.setStyle({ style: Style.Light });
   })().catch((error) => {
     console.warn('Unable to configure native status bar', error);
   });

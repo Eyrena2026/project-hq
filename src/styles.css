@@ -384,3 +384,74 @@ button,input,textarea,select{color:inherit}
 .budget-small-grid .budget-gauge:nth-child(2) .gauge-track{stroke:#ebd4e9}
 .budget-small-grid .budget-gauge:nth-child(2) .gauge-progress{stroke:#d068c8;filter:drop-shadow(0 0 4px #d068c855)}
 .budget-small-grid .budget-gauge:nth-child(2) .gauge-surplus{stroke:#9b4a9c;filter:drop-shadow(0 0 4px #9b4a9c55)}
+
+
+/* Azure Edition — integrated character masthead (approved concept B) */
+.azure-masthead{
+ display:block;
+ position:relative;
+ overflow:hidden;
+ margin:-16px -16px 22px;
+ padding:0 16px 12px;
+ border:0;
+ border-radius:0 0 30px 30px;
+ background:#11152f;
+ box-shadow:0 12px 30px #15183c24;
+}
+.azure-header-art{
+ width:calc(100% + 32px);
+ margin:0 -16px;
+ overflow:hidden;
+ background:#11152f;
+}
+.azure-header-art img{
+ display:block;
+ width:100%;
+ height:auto;
+ aspect-ratio:1780 / 883;
+ object-fit:cover;
+ object-position:center top;
+}
+.brand-row{
+ position:relative;
+ z-index:1;
+ display:flex;
+ align-items:center;
+ gap:12px;
+ min-height:76px;
+ padding:8px 2px 4px;
+ color:#f7f7ff;
+ background:#11152f;
+}
+.azure-masthead .brand-mark{
+ flex:0 0 52px;
+ width:52px;
+ height:52px;
+ border:1px solid #a9dff5;
+ border-radius:16px 13px 17px 12px;
+ background:linear-gradient(145deg,#e4f7ff,#dce7ff);
+ color:#087dbd;
+ box-shadow:0 4px 12px #087dbd18,inset 0 1px #fff;
+}
+.azure-masthead .brand-title{color:#f7f7ff;font-size:20px;line-height:1.15}
+.azure-masthead .brand-title span{color:#58c8f0}
+.azure-masthead .brand-subtitle{color:#c4c6e4;font-size:11px}
+.azure-masthead .icon-button{flex:0 0 auto;color:#e7edff;padding:9px}
+.azure-masthead .avatar-button{flex:0 0 44px;width:44px;height:44px;background:linear-gradient(145deg,#d9f4ff,#dcdcff);color:#315a9a}
+@media(max-width:420px){
+ .azure-masthead{margin:-16px -14px 20px;padding:0 14px 10px;border-radius:0 0 26px 26px}
+ .azure-header-art{width:calc(100% + 28px);margin:0 -14px}
+ .brand-row{gap:9px;min-height:70px}
+ .azure-masthead .brand-mark{flex-basis:48px;width:48px;height:48px}
+ .azure-masthead .brand-title{font-size:18px}
+ .azure-masthead .brand-subtitle{font-size:10px}
+ .azure-masthead .avatar-button{flex-basis:40px;width:40px;height:40px}
+}
+@media(max-width:350px){
+ .brand-row{gap:7px}
+ .azure-masthead .brand-mark{flex-basis:44px;width:44px;height:44px}
+ .azure-masthead .brand-title{font-size:16px}
+ .azure-masthead .brand-subtitle{font-size:9px}
+ .azure-masthead .icon-button{padding:6px}
+ .azure-masthead .avatar-button{flex-basis:36px;width:36px;height:36px}
+}
