@@ -1,6 +1,12 @@
 # Project HQ — заметки разработки · v1.0
 
-## Версия\n\n- Приложение: v1.0 (package version `1.0.0`).\n- Android pipeline задаёт `versionName 1.0` и `versionCode 100`.\n- Текущий APK — debug-сборка для личной установки; это не Play Store release.\n\n## Текущее устройство
+## Версия
+
+- Приложение: v1.0 (package version `1.0.0`).
+- Android pipeline задаёт `versionName 1.0` и `versionCode 100`.
+- Текущий APK — debug-сборка для личной установки; это не Play Store release.
+
+## Текущее устройство
 
 - Mobile-first интерфейс на React, TypeScript и Vite.
 - Android-оболочка на Capacitor.
