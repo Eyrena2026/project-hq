@@ -32,6 +32,17 @@ function HeaderComposition({config,onHome,onSearch,onSettings,preview=false,drag
   <div className="azure-header-art" aria-label={preview?"Предпросмотр изображения шапки":undefined} {...dragHandlers}>
    {config.image&&<img src={config.image} alt="" draggable={false} style={{objectPosition:config.x+"% "+config.y+"%",transform:"scale("+config.zoom+")"}}/>}
   </div>
+  <div className="azure-fur-edge" aria-hidden="true">
+   <svg viewBox="0 0 1200 180" preserveAspectRatio="none">
+    <path className="fur-mass" d="M0 107 C42 100 72 74 111 69 C90 86 68 103 43 114 C91 104 116 78 154 74 C137 91 116 107 92 119 C143 108 169 80 209 74 C190 92 170 108 146 123 C202 111 228 82 267 77 C249 95 229 112 205 126 C261 115 285 84 326 80 C306 98 286 115 263 130 C321 119 346 88 386 83 C366 101 345 119 321 133 C381 122 405 91 446 87 C426 105 405 122 382 137 C443 126 468 94 508 90 C488 108 468 125 444 140 C506 128 531 96 572 92 C552 110 531 127 507 142 C569 130 594 99 635 95 C614 113 594 130 570 145 C633 133 656 102 698 98 C677 116 657 133 633 148 C696 136 720 105 761 100 C740 118 719 135 695 150 C759 139 783 108 824 103 C803 121 782 138 758 153 C822 142 847 111 889 106 C868 124 846 141 822 156 C887 145 912 114 954 109 C933 127 911 144 887 159 C952 148 978 117 1021 112 C1000 130 978 147 953 162 C1020 151 1048 121 1090 116 C1068 134 1047 151 1021 166 C1087 155 1126 131 1200 119 L1200 180 L0 180 Z"/>
+    <path className="fur-lock fur-lock-left" d="M0 99 C35 77 62 42 111 29 C83 54 61 79 28 101 C70 92 104 65 146 57 C116 83 89 105 51 119 C89 113 117 94 151 85 C123 111 91 129 52 137 C30 125 14 112 0 99 Z"/>
+    <path className="fur-lock fur-lock-mid" d="M355 77 C405 62 438 25 487 16 C462 42 434 68 395 83 C441 78 478 52 517 43 C488 71 458 94 418 106 C446 103 475 87 504 75 C477 105 444 123 405 133 C381 118 365 99 355 77 Z"/>
+    <path className="fur-lock fur-lock-right" d="M850 82 C899 65 930 34 978 27 C954 51 927 76 889 89 C936 85 972 62 1011 54 C983 80 951 101 912 113 C946 110 977 94 1007 83 C979 111 944 130 905 141 C882 126 864 105 850 82 Z"/>
+    <path className="fur-strand" d="M22 92 C67 57 105 43 146 45 C105 64 75 87 39 106"/>
+    <path className="fur-strand" d="M397 74 C447 35 480 28 519 31 C478 51 450 75 414 91"/>
+    <path className="fur-strand" d="M878 82 C923 48 963 42 1003 45 C963 64 933 88 896 100"/>
+   </svg>
+  </div>
   <div className="brand-row">
    <button type="button" className="brand-mark" onClick={onHome} aria-label="Главная"><span>♉</span></button>
    <div className="brand-copy"><div className="brand-title">Project <span>HQ</span></div><div className="brand-subtitle">Azure Edition · личный центр</div></div>
