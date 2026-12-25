@@ -225,7 +225,7 @@ function PersonalizationPage({config,onSave,logoConfig,onSaveLogo,showcaseImages
  const saveHeader=async()=>{if(!loaded){setError('Настройки ещё загружаются.');return}setHeaderSaving(true);setError('');try{await onSave(draft)}catch{setError('Не удалось сохранить шапку. Попробуй ещё раз.')}finally{setHeaderSaving(false)}};
  const saveGallery=async()=>{if(!loaded){setGalleryError('Настройки ещё загружаются.');return}setGalleryBusy(true);setGalleryError('');try{await onSaveShowcase(galleryDraft);setGallerySaved(true)}catch{setGalleryError('Не удалось сохранить витрину. Попробуй ещё раз.')}finally{setGalleryBusy(false)}};
  return <><button className="secondary-button personalization-back" onClick={onBack}><ArrowLeft size={16}/> Назад</button>
- <Heading title="Персонализация" description="Настрой шапку и личную витрину на главной странице."/>
+ <Heading title="Персонализация" description="Настрой шапку, логотип и личную витрину на главной странице."/>
  <section className="personalization-section"><div className="personalization-label"><ImageIcon size={18}/><b>Шапка приложения</b></div>
  <div className="header-preview"><HeaderComposition config={draft} logoConfig={logoDraft} preview dragHandlers={{onPointerDown:beginDrag,onPointerMove:moveDrag,onPointerUp:endDrag,onPointerCancel:endDrag}}/></div>
  {draft.image&&<p className="personalization-hint">Перетаскивай изображение прямо в предпросмотре или используй точные ползунки ниже.</p>}
