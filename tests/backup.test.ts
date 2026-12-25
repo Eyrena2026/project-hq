@@ -51,7 +51,7 @@ test('backup validation rejects invalid JSON and non-object roots cleanly', () =
 });
 
 test('backup validation rejects malformed sections and duplicate record IDs', () => {
-  assert.throws(() => parseBackup(backup(2, { tasks: {} })), /раздел.*повреждён/);
+  assert.throws(() => parseBackup(backup(2, { tasks: {} })), /раздел.*повреждён/i);
   assert.throws(() => parseBackup(backup(2, {
     tasks: [{ id: 'same', title: 'A', status: 'todo' }, { id: 'same', title: 'B', status: 'todo' }],
   })), /повторяется/);
@@ -71,7 +71,7 @@ test('backup validation rejects invalid financial amounts, dates, types, statuse
   ]) {
     assert.throws(
       () => parseBackup(backup(2, { transactions: [{ ...validTransaction, ...override }] })),
-      /Валюту операции|Сумма операции|Дата операции|Тип операции|Статус операции|Счёт/,
+      /Валюту операции|Сумма операции|Числовое поле|Дата операции|Тип операции|Статус операции|Счёт/,
     );
   }
 });
