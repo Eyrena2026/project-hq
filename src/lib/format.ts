@@ -1,5 +1,5 @@
-export const money = (value: number, currency = 'RUB') => new Intl.NumberFormat('ru-RU', {
-  style: 'currency', currency, maximumFractionDigits: 0,
+export const money = (value: number) => new Intl.NumberFormat('ru-RU', {
+  style: 'currency', currency: 'RUB', maximumFractionDigits: 0,
 }).format(value);
 
 export const dateLabel = (value?: string) => value
