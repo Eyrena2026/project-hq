@@ -478,7 +478,11 @@ button,input,textarea,select{color:inherit}
 .header-preview-brand>svg{flex:none;color:#e7edff}.avatar-preview{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#d9f4ff;color:#315a9a;font-weight:800}
 .upload-image-button{display:flex;justify-content:center;align-items:center;gap:9px;padding:12px;border:1px solid #a9dff5;border-radius:14px;background:linear-gradient(145deg,#e4f7ff,#dce7ff);color:#087dbd;font-weight:700;cursor:pointer}
 .personalization-control{display:grid;gap:8px;color:#383878;font-size:12px}.personalization-control span{display:flex;justify-content:space-between;gap:10px}.personalization-control input{width:100%;accent-color:#20a8de}
-.personalization-actions{display:flex;justify-content:space-between;gap:10px}.personalization-actions button{display:inline-flex;align-items:center;gap:7px}.personalization-actions .primary-button{padding:10px 17px}
+.personalization-header-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:3px;padding:0 2px 2px}
+.personalization-header-actions button{display:flex;align-items:center;justify-content:center;gap:7px;min-width:0;min-height:44px;padding:10px 8px;font-size:12px;white-space:nowrap}
+.personalization-gallery-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:3px;padding:0 2px 2px}
+.personalization-gallery-actions .primary-button{width:min(100%,230px);min-height:44px;padding:10px 16px}
+.personalization-gallery-actions .primary-button:disabled{opacity:.48;cursor:default}
 
 .personalization-controls{display:grid;gap:14px}
 
