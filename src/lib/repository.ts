@@ -85,10 +85,13 @@ function validateBackupRows(name: string, value: unknown, required: string[] = [
       throw new Error(`Идентификатор «${item.id}» повторяется в разделе «${name}» резервной копии.`);
     }
     ids.add(item.id);
-    for (const field of ['title', 'description', 'category', 'content', 'responsible', 'notes', 'comment', 'date', 'status', 'type', 'currency', 'createdAt', 'updatedAt']) {
+    for (const field of ['title', 'description', 'category', 'content', 'responsible', 'notes', 'comment', 'date', 'status', 'type', 'currency', 'createdAt', 'updatedAt', 'projectId', 'startDate', 'dueDate', 'lastContactAt', 'expectedAt', 'nextCheckAt', 'priority', 'progressMode', 'completedAt', 'cover']) {
       if (item[field] !== undefined && typeof item[field] !== 'string') {
         throw new Error(`Поле «${field}» в разделе «${name}» имеет неверный формат.`);
       }
+    }
+    if (item.deletedAt !== undefined && item.deletedAt !== null && typeof item.deletedAt !== 'string') {
+      throw new Error(`Поле «deletedAt» в разделе «${name}» имеет неверный формат.`);
     }
     for (const field of ['amount', 'manualProgress', 'estimatedBudget']) {
       if (item[field] !== undefined && (typeof item[field] !== 'number' || !Number.isFinite(item[field]))) {
