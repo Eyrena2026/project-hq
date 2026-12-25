@@ -240,7 +240,6 @@ function PersonalizationPage({config,onSave,showcaseImages,onSaveShowcase,loaded
      <button type="button" className="photo-remove-button" onClick={()=>{setGallerySaved(false);setGalleryDraft(current=>current.filter(item=>item.id!==photo.id))}} aria-label={'Удалить '+(photo.name||'изображение')}><Trash2 size={15}/><span>Удалить</span></button>
     </div>
    </article>)}</div>:<div className="showcase-management-empty"><ImageIcon size={25}/><b>Пока нет фотографий</b><span>Выбери одно или несколько изображений, чтобы наполнить витрину.</span></div>}
-   {galleryError&&<p className="form-error">{galleryError}</p>}
    <p className="personalization-hint">До {MAX_SHOWCASE_IMAGES} изображений. Каждое фото сжимается перед сохранением; общий объём витрины ограничен {Math.round(MAX_SHOWCASE_TOTAL_CHARS/1_000_000)} МБ.</p>
    <div className="personalization-gallery-actions"><button className="primary-button" onClick={saveGallery} disabled={galleryBusy||gallerySaved||!loaded}>{galleryBusy?'Сохраняю…':'Сохранить витрину'}</button></div>
   </>}
