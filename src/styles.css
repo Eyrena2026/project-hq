@@ -673,3 +673,17 @@ button,input,textarea,select{color:inherit}
 /* Header now meets the Azure Edition welcome block without a dead gap */
 .azure-masthead{margin-bottom:0}
 .main-content{padding-top:0}
+
+
+/* Extend the upper character art downward to meet the Azure Edition card.
+   Keep the welcome card at its current screen position; do not pull it upward. */
+@media(max-width:420px){
+ .azure-masthead{margin-bottom:0}
+ .azure-header-art img{
+  height:130px;
+  aspect-ratio:auto;
+  object-fit:cover;
+  object-position:center top;
+ }
+ .main-content{padding-top:0}
+}
