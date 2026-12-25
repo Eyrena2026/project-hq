@@ -191,7 +191,7 @@ function RecordDialog({kind,record,projects,transactions,monthlyLimit,onClose,on
   if(!(p.amount>0)){setError('Укажи сумму больше нуля.');setSaving(false);return}
   if(p.status==='paid'&&(p.type==='expense'||p.type==='plannedExpense'||p.type==='transfer')){
    const candidate=[...transactions.filter(t=>t.id!==p.id),p as Transaction];
-   const operationMonth=typeof p.date==='string'&&/^\\d{4}-\\d{2}-\\d{2}$/.test(p.date)?p.date.slice(0,7):new Date().toISOString().slice(0,7);
+   const operationMonth=typeof p.date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(p.date)?p.date.slice(0,7):new Date().toISOString().slice(0,7);
    const balances=financeTotals(candidate,operationMonth,monthlyLimit,{date:p.date,createdAt:p.createdAt});
    const source=p.type==='transfer'?p.account:p.account;
    const available=source==='free'?balances.free:source==='collection'?balances.collection:balances.monthly;
