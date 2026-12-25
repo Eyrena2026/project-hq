@@ -60,7 +60,7 @@ export interface Transaction extends BaseRecord {
   projectId?: string;
   title: string;
   amount: number;
-  currency: string;
+  currency: 'RUB';
   type: TransactionType;
   status: TransactionStatus;
   category: string;
