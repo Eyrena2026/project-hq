@@ -11,7 +11,7 @@ type FormValues=Record<string,string>;
 type BudgetAccount='free'|'monthly'|'collection';
 const accountOptions:[string,string][]=[['free','Свободные средства'],['monthly','Месячный бюджет'],['collection','Бюджет коллекции']];
 function financeTotals(records:Transaction[],monthKey:string,monthlyLimit=0){
- const paid=records.filter(t=>t.status==='paid'&&t.type!=='plannedExpense').sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||'').localeCompare(b.createdAt||''));
+ const paid=records.filter(t=>t.status==='paid').sort((a,b)=>a.date.localeCompare(b.date)||(a.createdAt||'').localeCompare(b.createdAt||''));
  const firstMonth=paid.length?paid[0].date.slice(0,7):monthKey;
  let free=0,monthly=0,collection=0,total=0,activeMonth=firstMonth;
  const moveToMonth=(nextMonth:string)=>{
@@ -32,7 +32,7 @@ function financeTotals(records:Transaction[],monthKey:string,monthlyLimit=0){
   const account=(t.account||legacyAccount) as BudgetAccount;
   if(t.type==='income'){free+=amount;total+=amount;}
   else if(t.type==='refund'){const destination=(t.account||'free') as BudgetAccount;if(destination==='free')free+=amount;else if(destination==='monthly')monthly+=amount;else collection+=amount;total+=amount;}
-  else if(t.type==='expense'){if(account==='free')free-=amount;else if(account==='monthly')monthly-=amount;else collection-=amount;total-=amount;}
+  else if(t.type==='expense'||t.type==='plannedExpense'){if(account==='free')free-=amount;else if(account==='monthly')monthly-=amount;else collection-=amount;total-=amount;}
   else if(t.type==='transfer'){
    const source=(t.account||'free') as BudgetAccount,destination=(t.targetAccount||'monthly') as BudgetAccount;
    if(source==='free')free-=amount;else if(source==='monthly')monthly-=amount;else collection-=amount;
@@ -189,7 +189,7 @@ function RecordDialog({kind,record,projects,transactions,monthlyLimit,onClose,on
  if(kind==='transaction'){
   p={...p,projectId:form.projectId||undefined,amount:Number(form.amount)||0,currency:form.currency||'RUB',type:form.type,status:form.status,category:form.category,date:form.date,comment:form.comment,account:form.type==='income'?'free':form.account||'monthly',targetAccount:form.type==='transfer'?form.targetAccount:undefined};
   if(!(p.amount>0)){setError('Укажи сумму больше нуля.');setSaving(false);return}
-  if(p.status==='paid'&&(p.type==='expense'||p.type==='transfer')){
+  if(p.status==='paid'&&(p.type==='expense'||p.type==='plannedExpense'||p.type==='transfer')){
    const candidate=[...transactions.filter(t=>t.id!==p.id),p as Transaction];
    const today=new Date(),month=today.getFullYear()+'-'+String(today.getMonth()+1).padStart(2,'0');
    const balances=financeTotals(candidate,month,monthlyLimit);
