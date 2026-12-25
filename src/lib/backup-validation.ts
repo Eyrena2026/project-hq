@@ -61,7 +61,7 @@ export function parseBackup(json: string): ValidatedBackup {
   } catch {
     throw new Error('Не удалось прочитать JSON-файл резервной копии.');
   }
-  if (!isObject(root) || root.format !== 'project-hq-backup' || ![1, 2].includes(Number(root.version)) || !isObject(root.data)) {
+  if (!isObject(root) || root.format !== 'project-hq-backup' || (root.version !== 1 && root.version !== 2) || !isObject(root.data)) {
     throw new Error('Файл не похож на резервную копию Project HQ.');
   }
 
@@ -73,6 +73,9 @@ export function parseBackup(json: string): ValidatedBackup {
   const transactions = validateBackupRows('финансы', data.transactions, ['title', 'date', 'type', 'status']);
 
   for (const [index, transaction] of transactions.entries()) {
+    if (transaction.currency !== undefined && transaction.currency !== 'RUB') {
+      throw new Error(`Валюту операции ${index + 1} нельзя импортировать: Project HQ поддерживает только RUB.`);
+    }
     if (typeof transaction.amount !== 'number' || !Number.isFinite(transaction.amount) || transaction.amount <= 0) {
       throw new Error(`Сумма операции ${index + 1} в разделе «финансы» имеет неверный формат.`);
     }
@@ -107,6 +110,11 @@ export function parseBackup(json: string): ValidatedBackup {
     for (const field of ['currentMonth', 'updatedAt']) {
       if (typeof settings[field] !== 'string' || !settings[field].trim()) {
         throw new Error(`Поле «${field}» в финансовых настройках ${index + 1} отсутствует или имеет неверный формат.`);
+      }
+    }
+    for (const field of ['monthlyLimit', 'collectionLimit', 'financialCushion']) {
+      if ((settings[field] as number) < 0) {
+        throw new Error(`Поле «${field}» в финансовых настройках ${index + 1} не может быть отрицательным.`);
       }
     }
   }
