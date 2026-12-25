@@ -481,3 +481,27 @@ button,input,textarea,select{color:inherit}
 .personalization-actions{display:flex;justify-content:space-between;gap:10px}.personalization-actions button{display:inline-flex;align-items:center;gap:7px}.personalization-actions .primary-button{padding:10px 17px}
 
 .personalization-controls{display:grid;gap:14px}
+
+
+/* Azure Edition — lighter glass and direct image positioning */
+.azure-masthead{
+ background:rgba(17,21,47,.14);
+ border-color:rgba(139,151,218,.38);
+ box-shadow:0 12px 30px rgba(21,24,60,.09);
+}
+.azure-header-art{
+ background:linear-gradient(180deg,rgba(17,21,47,.025),rgba(17,21,47,.12));
+}
+.brand-row{
+ background:rgba(17,21,47,.40);
+ border-top-color:rgba(169,177,237,.16);
+}
+.header-preview-art.is-draggable{cursor:grab;touch-action:none;user-select:none}
+.header-preview-art.is-draggable:active{cursor:grabbing}
+.header-preview-art img{pointer-events:none;user-select:none}
+.header-preview-empty{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:rgba(232,235,255,.66);font-size:11px;letter-spacing:.2px;background:linear-gradient(180deg,rgba(17,21,47,.05),rgba(17,21,47,.13))}
+.personalization-hint{margin:-4px 0 0;color:#777895;font-size:11px;line-height:1.45}
+@media(max-width:420px){
+ .azure-masthead{background:rgba(17,21,47,.14)}
+ .brand-row{background:rgba(17,21,47,.40)}
+}
