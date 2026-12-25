@@ -115,7 +115,7 @@ export async function importBackup(json: string): Promise<void> {
   const waiting = validateBackupRows('ожидания', data.waiting, ['title', 'status']);
   const transactions = validateBackupRows('финансы', data.transactions, ['title', 'date', 'type', 'status']);
   for (const [index, transaction] of transactions.entries()) {
-    if (typeof transaction.amount !== 'number' || !Number.isFinite(transaction.amount) || transaction.amount < 0) {
+    if (typeof transaction.amount !== 'number' || !Number.isFinite(transaction.amount) || transaction.amount <= 0) {
       throw new Error(`Сумма операции ${index + 1} в разделе «финансы» имеет неверный формат.`);
     }
   }
