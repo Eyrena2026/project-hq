@@ -118,6 +118,22 @@ export async function importBackup(json: string): Promise<void> {
     if (typeof transaction.amount !== 'number' || !Number.isFinite(transaction.amount) || transaction.amount <= 0) {
       throw new Error(`Сумма операции ${index + 1} в разделе «финансы» имеет неверный формат.`);
     }
+    if (!['plannedExpense', 'expense', 'income', 'reserve', 'refund', 'transfer'].includes(String(transaction.type))) {
+      throw new Error(`Тип операции ${index + 1} в разделе «финансы» неизвестен.`);
+    }
+    if (!['planned', 'paid', 'cancelled'].includes(String(transaction.status))) {
+      throw new Error(`Статус операции ${index + 1} в разделе «финансы» неизвестен.`);
+    }
+    const date = typeof transaction.date === 'string' ? transaction.date : '';
+    const parsedDate = /^\\d{4}-\\d{2}-\\d{2}$/.test(date) ? new Date(`${date}T00:00:00.000Z`) : null;
+    if (!parsedDate || Number.isNaN(parsedDate.getTime()) || parsedDate.toISOString().slice(0, 10) !== date) {
+      throw new Error(`Дата операции ${index + 1} в разделе «финансы» имеет неверный формат.`);
+    }
+    for (const field of ['account', 'targetAccount']) {
+      if (transaction[field] !== undefined && !['free', 'monthly', 'collection'].includes(String(transaction[field]))) {
+        throw new Error(`Счёт «${field}» операции ${index + 1} в разделе «финансы» неизвестен.`);
+      }
+    }
   }
   const financeSettings = validateBackupRows('настройки финансов', data.financeSettings);
   for (const [index, settings] of financeSettings.entries()) {
