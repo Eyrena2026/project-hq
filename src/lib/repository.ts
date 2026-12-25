@@ -52,11 +52,13 @@ export async function restoreRecord(kind: EntityKind, id: string): Promise<void>
 }
 
 export async function exportBackup(): Promise<string> {
-  const [projects, tasks, ideas, waiting, transactions] = await Promise.all([
-    db.projects.toArray(), db.tasks.toArray(), db.ideas.toArray(), db.waiting.toArray(), db.transactions.toArray(),
-  ]);
-  const financeSettings = await db.financeSettings.toArray();
-  return JSON.stringify({ format: 'project-hq-backup', version: 2, exportedAt: now(), data: { projects, tasks, ideas, waiting, transactions, financeSettings } }, null, 2);
+  return db.transaction('r', [db.projects, db.tasks, db.ideas, db.waiting, db.transactions, db.financeSettings], async () => {
+    const [projects, tasks, ideas, waiting, transactions, financeSettings] = await Promise.all([
+      db.projects.toArray(), db.tasks.toArray(), db.ideas.toArray(), db.waiting.toArray(), db.transactions.toArray(),
+      db.financeSettings.toArray(),
+    ]);
+    return JSON.stringify({ format: 'project-hq-backup', version: 2, exportedAt: now(), data: { projects, tasks, ideas, waiting, transactions, financeSettings } }, null, 2);
+  });
 }
 
 type BackupRow = Record<string, unknown>;
@@ -68,6 +70,7 @@ function isObject(value: unknown): value is BackupRow {
 function validateBackupRows(name: string, value: unknown, required: string[] = []): BackupRow[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) throw new Error(`Раздел «${name}» в резервной копии повреждён.`);
+  const ids = new Set<string>();
   return value.map((item, index) => {
     if (!isObject(item)) throw new Error(`Запись ${index + 1} в разделе «${name}» имеет неверный формат.`);
     for (const field of required) {
@@ -78,6 +81,10 @@ function validateBackupRows(name: string, value: unknown, required: string[] = [
     if (typeof item.id !== 'string' || !item.id.trim()) {
       throw new Error(`В записи ${index + 1} раздела «${name}» отсутствует идентификатор.`);
     }
+    if (ids.has(item.id)) {
+      throw new Error(`Идентификатор «${item.id}» повторяется в разделе «${name}» резервной копии.`);
+    }
+    ids.add(item.id);
     for (const field of ['title', 'description', 'category', 'content', 'responsible', 'notes', 'comment', 'date', 'status', 'type', 'currency', 'createdAt', 'updatedAt']) {
       if (item[field] !== undefined && typeof item[field] !== 'string') {
         throw new Error(`Поле «${field}» в разделе «${name}» имеет неверный формат.`);
