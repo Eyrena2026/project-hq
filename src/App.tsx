@@ -111,7 +111,7 @@ function BudgetGauge({title,remaining,limit,large=false,detail,overage=0}:{title
   {detail&&<div className="gauge-detail">{detail}</div>}
  </div>;
 }
-function ShowcaseGallery({images,onManage}:{images:ShowcaseImage[];onManage:()=>void}){
+function ShowcaseGallery({images}:{images:ShowcaseImage[]}){
  const [activeIndex,setActiveIndex]=useState(0);
  const touchStart=useRef<number|null>(null);
  useEffect(()=>{setActiveIndex(current=>Math.min(current,Math.max(0,images.length-1)))},[images.length]);
@@ -123,7 +123,6 @@ function ShowcaseGallery({images,onManage}:{images:ShowcaseImage[];onManage:()=>
  return <section className="showcase-gallery" aria-label="Витрина">
   <div className="showcase-heading">
    <div><div className="eyebrow">AZURE EDITION</div><h2>Витрина</h2><p>Арты, коллекция и то, что хочется сохранить рядом.</p></div>
-   <button type="button" className="showcase-manage" onClick={onManage}><Pencil size={16}/><span>Настроить</span></button>
   </div>
   <div className="showcase-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onKeyDown={onKeyDown} tabIndex={images.length>1?0:undefined} role="group" aria-roledescription="карусель" aria-label="Фотографии витрины">
    {current?<>
@@ -136,14 +135,13 @@ function ShowcaseGallery({images,onManage}:{images:ShowcaseImage[];onManage:()=>
     </>}
    </>:<div className="showcase-empty">
     <div className="showcase-empty-icon"><ImageIcon size={34}/></div><h3>Твоя витрина пока пуста</h3>
-    <p>Добавь любимые арты, фотографии коллекции или изображения, которые хочется держать на виду.</p>
-    <button type="button" className="primary-button" onClick={onManage}><Upload size={16}/> Добавить фотографии</button>
+    <p>Добавь любимые арты, фотографии коллекции или изображения, которые хочется держать на виду. Управление изображениями находится в разделе «Персонализация».</p>
    </div>}
   </div>
  </section>;
 }
 
-function Dashboard({data,budgetLimits,financialCushion,openTasks,late,showcaseImages,onManageShowcase,onNavigate,onAdd,onEdit,onOpenProject}:{data:{projects:Project[];tasks:Task[];ideas:Idea[];waiting:WaitingItem[];transactions:Transaction[]};budgetLimits:{monthly:number;overall:number;collection:number};financialCushion:number;openTasks:number;late:number;showcaseImages:ShowcaseImage[];onManageShowcase:()=>void;onNavigate:(p:Page)=>void;onAdd:(k:EntityKind)=>void;onEdit:(k:EntityKind,r:AnyRecord)=>void;onOpenProject:(p:Project)=>void}){
+function Dashboard({data,budgetLimits,financialCushion,openTasks,late,showcaseImages,onNavigate,onAdd,onEdit,onOpenProject}:{data:{projects:Project[];tasks:Task[];ideas:Idea[];waiting:WaitingItem[];transactions:Transaction[]};budgetLimits:{monthly:number;overall:number;collection:number};financialCushion:number;openTasks:number;late:number;showcaseImages:ShowcaseImage[];onManageShowcase:()=>void;onNavigate:(p:Page)=>void;onAdd:(k:EntityKind)=>void;onEdit:(k:EntityKind,r:AnyRecord)=>void;onOpenProject:(p:Project)=>void}){
  const upcoming=data.tasks.filter(t=>t.status!=='done'&&t.dueDate).sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).slice(0,3);
  const planned=data.transactions.filter(t=>t.type==='plannedExpense'&&t.status==='planned').reduce((n,t)=>n+t.amount,0);
  const now=new Date(); const monthKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
@@ -151,7 +149,7 @@ function Dashboard({data,budgetLimits,financialCushion,openTasks,late,showcaseIm
  const monthlyDetail='Свободно '+money(finance.free)+' · общий остаток '+money(finance.total);
  const stats=[{label:'Активные проекты',value:data.projects.filter(p=>p.status==='active').length,icon:FolderKanban,page:'projects' as const},{label:'Открытые задачи',value:openTasks,icon:ListChecks,page:'tasks' as const},{label:'Проверить ожидания',value:late,icon:Clock3,page:'waiting' as const},{label:'Идеи',value:data.ideas.length,icon:Lightbulb,page:'ideas' as const}];
  const quick=[{label:'Проект',kind:'project' as const,icon:FolderKanban},{label:'Задача',kind:'task' as const,icon:ListChecks},{label:'Идея',kind:'idea' as const,icon:Lightbulb},{label:'Ожидание',kind:'waiting' as const,icon:Clock3},{label:'Финансы',kind:'transaction' as const,icon:Wallet}];
- return <><ShowcaseGallery images={showcaseImages} onManage={onManageShowcase}/>
+ return <><ShowcaseGallery images={showcaseImages}/>
  <div className="stats-grid">{stats.map(s=>{const Icon=s.icon;return <button className="stat-card" key={s.page} onClick={()=>onNavigate(s.page)}><Icon className="stat-icon"/><div><strong>{s.value}</strong><span>{s.label}</span></div></button>})}</div>
  <section className="budget-section">
   <div className="section-heading"><h2>Бюджет</h2><button onClick={()=>onNavigate('finance')}>Настроить <ChevronRight size={15}/></button></div>
