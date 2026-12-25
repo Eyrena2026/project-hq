@@ -35,7 +35,7 @@
 .search-box{flex:1;display:flex;align-items:center;gap:8px;padding:11px 12px;background:#1a2030;border:1px solid var(--line);border-radius:14px;color:var(--muted)}
 .search-box input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:var(--milk);font:inherit}
 .entity-card{display:flex;align-items:stretch;gap:3px;padding:7px 8px 7px 12px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#242b40,#191e2d)}
-.entity-main-button{flex:1;min-width:0;border:0;background:transparent;color:inherit;text-align:left;padding:6px 0}
+.entity-main-button{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:5px;flex:1;min-width:0;border:0;background:transparent;color:inherit;text-align:left;padding:6px 0}.entity-main-button b,.entity-main-button small{display:block;min-width:0;max-width:100%;overflow-wrap:anywhere;word-break:normal;line-height:1.4}
 .entity-top{display:flex;align-items:center;gap:10px}
 .entity-description{margin:9px 0 7px 48px;color:var(--muted);font-size:12px;line-height:1.45}
 .entity-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 0 48px;color:var(--muted);font-size:11px}
