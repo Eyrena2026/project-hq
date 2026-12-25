@@ -1,4 +1,5 @@
 import { db } from '../db/database';
+import { parseBackup } from './backup-validation';
 import type { BaseRecord, EntityKind, FinanceSettings } from '../types';
 
 const tableFor = (kind: EntityKind) => {
@@ -52,19 +53,17 @@ export async function restoreRecord(kind: EntityKind, id: string): Promise<void>
 }
 
 export async function exportBackup(): Promise<string> {
-  const [projects, tasks, ideas, waiting, transactions] = await Promise.all([
-    db.projects.toArray(), db.tasks.toArray(), db.ideas.toArray(), db.waiting.toArray(), db.transactions.toArray(),
-  ]);
-  const financeSettings = await db.financeSettings.toArray();
-  return JSON.stringify({ format: 'project-hq-backup', version: 2, exportedAt: now(), data: { projects, tasks, ideas, waiting, transactions, financeSettings } }, null, 2);
+  return db.transaction('r', [db.projects, db.tasks, db.ideas, db.waiting, db.transactions, db.financeSettings], async () => {
+    const [projects, tasks, ideas, waiting, transactions, financeSettings] = await Promise.all([
+      db.projects.toArray(), db.tasks.toArray(), db.ideas.toArray(), db.waiting.toArray(), db.transactions.toArray(),
+      db.financeSettings.toArray(),
+    ]);
+    return JSON.stringify({ format: 'project-hq-backup', version: 2, exportedAt: now(), data: { projects, tasks, ideas, waiting, transactions, financeSettings } }, null, 2);
+  });
 }
 
 export async function importBackup(json: string): Promise<void> {
-  const parsed = JSON.parse(json) as { format?: string; version?: number; data?: Record<string, unknown[]> };
-  if (parsed.format !== 'project-hq-backup' || ![1, 2].includes(parsed.version || 0) || !parsed.data) {
-    throw new Error('Файл не похож на резервную копию Project HQ.');
-  }
-  const { projects = [], tasks = [], ideas = [], waiting = [], transactions = [], financeSettings = [] } = parsed.data;
+  const { projects, tasks, ideas, waiting, transactions, financeSettings } = parseBackup(json);
   await db.transaction('rw', [db.projects, db.tasks, db.ideas, db.waiting, db.transactions, db.financeSettings], async () => {
     await Promise.all([
       db.projects.bulkPut(projects as never[]), db.tasks.bulkPut(tasks as never[]), db.ideas.bulkPut(ideas as never[]),
@@ -80,4 +79,19 @@ export async function getFinanceSettings(): Promise<FinanceSettings | undefined>
 
 export async function saveFinanceSettings(settings: FinanceSettings): Promise<void> {
   await db.financeSettings.put({ ...settings, updatedAt: now() });
+}
+
+ 
+export async function getAppSetting<T>(id: string): Promise<T | undefined> {
+  const setting = await db.appSettings.get(id);
+  if (!setting) return undefined;
+  try {
+    return JSON.parse(setting.value) as T;
+  } catch {
+    return undefined;
+  }
+}
+
+export async function saveAppSetting(id: string, value: unknown): Promise<void> {
+  await db.appSettings.put({ id, value: JSON.stringify(value) });
 }

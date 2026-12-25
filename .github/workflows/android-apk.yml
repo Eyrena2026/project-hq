@@ -1,6 +1,8 @@
 name: Build Android APK
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     branches: [main]
     paths:
@@ -29,6 +31,12 @@ jobs:
         run: npm run build
       - name: Add Android platform
         run: npx cap add android
+      - name: Set Android app version
+        run: |
+          grep -qE 'versionCode[[:space:]]+[0-9]+' android/app/build.gradle
+          grep -qE 'versionName[[:space:]]+"[^"]+"' android/app/build.gradle
+          sed -i -E 's/versionCode[[:space:]]+[0-9]+/versionCode 100/' android/app/build.gradle
+          sed -i -E 's/versionName[[:space:]]+"[^"]+"/versionName "1.0"/' android/app/build.gradle
       - name: Sync Android project
         run: npx cap sync android
       - name: Build debug APK
