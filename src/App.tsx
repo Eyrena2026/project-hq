@@ -32,25 +32,23 @@ function HeaderComposition({config,onHome,onSearch,onSettings,preview=false,drag
   <div className="azure-header-art" aria-label={preview?"Предпросмотр изображения шапки":undefined} {...dragHandlers}>
    {config.image&&<img src={config.image} alt="" draggable={false} style={{objectPosition:config.x+"% "+config.y+"%",transform:"scale("+config.zoom+")"}}/>}
   </div>
-  <svg className="azure-fur-overlay" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+  <svg className="azure-fur-overlay" viewBox="0 0 1200 470" preserveAspectRatio="none" aria-hidden="true">
    <defs>
-    <linearGradient id="fur-indigo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#28356f"/><stop offset=".55" stop-color="#171b45"/><stop offset="1" stop-color="#0b102b"/></linearGradient>
-    <linearGradient id="fur-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8a7bd0"/><stop offset=".5" stop-color="#514b91"/><stop offset="1" stop-color="#24264f"/></linearGradient>
-    <linearGradient id="fur-cyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#67d9f5"/><stop offset=".5" stop-color="#318fc9"/><stop offset="1" stop-color="#263c78"/></linearGradient>
+    <linearGradient id="fur-indigo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#263d88"/><stop offset=".52" stop-color="#171d4d"/><stop offset="1" stop-color="#101632"/></linearGradient>
+    <linearGradient id="fur-violet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b7a0ed"/><stop offset=".5" stop-color="#7868bd"/><stop offset="1" stop-color="#30366f"/></linearGradient>
+    <linearGradient id="fur-cyan" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8cecff"/><stop offset=".48" stop-color="#39b9e8"/><stop offset="1" stop-color="#285a9d"/></linearGradient>
    </defs>
-   <g className="fur-tuft fur-tuft-left" fill="none" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M-18 286 C36 267 75 253 112 250 C143 247 165 253 188 268" stroke="url(#fur-indigo)" strokeWidth="13"/>
-    <path d="M-12 276 C39 252 80 240 118 242 C144 243 163 251 181 264" stroke="url(#fur-violet)" strokeWidth="6"/>
-    <path d="M-8 297 C42 280 78 266 111 264 C139 263 159 269 178 281" stroke="url(#fur-cyan)" strokeWidth="5"/>
-    <path d="M28 255 C67 230 105 222 143 232 C157 236 170 244 184 255" stroke="#8b80d2" strokeWidth="3.5" opacity=".8"/>
-    <path d="M58 310 C98 290 132 285 168 293" stroke="#4b4a83" strokeWidth="3" opacity=".75"/>
+   <g className="fur-tuft fur-tuft-left">
+    <path d="M-24 354 C35 327 72 315 104 321 C137 327 153 351 190 355 C149 368 116 358 86 349 C54 341 20 352 -24 381Z" fill="url(#fur-indigo)"/>
+    <path d="M-10 343 C39 315 80 310 111 326 C137 339 153 350 183 352 C145 355 119 340 93 334 C61 326 29 342 -10 365Z" fill="url(#fur-violet)"/>
+    <path d="M-12 365 C34 345 69 340 101 347 C127 353 147 365 170 366 C130 378 103 364 75 360 C44 356 17 371 -12 385Z" fill="url(#fur-cyan)"/>
+    <path d="M22 333 C61 312 94 312 124 327 C95 320 69 328 44 344Z" fill="#d8d0ff" opacity=".88"/>
    </g>
-   <g className="fur-tuft fur-tuft-right" fill="none" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M1010 269 C1050 247 1090 240 1130 249 C1160 256 1185 271 1220 286" stroke="url(#fur-indigo)" strokeWidth="13"/>
-    <path d="M1002 258 C1044 231 1087 225 1128 235 C1160 244 1190 261 1220 274" stroke="url(#fur-violet)" strokeWidth="6"/>
-    <path d="M1020 282 C1064 264 1100 260 1138 270 C1170 278 1196 293 1220 306" stroke="url(#fur-cyan)" strokeWidth="5"/>
-    <path d="M1030 244 C1072 218 1115 212 1155 226 C1180 235 1200 249 1220 263" stroke="#8b80d2" strokeWidth="3.5" opacity=".8"/>
-    <path d="M1040 300 C1080 286 1118 287 1153 300 C1178 309 1200 323 1220 337" stroke="#4b4a83" strokeWidth="3" opacity=".75"/>
+   <g className="fur-tuft fur-tuft-right">
+    <path d="M1068 -18 C1090 29 1120 47 1162 42 C1136 69 1101 67 1078 50 C1093 91 1142 107 1208 88 L1215 17 C1168 24 1120 12 1068 -18Z" fill="url(#fur-indigo)"/>
+    <path d="M1090 -20 C1114 17 1144 29 1182 24 C1157 47 1125 46 1104 32 C1127 70 1166 76 1210 65 L1215 4 C1173 8 1133 -1 1090 -20Z" fill="url(#fur-violet)"/>
+    <path d="M1110 -16 C1134 12 1158 17 1191 12 C1173 29 1149 31 1129 22 C1150 47 1180 51 1210 42 L1215 -5Z" fill="url(#fur-cyan)"/>
+    <path d="M1124 4 C1150 19 1174 19 1198 12" fill="none" stroke="#e0d9ff" strokeWidth="4" strokeLinecap="round"/>
    </g>
   </svg>
   <div className="brand-row">
