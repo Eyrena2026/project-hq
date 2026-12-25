@@ -4,6 +4,7 @@ import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecor
 import {dateLabel,isPast,money} from './lib/format';
 import {compressImage} from './lib/images';
 import {financeTotals} from './lib/finance';
+const accountOptions:[string,string][]=[['free','Свободные средства'],['monthly','Месячный бюджет'],['collection','Бюджет коллекции']];
 import type {EntityKind,Project,Task,Idea,WaitingItem,Transaction,FinanceSettings} from './types';
 
 type Page='home'|'projects'|'projectDetail'|'tasks'|'ideas'|'waiting'|'finance'|'more'|'settings'|'archive'|'trash';
