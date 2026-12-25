@@ -27,6 +27,20 @@ const types:[string,string][]=[['plannedExpense','Плановый расход'
 const words:Record<string,string>={idea:'Идея',planned:'Запланирован',active:'Активен',paused:'На паузе',waiting:'Ожидает',completed:'Завершён',archived:'Архив',todo:'К выполнению',inProgress:'В работе',deferred:'Отложено',done:'Выполнено',new:'Новая',review:'На рассмотрении',promising:'Перспективная',converted:'Преобразована',rejected:'Отклонена',replied:'Ответ получен',remind:'Напомнить',overdue:'Просрочено',cancelled:'Отменено',plannedExpense:'Плановый расход',expense:'Расход',income:'Доход',reserve:'Резерв',refund:'Возврат',paid:'Оплачено'};
 function formDefaults(kind:EntityKind,record?:AnyRecord):FormValues{const r:any=record||{};return {title:r.title||'',description:r.description||'',category:r.category||'',status:r.status||(kind==='project'?'planned':kind==='task'?'todo':kind==='idea'?'new':kind==='waiting'?'waiting':'planned'),priority:r.priority||'normal',projectId:r.projectId||'',dueDate:r.dueDate||'',startDate:r.startDate||'',manualProgress:String(r.manualProgress??0),content:r.content||'',estimatedBudget:String(r.estimatedBudget??''),responsible:r.responsible||'',lastContactAt:r.lastContactAt||'',expectedAt:r.expectedAt||'',nextCheckAt:r.nextCheckAt||'',notes:r.notes||'',amount:String(r.amount??''),type:r.type||'plannedExpense',date:r.date||todayDate(),comment:r.comment||'',account:r.account||(r.category?.trim().toLocaleLowerCase('ru-RU')==='коллекция'?'collection':r.type==='income'?'free':'monthly'),targetAccount:r.targetAccount||'monthly'};}
 
+function HeaderComposition({config,onHome,onSearch,onSettings,preview=false,dragHandlers}:{config:HeaderConfig;onHome?:()=>void;onSearch?:()=>void;onSettings?:()=>void;preview?:boolean;dragHandlers?:{onPointerDown:(event:ReactPointerEvent<HTMLDivElement>)=>void;onPointerMove:(event:ReactPointerEvent<HTMLDivElement>)=>void;onPointerUp:(event:ReactPointerEvent<HTMLDivElement>)=>void;onPointerCancel:(event:ReactPointerEvent<HTMLDivElement>)=>void}}){
+ return <div className={"azure-header-composition"+(preview?" is-preview":"")}>
+  <div className="azure-header-art" aria-label={preview?"Предпросмотр изображения шапки":undefined} {...dragHandlers}>
+   {config.image&&<img src={config.image} alt="" draggable={false} style={{objectPosition:config.x+"% "+config.y+"%",transform:"scale("+config.zoom+")"}}/>}
+  </div>
+  <div className="brand-row">
+   <button type="button" className="brand-mark" onClick={onHome} aria-label="Главная"><span>♉</span></button>
+   <div className="brand-copy"><div className="brand-title">Project <span>HQ</span></div><div className="brand-subtitle">Azure Edition · личный центр</div></div>
+   <button type="button" className="icon-button" onClick={onSearch} aria-label="Поиск"><Search size={19}/></button>
+   <button type="button" className="avatar-button" onClick={onSettings} aria-label="Настройки">A</button>
+  </div>
+ </div>;
+}
+
 function App(){
  const [page,setPage]=useState<Page>('home');
  const [data,setData]=useState({projects:[] as Project[],tasks:[] as Task[],ideas:[] as Idea[],waiting:[] as WaitingItem[],transactions:[] as Transaction[],deleted:[] as {kind:EntityKind;record:AnyRecord}[]});
@@ -53,7 +67,7 @@ function App(){
  const late=data.waiting.filter(w=>w.status!=='done'&&w.status!=='cancelled'&&isPast(w.nextCheckAt)).length;
  const kind=pageKinds[page];
  return <div className="app-shell">
-  <header className="topbar azure-masthead"><div className="azure-header-art" aria-hidden="true">{headerConfig.image&&<img src={headerConfig.image} alt="" style={{objectPosition:headerConfig.x+"% "+headerConfig.y+"%",transform:"scale("+headerConfig.zoom+")"}}/>}</div><div className="brand-row"><button className="brand-mark" onClick={()=>setPage('home')} aria-label="Главная"><span>♉</span></button><div className="brand-copy"><div className="brand-title">Project <span>HQ</span></div><div className="brand-subtitle">Azure Edition · личный центр</div></div><button className="icon-button" onClick={()=>setPage('tasks')} aria-label="Поиск"><Search size={19}/></button><button className="avatar-button" onClick={()=>setPage('settings')} aria-label="Настройки">A</button></div></header>
+  <header className="topbar azure-masthead"><HeaderComposition config={headerConfig} onHome={()=>setPage('home')} onSearch={()=>setPage('tasks')} onSettings={()=>setPage('settings')}/></header>
   <main className="main-content">{loading?<div className="loading-state">Поднимаю наши проекты…</div>:<>
    {page==='home'&&<Dashboard data={data} budgetLimits={budgetLimits} financialCushion={financialCushion} openTasks={openTasks} late={late} onNavigate={setPage} onAdd={add} onEdit={edit} onOpenProject={openProject}/>}
    {page==='projects'&&<ListPage kind="project" title="Проекты" description="Направления, инициативы и личные планы." records={data.projects.filter(p=>p.status!=='completed'&&p.status!=='archived')} search={search} setSearch={setSearch} onAdd={()=>add('project')} onEdit={r=>edit('project',r)} onOpen={r=>openProject(r as Project)} onDelete={id=>remove('project',id)}/>}
@@ -160,8 +174,7 @@ function PersonalizationPage({config,onSave,onBack}:{config:HeaderConfig;onSave:
  return <><button className="secondary-button personalization-back" onClick={onBack}><ArrowLeft size={16}/> Назад</button>
  <Heading title="Персонализация" description="Настрой изображение в шапке приложения."/>
  <section className="personalization-section"><div className="personalization-label"><ImageIcon size={18}/><b>Шапка приложения</b></div>
- <div className="header-preview"><div className={"header-preview-art "+(draft.image?"is-draggable":"")} onPointerDown={beginDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} aria-label={draft.image?"Перетащи изображение, чтобы изменить кадрирование":"Пустая область изображения шапки"}>{draft.image ? <img src={draft.image} alt="Предпросмотр" draggable={false} style={{objectPosition:draft.x+"% "+draft.y+"%",transform:"scale("+draft.zoom+")"}}/> : <span className="header-preview-empty">Область изображения · пока пусто</span>}</div>
- <div className="header-preview-brand"><span className="brand-mark-preview">♉</span><span className="preview-brand-copy"><b>Project <i>HQ</i></b><small>Azure Edition · личный центр</small></span><Search size={21}/><span className="avatar-preview">A</span></div></div>
+ <div className="header-preview"><HeaderComposition config={draft} preview dragHandlers={{onPointerDown:beginDrag,onPointerMove:moveDrag,onPointerUp:endDrag,onPointerCancel:endDrag}}/></div>
  {draft.image&&<p className="personalization-hint">Перетаскивай изображение прямо в предпросмотре или используй точные ползунки ниже.</p>}
  <label className="upload-image-button"><Upload size={17}/>{busy?'Обработка…':draft.image?'Заменить изображение':'Выбрать изображение'}<input type="file" accept="image/*" onChange={e=>{void choose(e.target.files?.[0]);e.currentTarget.value=''}} hidden/></label>
  {draft.image ? <div className="personalization-controls"><label className="personalization-control"><span>Масштаб <b>{draft.zoom.toFixed(2)}×</b></span><input type="range" min="1" max="2.5" step="0.05" value={draft.zoom} onChange={e=>setDraft(p=>({...p,zoom:Number(e.target.value)}))}/></label><label className="personalization-control"><span>Положение по горизонтали <b>{draft.x}%</b></span><input type="range" min="0" max="100" value={draft.x} onChange={e=>setDraft(p=>({...p,x:Number(e.target.value)}))}/></label><label className="personalization-control"><span>Положение по вертикали <b>{draft.y}%</b></span><input type="range" min="0" max="100" value={draft.y} onChange={e=>setDraft(p=>({...p,y:Number(e.target.value)}))}/></label></div> : null}
