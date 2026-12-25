@@ -634,3 +634,6 @@ button,input,textarea,select{color:inherit}
  .azure-header-composition .brand-row{gap:1.7%;padding-inline:2.3%}
  .azure-header-composition .brand-subtitle{letter-spacing:-.15px}
 }
+
+
+.topbar.azure-masthead{overflow:visible;border-radius:0}
