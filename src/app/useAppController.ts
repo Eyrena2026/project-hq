@@ -141,22 +141,25 @@ export function useAppController(){
   catch{/* the record may already be saved; refresh reports its own failure */}
  };
  const saveProjectShowcase=async(projectId:string,images:ShowcaseImage[])=>{
-  try{
-   const project=data.projects.find(item=>item.id===projectId);
-   if(!project)throw new Error('Проект не найден.');
-   await saveRecord('project',{...project,showcaseImages:images});
-   await refresh();
-   setToast('Витрина проекта сохранена');
-  }catch(error){setToast(errorMessage(error,'Не удалось сохранить витрину проекта'))}
+  const project=data.projects.find(item=>item.id===projectId);
+  if(!project){setToast('Проект не найден.');return}
+  try{await saveRecord('project',{...project,showcaseImages:images})}
+  catch(error){setToast(errorMessage(error,'Не удалось сохранить витрину проекта'));return}
+  setToast('Витрина проекта сохранена');
+  try{await refresh()}catch{/* the save succeeded; refresh reports its own failure */}
  };
  const remove=async(kind:EntityKind,id:string)=>{
   if(!window.confirm('Переместить запись в корзину?'))return;
-  try{await softDelete(kind,id);await refresh();setToast('Перемещено в корзину')}
-  catch(error){setToast(errorMessage(error,'Не удалось переместить запись в корзину'))}
+  try{await softDelete(kind,id)}
+  catch(error){setToast(errorMessage(error,'Не удалось переместить запись в корзину'));return}
+  setToast('Перемещено в корзину');
+  try{await refresh()}catch{/* the delete succeeded; refresh reports its own failure */}
  };
  const restore=async(kind:EntityKind,id:string)=>{
-  try{await restoreRecord(kind,id);await refresh();setToast('Запись восстановлена')}
-  catch(error){setToast(errorMessage(error,'Не удалось восстановить запись'))}
+  try{await restoreRecord(kind,id)}
+  catch(error){setToast(errorMessage(error,'Не удалось восстановить запись'));return}
+  setToast('Запись восстановлена');
+  try{await refresh()}catch{/* the restore succeeded; refresh reports its own failure */}
  };
  const exportData=async()=>{
   try{
@@ -176,9 +179,9 @@ export function useAppController(){
     setBudgetLimits(normalizeBudgetLimits({monthly:importedFinanceSettings.monthlyLimit,collection:importedFinanceSettings.collectionLimit}));
     setFinancialCushion(normalizeFinancialCushion(importedFinanceSettings.financialCushion));
    }
-   await refresh();
-   setToast('Данные из копии импортированы');
-  }catch(error){setToast(errorMessage(error,'Не удалось импортировать копию'))}
+  }catch(error){setToast(errorMessage(error,'Не удалось импортировать копию'));return}
+  setToast('Данные из копии импортированы');
+  try{await refresh()}catch{/* the import succeeded; refresh reports its own failure */}
  };
  const openTasks=data.tasks.filter(t=>t.status!=='done').length;
  const late=data.waiting.filter(w=>w.status!=='done'&&w.status!=='cancelled'&&isPast(w.nextCheckAt)).length;
