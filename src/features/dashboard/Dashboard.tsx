@@ -15,14 +15,14 @@ export function Dashboard({data,budgetLimits,financialCushion,openTasks,late,sho
  const finance=financeTotals(data.transactions,monthKey,budgetLimits.monthly);
  const monthlyDetail='Свободно '+money(finance.free)+' · общий остаток '+money(finance.total);
  const stats=[{label:'Активные проекты',value:data.projects.filter(p=>p.status==='active').length,icon:FolderKanban,page:'projects' as const},{label:'Открытые задачи',value:openTasks,icon:ListChecks,page:'tasks' as const},{label:'Проверить ожидания',value:late,icon:Clock3,page:'waiting' as const},{label:'Идеи',value:data.ideas.length,icon:Lightbulb,page:'ideas' as const}];
- const quick=[{label:'Проект',kind:'project' as const,icon:FolderKanban},{label:'Задача',kind:'task' as const,icon:ListChecks},{label:'Идея',kind:'idea' as const,icon:Lightbulb},{label:'Ожидание',kind:'waiting' as const,icon:Clock3},{label:'Финансы',kind:'transaction' as const,icon:Wallet}];
+ const quick=[{label:'Проект',kind:'project' as const,icon:FolderKanban},{label:'Задача',kind:'task' as const,icon:ListChecks},{label:'Идея',kind:'idea' as const,icon:Lightbulb},{label:'Ожидание',kind:'waiting' as const,icon:Clock3},{label:'Операция',kind:'transaction' as const,icon:Wallet}];
  return <><ShowcaseGallery images={showcaseImages}/>
  <div className="stats-grid">{stats.map(s=>{const Icon=s.icon;return <button className="stat-card" key={s.page} onClick={()=>onNavigate(s.page)}><Icon className="stat-icon"/><div><strong>{s.value}</strong><span>{s.label}</span></div></button>})}</div>
  <section className="budget-section">
   <div className="section-heading"><h2>Бюджет</h2><button onClick={()=>onNavigate('finance')}>Настроить <ChevronRight size={15}/></button></div>
   <BudgetGauge large title="Месячный бюджет" remaining={finance.monthly} limit={budgetLimits.monthly} detail={monthlyDetail}/>
   <div className="budget-small-grid">
-   <div className="budget-gauge"><div className="budget-gauge-title">Общий бюджет</div><div className="gauge-amount" style={{fontSize:22,margin:'24px 0 8px'}}>{money(finance.total)}</div><div className="gauge-detail">Финансовая подушка: {money(financialCushion)}</div></div>
+   <div className="budget-gauge"><div className="budget-gauge-title">Общий остаток</div><div className="gauge-amount" style={{fontSize:22,margin:'24px 0 8px'}}>{money(finance.total)}</div><div className="gauge-detail">Финансовая подушка: {money(financialCushion)}</div></div>
    <BudgetGauge title="Бюджет коллекции" remaining={finance.collection} limit={budgetLimits.collection} overage={Math.max(0,finance.collection-budgetLimits.collection)} detail={finance.collection>budgetLimits.collection?'Мррр-запас '+money(finance.collection-budgetLimits.collection):'В пределах лимита'}/>
   </div>
  </section>
