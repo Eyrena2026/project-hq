@@ -5,7 +5,7 @@ import {pluralRu} from '../../domain/records';
 import {recordLabels as words} from '../../domain/labels';
 import type {Idea,Project} from '../../types';
 import {ReferenceLinksPanel,safeReferenceHref} from './ReferenceLinksPanel';
-function IdeaDetail({idea,project,onBack,onEdit,onOpenProject}:{idea:Idea;project?:Project;onBack:()=>void;onEdit:()=>void;onOpenProject:(project:Project)=>void}){
+export function IdeaDetail({idea,project,onBack,onEdit,onOpenProject}:{idea:Idea;project?:Project;onBack:()=>void;onEdit:()=>void;onOpenProject:(project:Project)=>void}){
  const photos=(idea.photos||[]).map((src,index)=>({id:idea.id+'-photo-'+index,src,name:'Материал '+(index+1)}));
  const legacy=(idea.links||[]).map((url,index)=>({id:idea.id+'-legacy-'+index,label:'Ссылка '+(index+1),url:safeReferenceHref(url)})).filter(link=>link.url);
  const references=[...legacy,...(idea.references||[])];
