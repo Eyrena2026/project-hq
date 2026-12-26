@@ -9,18 +9,12 @@ output_path.parent.mkdir(parents=True, exist_ok=True)
 # the source PNG before scaling. This is the key fix for the tiny launcher mark.
 mascot = Image.open(source_path).convert("RGBA")
 alpha = mascot.getchannel("A")
-# Ignore isolated opaque padding pixels: find the bounds of actual colored artwork.
-rgb = mascot.convert("RGB")
-pixels = rgb.load()
-mask = Image.new("L", mascot.size, 0)
-mask_pixels = mask.load()
-alpha_pixels = alpha.load()
-for y in range(mascot.height):
-    for x in range(mascot.width):
-        red, green, blue = pixels[x, y]
-        if alpha_pixels[x, y] > 128 and (max(red, green, blue) > 90 or max(red, green, blue) - min(red, green, blue) > 24):
-            mask_pixels[x, y] = 255
-bbox = mask.getbbox()
+# The source artwork has oversized transparent canvas padding around the face.
+# Use a centered square crop around the mascot before scaling for launcher use.
+side = min(mascot.width, mascot.height, 100)
+left = (mascot.width - side) // 2
+top = (mascot.height - side) // 2
+bbox = (left, top, left + side, top + side)
 if bbox is None:
     raise ValueError(f"No visible mascot pixels found in {source_path}")
 mascot = mascot.crop(bbox)
