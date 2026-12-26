@@ -31,12 +31,17 @@ jobs:
         run: npm run build
       - name: Add Android platform
         run: npx cap add android
+      - name: Generate Android launcher icon from Azure mascot
+        run: |
+          python3 -m pip install --user Pillow
+          python3 scripts/generate-android-icon.py
+          npx --yes @capacitor/assets generate --android
       - name: Set Android app version
         run: |
           grep -qE 'versionCode[[:space:]]+[0-9]+' android/app/build.gradle
           grep -qE 'versionName[[:space:]]+"[^"]+"' android/app/build.gradle
-          sed -i -E 's/versionCode[[:space:]]+[0-9]+/versionCode 109/' android/app/build.gradle
-          sed -i -E 's/versionName[[:space:]]+"[^"]+"/versionName "1.2.1"/' android/app/build.gradle
+          sed -i -E 's/versionCode[[:space:]]+[0-9]+/versionCode 110/' android/app/build.gradle
+          sed -i -E 's/versionName[[:space:]]+"[^"]+"/versionName "1.2.2"/' android/app/build.gradle
       - name: Sync Android project
         run: npx cap sync android
       - name: Build debug APK
