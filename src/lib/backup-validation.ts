@@ -40,6 +40,23 @@ function validateBackupRows(name: string, value: unknown, required: string[] = [
         throw new Error(`Список «${field}» в разделе «${name}» имеет неверный формат.`);
       }
     }
+    if (item.references !== undefined) {
+      if (!Array.isArray(item.references) || item.references.length > 100) {
+        throw new Error(`Список ссылок в разделе «${name}» имеет неверный формат или слишком велик.`);
+      }
+      const referenceIds = new Set<string>();
+      for (const reference of item.references) {
+        if (!isObject(reference) || typeof reference.id !== 'string' || !reference.id.trim() || typeof reference.label !== 'string' || typeof reference.url !== 'string' || !reference.url.trim() || reference.url.length > 2048 || reference.label.length > 160 || referenceIds.has(reference.id)) {
+          throw new Error(`Ссылка в разделе «${name}» имеет неверный формат.`);
+        }
+        referenceIds.add(reference.id);
+        let parsed: URL;
+        try { parsed = new URL(reference.url); } catch { throw new Error(`Адрес ссылки в разделе «${name}» имеет неверный формат.`); }
+        if (!['https:', 'http:', 'mailto:', 'tel:'].includes(parsed.protocol)) {
+          throw new Error(`Тип ссылки в разделе «${name}» не поддерживается.`);
+        }
+      }
+    }
     if (item.showcaseImages !== undefined) {
       if (!Array.isArray(item.showcaseImages) || item.showcaseImages.length > 24) {
         throw new Error(`Витрина проекта в записи ${index + 1} имеет неверный формат или превышает лимит изображений.`);
