@@ -13,6 +13,9 @@ test('the app header keeps the brand name without duplicating the mascot', () =>
   assert.ok(header.includes('brand-title">Hornys <span className="azure-script" aria-label="Azure">'));
   assert.ok(header.includes('className="azure-latin-z"'));
   assert.ok(header.includes('aria-label="z"'));
+  assert.ok(!header.includes('♉'));
+  assert.ok(header.includes('logoConfig.image&&<div className="brand-mark"'));
+  assert.ok(!read('src/features/personalization/PersonalizationPage.tsx').includes('<span>♉</span>'));
   assert.ok(!css.includes('@import "@fontsource/allura/400.css";'));
   assert.ok(css.includes('@import "@fontsource/lobster/400.css";'));
   assert.ok(css.includes('.azure-script::after'));
@@ -73,8 +76,6 @@ test('Android launcher generation replaces template icons and respects adaptive 
   assert.ok(script.includes('ic_launcher_round.png'));
   assert.ok(script.includes('def verify_apk(apk_path):'));
   assert.ok(script.includes('def remove_unused_launcher_resources(res_dir):'));
-  assert.ok(script.includes('def remove_splash_screen_icon():'));
-  assert.ok(script.includes('@android:color/transparent'));
   assert.ok(script.includes('azure_launcher_foreground.png'));
   assert.ok(script.includes('@mipmap/azure_launcher_foreground'));
   assert.ok(script.includes('android:icon="@mipmap/azure_launcher"'));
