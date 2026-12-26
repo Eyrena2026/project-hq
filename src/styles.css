@@ -1,6 +1,6 @@
 @import "@fontsource/dancing-script/600.css";
-@import "@fontsource/dancing-script/cyrillic-600.css";
-@import "@fontsource/dancing-script/cyrillic-ext-600.css";
+@import "@fontsource/dancing-script/600-cyrillic.css";
+@import "@fontsource/dancing-script/600-cyrillic-ext.css";
 :root{color-scheme:dark;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;color:#edf1ff;background:#10121c;font-synthesis:none;text-rendering:optimizeLegibility;font-smooth:always;--bg:#10121c;--panel:#1b2030;--panel2:#252b40;--line:#343c58;--blue:#82baff;--blue2:#a8cfff;--lav:#b9a8ef;--muted:#a5aec5;--milk:#edf1ff}
 *{box-sizing:border-box}body{margin:0;min-width:320px;min-height:100vh;background:radial-gradient(ellipse at 50% -15%,#26314c 0,transparent 55%),var(--bg)}button,input,textarea,select{font:inherit}button{color:inherit}
 .app-shell{max-width:760px;min-height:100vh;margin:auto;padding:calc(16px + env(safe-area-inset-top,0px)) 16px calc(100px + env(safe-area-inset-bottom,0px));background:linear-gradient(180deg,rgba(24,29,45,.94),rgba(15,18,29,.98));position:relative;overflow:hidden}
