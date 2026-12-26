@@ -10,7 +10,7 @@ export function TaskDetail({task,project,onBack,onEdit,onOpenProject}:{task:Task
  return <>
   <div className="project-detail-toolbar"><button className="secondary-button" onClick={onBack}><ArrowLeft size={16}/>Назад</button><button className="primary-button small" onClick={onEdit}><Pencil size={15}/>Редактировать</button></div>
   <Heading eyebrow="ЗАДАЧА" title={task.title} description={project?project.title:'Без проекта'}/>
-  <section className="task-detail-card">
+  <section className="task-detail-card task-detail-card-compact">
    <div className="task-detail-meta"><span className="badge">{words[task.status]||task.status}</span><span className="badge">{words[task.priority]||task.priority}</span></div>
    {task.description&&<p className="task-detail-description">{task.description}</p>}
    <div className="task-detail-dates">{task.dueDate&&<span>Срок: {dateLabel(task.dueDate)}</span>}{task.completedAt&&<span>Выполнено: {dateLabel(task.completedAt.slice(0,10))}</span>}</div>
