@@ -6,17 +6,17 @@ const read = (path: string) => readFileSync(path, 'utf8');
 
 test('the app header keeps the brand name without duplicating the mascot', () => {
   const app = read('src/App.tsx');
-  assert.match(app, /brand-title">Hornys <span>Azure<\\/span> Manager/);
-  assert.doesNotMatch(app, /brand-mascot|hornys-mascot\\.png/);
-  assert.match(app, /eyebrow='HORNYS AZURE MANAGER'/);
-  assert.doesNotMatch(app, /Project HQ/);
+  assert.ok(app.includes('brand-title">Hornys <span>Azure</span> Manager'));
+  assert.ok(!app.includes('brand-mascot') && !app.includes('hornys-mascot.png'));
+  assert.ok(app.includes("eyebrow='HORNYS AZURE MANAGER'"));
+  assert.ok(!app.includes('Project HQ'));
 });
 
 test('web and Android metadata use the official product name', () => {
   const html = read('index.html');
   const capacitor = read('capacitor.config.ts');
   const pkg = JSON.parse(read('package.json'));
-  assert.match(html, /<title>Hornys Azure Manager<\\/title>/);
+  assert.ok(html.includes('<title>Hornys Azure Manager</title>'));
   assert.ok(capacitor.includes("appId: 'com.personal.projecthq'"));
   assert.equal(pkg.name, 'hornys-azure-manager');
   assert.equal(pkg.version, '1.2.8');
@@ -36,16 +36,16 @@ test('the brand mascot is a square transparent PNG asset', () => {
 test('Android launcher foreground is written after Capacitor sync without extra inset', () => {
   const script = read('scripts/generate-android-icon.py');
   const workflow = read('.github/workflows/android-apk.yml');
-  assert.match(script, /getchannel\("A"\)\.getbbox\(\)/);
-  assert.match(script, /target_width = round\(size \* 0\.60\)/);
-  assert.match(script, /--android-resources/);
-  assert.match(workflow, /@capacitor\\/assets generate --android/);
-  assert.match(workflow, /versionCode 116/);
-  assert.match(workflow, /versionName "1.2.8"/);
-  assert.match(workflow, /Apply full-size adaptive launcher foreground/);
+  assert.ok(script.includes('mascot.getchannel("A").getbbox()'));
+  assert.ok(script.includes('target_width = round(size * 0.60)'));
+  assert.ok(script.includes('--android-resources'));
+  assert.ok(workflow.includes('npx --yes @capacitor/assets generate --android'));
+  assert.ok(workflow.includes('versionCode 116'));
+  assert.ok(workflow.includes('versionName "1.2.8"'));
+  assert.ok(workflow.includes('Apply full-size adaptive launcher foreground'));
 });
 
 test('dark system controls remain enabled', () => {
   const css = read('src/styles.css');
-  assert.match(css, /color-scheme:dark/);
+  assert.ok(css.includes('color-scheme:dark'));
 });
