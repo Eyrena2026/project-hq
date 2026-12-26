@@ -50,7 +50,6 @@ function HeaderComposition({config,logoConfig,preview=false,dragHandlers}:{confi
     {logoConfig.image?<CropImage key={logoConfig.image} src={logoConfig.image} x={logoConfig.x} y={logoConfig.y} zoom={logoConfig.zoom}/>:<span>♉</span>}
    </div>
    <div className="brand-copy"><div className="brand-title">Hornys <span>Azure</span> Manager</div></div>
-   <img className="brand-mascot" src="/hornys-mascot.png" alt="Маскот Hornys Azure Manager — бычок с голубыми рогами" width={240} height={174} draggable={false}/>
   </div>
  </div>;
 }
