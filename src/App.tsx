@@ -1,5 +1,5 @@
-import {useCallback,useEffect,useState,useRef,type FormEvent,type ReactNode,type PointerEvent as ReactPointerEvent,type TouchEvent as ReactTouchEvent,type KeyboardEvent as ReactKeyboardEvent} from 'react';
-import {Archive,ArrowDownToLine,ArrowUpFromLine,ArrowLeft,CalendarDays,CheckCircle2,ChevronLeft,ChevronRight,ChevronUp,ChevronDown,Clock3,FolderKanban,Home,Image as ImageIcon,Lightbulb,ListChecks,Pencil,Plus,RotateCcw,Search,Settings,Trash2,Upload,Wallet,X} from 'lucide-react';
+import {useCallback,useEffect,useState,useRef,type FormEvent,type PointerEvent as ReactPointerEvent,type KeyboardEvent as ReactKeyboardEvent} from 'react';
+import {Archive,ArrowDownToLine,ArrowUpFromLine,ArrowLeft,CalendarDays,CheckCircle2,ChevronRight,ChevronUp,ChevronDown,Clock3,FolderKanban,Home,Image as ImageIcon,Lightbulb,ListChecks,Pencil,Plus,RotateCcw,Settings,Trash2,Upload,Wallet,X} from 'lucide-react';
 import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecord,softDelete,getFinanceSettings,saveFinanceSettings,getAppSetting,saveAppSetting,now} from './lib/repository';
 import {dateLabel,isPast,money,todayDate} from './lib/format';
 import {pluralRu,sortByDueDate} from './domain/records';
@@ -9,7 +9,8 @@ import {financeTotals} from './lib/finance';
 import {normalizeBudgetLimits,normalizeFinancialCushion} from './lib/finance-settings';
 import packageInfo from '../package.json';
 const accountOptions:[string,string][]=[['free','Свободные средства'],['monthly','Месячный бюджет'],['collection','Бюджет коллекции']];
-import type {EntityKind,Project,Task,Idea,WaitingItem,Transaction,FinanceSettings} from './types';
+import type {EntityKind,Project,Task,Idea,WaitingItem,Transaction,FinanceSettings,ShowcaseImage} from './types';
+import {BudgetGauge,Empty,Heading,SearchField,ShowcaseGallery,Stat} from './components/common';
 
 type Page='home'|'projects'|'projectDetail'|'tasks'|'ideas'|'waiting'|'finance'|'more'|'settings'|'personalization'|'archive'|'trash';
 type AnyRecord=Project|Task|Idea|WaitingItem|Transaction;
@@ -17,7 +18,6 @@ type FormValues=Record<string,string>;
 const pageKinds:Record<string,EntityKind>={projects:'project',tasks:'task',ideas:'idea',waiting:'waiting',finance:'transaction'};
 type HeaderConfig={image:string;zoom:number;x:number;y:number};
 type LogoConfig={image:string;zoom:number;x:number;y:number};
-type ShowcaseImage={id:string;src:string;name:string};
 const MAX_SHOWCASE_IMAGES=24;
 const MAX_SHOWCASE_IMAGE_CHARS=12_000_000;
 const MAX_SHOWCASE_TOTAL_CHARS=48_000_000;
@@ -137,51 +137,51 @@ function App(){
   {toast&&<div className="toast"><CheckCircle2 size={16}/>{toast}</div>}
  </div>;
 }
-function Heading({title,description,eyebrow='HORNYS AZURE MANAGER',action}:{title:string;description?:string;eyebrow?:string;action?:ReactNode}){return <div className="section-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1>{description&&<p>{description}</p>}</div>{action}</div>}
-function Stat({label,value,icon:Icon,tone='blue'}:{label:string;value:string|number;icon:typeof Home;tone?:string}){return <div className="stat-card"><div className={'stat-icon '+tone}><Icon size={18}/></div><div className="stat-value">{value}</div><div className="stat-label">{label}</div></div>}
-function Empty({title,description,action}:{title:string;description:string;action?:ReactNode}){return <div className="empty-state"><h3>{title}</h3><p>{description}</p>{action}</div>}
-function BudgetGauge({title,remaining,limit,large=false,detail,overage=0}:{title:string;remaining:number;limit:number;large?:boolean;detail?:string;overage?:number}){
- const pct=limit>0?Math.max(0,Math.min(100,Math.round(remaining/limit*100))):0;
- return <div className={'budget-gauge '+(large?'budget-gauge-large':'')}>
-  <div className="budget-gauge-title">{title}</div>
-  <svg className="gauge-svg" viewBox="0 0 180 104" role="img" aria-label={title+': осталось '+money(remaining)+(limit>0?' из '+money(limit):', лимит не задан')}>
-   <path className="gauge-track" d="M 18 90 A 72 72 0 0 1 162 90" pathLength="100"/>
-   {limit>0&&<path className="gauge-progress" d="M 18 90 A 72 72 0 0 1 162 90" pathLength="100" strokeDasharray={pct+' 100'}/>} {overage>0&&<path className="gauge-surplus" d="M 25 90 A 65 65 0 0 1 155 90" pathLength="100" strokeDasharray={Math.min(100,overage/Math.max(1,limit)*100)+' 100'}/>} 
-   <text className="gauge-percent" x="90" y="76" textAnchor="middle">{limit>0?pct+'%':'—'}</text>
-  </svg>
-  <div className="gauge-amount">{money(remaining)} <span>{limit>0?'/ '+money(limit):'доступно'}</span></div>
-  {detail&&<div className="gauge-detail">{detail}</div>}
- </div>;
-}
-function ShowcaseGallery({images,title='Витрина',description='Арты, коллекция и то, что хочется сохранить рядом.',emptyTitle='Твоя витрина пока пуста',emptyDescription='Добавь любимые арты, фотографии коллекции или изображения, которые хочется держать на виду.'}:{images:ShowcaseImage[];title?:string;description?:string;emptyTitle?:string;emptyDescription?:string}){
- const [activeIndex,setActiveIndex]=useState(0);
- const touchStart=useRef<number|null>(null);
- useEffect(()=>{setActiveIndex(current=>Math.min(current,Math.max(0,images.length-1)))},[images.length]);
- const move=(direction:number)=>{if(images.length<2)return;setActiveIndex(current=>(current+direction+images.length)%images.length)};
- const onTouchStart=(event:ReactTouchEvent<HTMLDivElement>)=>{touchStart.current=event.changedTouches[0]?.clientX??null};
- const onTouchEnd=(event:ReactTouchEvent<HTMLDivElement>)=>{const start=touchStart.current;touchStart.current=null;if(start===null)return;const delta=(event.changedTouches[0]?.clientX??start)-start;if(Math.abs(delta)>44)move(delta<0?1:-1)};
- const onKeyDown=(event:ReactKeyboardEvent<HTMLDivElement>)=>{if(event.key==='ArrowRight'){event.preventDefault();move(1)}else if(event.key==='ArrowLeft'){event.preventDefault();move(-1)}};
- const current=images[activeIndex];
- return <section className="showcase-gallery" aria-label="Витрина">
-  <div className="showcase-heading">
-   <div><h2>{title}</h2><p>{description}</p></div>
-  </div>
-  <div className="showcase-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onKeyDown={onKeyDown} tabIndex={images.length>1?0:undefined} role="group" aria-roledescription="карусель" aria-label="Фотографии витрины">
-   {current?<>
-    <img className="showcase-image" src={current.src} alt={current.name||'Изображение витрины'} draggable={false}/>
-    {images.length>1&&<>
-     <button type="button" className="showcase-arrow showcase-arrow-left" onClick={()=>move(-1)} aria-label="Предыдущее фото"><ChevronLeft size={24}/></button>
-     <button type="button" className="showcase-arrow showcase-arrow-right" onClick={()=>move(1)} aria-label="Следующее фото"><ChevronRight size={24}/></button>
-     <div className="showcase-counter">{activeIndex+1} / {images.length}</div>
-     <div className="showcase-dots" aria-label="Выбор изображения">{images.map((image,index)=><button key={image.id} type="button" className={'showcase-dot'+(index===activeIndex?' active':'')} onClick={()=>setActiveIndex(index)} aria-label={'Показать фото '+(index+1)} aria-current={index===activeIndex?'true':undefined}/>)}</div>
-    </>}
-   </>:<div className="showcase-empty">
-    <div className="showcase-empty-icon"><ImageIcon size={34}/></div><h3>{emptyTitle}</h3>
-    <p>{emptyDescription}</p>
-   </div>}
-  </div>
- </section>;
-}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 function Dashboard({data,budgetLimits,financialCushion,openTasks,late,showcaseImages,onNavigate,onAdd,onEdit,onOpenProject}:{data:{projects:Project[];tasks:Task[];ideas:Idea[];waiting:WaitingItem[];transactions:Transaction[]};budgetLimits:{monthly:number;collection:number};financialCushion:number;openTasks:number;late:number;showcaseImages:ShowcaseImage[];onNavigate:(p:Page)=>void;onAdd:(k:EntityKind)=>void;onEdit:(k:EntityKind,r:AnyRecord)=>void;onOpenProject:(p:Project)=>void}){
  const upcoming=data.tasks.filter(t=>t.status!=='done'&&t.dueDate).sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).slice(0,3);
@@ -260,7 +260,7 @@ function getRecordDateLabel(record:AnyRecord):string{
  if('nextCheckAt' in record&&record.nextCheckAt)return 'Проверка: '+dateLabel(record.nextCheckAt);
  return '';
 }
-function SearchField({value,onChange}:{value:string;onChange:(s:string)=>void}){return <label className="search-box"><Search size={17}/><input value={value} onChange={e=>onChange(e.target.value)} placeholder="Поиск…"/></label>}
+
 function ListPage({kind,title,description,records,search,setSearch,onAdd,onEdit,onDelete,projects=[],onOpen}:{kind:EntityKind;title:string;description:string;records:AnyRecord[];search:string;setSearch:(s:string)=>void;onAdd:()=>void;onEdit:(r:AnyRecord)=>void;onDelete:(id:string)=>void;projects?:Project[];onOpen?:(r:AnyRecord)=>void}){
  const filtered=sortByDueDate(records.filter(record=>getRecordSearchText(record).includes(search.toLowerCase())));
  return <><Heading title={title} description={description}/><div className="page-toolbar"><SearchField value={search} onChange={setSearch}/><button className="primary-button" onClick={onAdd}><Plus size={17}/>Добавить</button></div>{filtered.length?<div className="entity-list">{filtered.map(record=>{const context=getRecordContext(record,projects);const description=getRecordDescription(record);const date=getRecordDateLabel(record);const priority='priority' in record?record.priority:undefined;const amount='amount' in record?record.amount:undefined;return <article className="entity-card" key={record.id}><button className="entity-main-button" onClick={()=>onOpen?onOpen(record):onEdit(record)}><div className="entity-top"><span className="record-icon">{kind==='project'?<FolderKanban size={18}/>:kind==='task'?<ListChecks size={18}/>:kind==='idea'?<Lightbulb size={18}/>:kind==='waiting'?<Clock3 size={18}/>:<Wallet size={18}/>}</span><span className="entity-copy"><b>{record.title}</b><small>{context}</small></span><span className="badge">{words[record.status]||record.status}</span></div>{description&&<p className="entity-description">{description}</p>}<div className="entity-meta"><span>{date}</span>{priority&&<span>{words[priority]||priority}</span>}{kind==='transaction'&&amount!==undefined&&<strong>{money(amount)}</strong>}</div></button><button className="delete-mini" onClick={()=>onDelete(record.id)} aria-label="В корзину"><Trash2 size={14}/></button></article>})}</div>:<Empty title={search?'Ничего не найдено':'Здесь пока пусто'} description={search?'Попробуй другой запрос.':'Добавь первую запись, чтобы начать.'} action={!search&&<button className="primary-button small" onClick={onAdd}><Plus size={15}/>Добавить</button>}/>}</>;

@@ -70,6 +70,8 @@ export interface Transaction extends BaseRecord {
   account?: 'free' | 'monthly' | 'collection';
   targetAccount?: 'free' | 'monthly' | 'collection';
 }
+export interface ShowcaseImage { id: string; src: string; name: string }
+
 export type EntityKind = 'project' | 'task' | 'idea' | 'waiting' | 'transaction';
 
 
