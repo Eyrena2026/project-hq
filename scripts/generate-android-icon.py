@@ -71,25 +71,50 @@ def make_legacy_tile(mascot):
 
 
 def remove_unused_launcher_resources(res_dir):
-    # Capacitor Assets also emits a generic Android/launcher template vector
-    # and a decorative background vector. They are not referenced by our
-    # explicit adaptive XML (which uses the PNG mipmap layers), so remove them
-    # rather than shipping two competing icon implementations.
-    stale_paths = (
-        res_dir / "drawable-anydpi-v24" / "ic_launcher_foreground.xml",
-        res_dir / "drawable-anydpi-v24" / "$ic_launcher_foreground__0.xml",
-        res_dir / "drawable" / "ic_launcher_background.xml",
-    )
+    # Remove only the Capacitor starter launcher vectors that can conflict
+    # with adaptive icon resolution. They may live in the app, a generated
+    # Cordova module, or a Capacitor Android source set.
+    stale_names = {
+        "ic_launcher_foreground.xml",
+        "$ic_launcher_foreground__0.xml",
+        "ic_launcher_background.xml",
+    }
     removed = []
-    for path in stale_paths:
-        if path.exists():
+    for search_root in (Path("android"), Path("node_modules")):
+        if not search_root.exists():
+            continue
+        for path in search_root.rglob("*"):
+            if not path.is_file() or path.name not in stale_names:
+                continue
+            if path.parent.name not in ("drawable-anydpi-v24", "drawable-v24", "drawable"):
+                continue
+            # Do not touch generic launcher resources belonging to unrelated
+            # libraries unless they are precisely the stale Capacitor vector
+            # assets in an Android res source folder.
+            if path.name == "ic_launcher_background.xml" and path.parent.name != "drawable":
+                continue
             path.unlink()
             removed.append(str(path))
 
-    for directory in (
-        res_dir / "drawable-anydpi-v24",
-        res_dir / "drawable",
-    ):
+    # Remove the generated generic mipmap resources from this application
+    # source set. The manifest is switched to azure_launcher_* resources.
+    for directory in res_dir.glob("mipmap-*"):
+        if not directory.is_dir():
+            continue
+        for filename in (
+            "ic_launcher.png",
+            "ic_launcher_round.png",
+            "ic_launcher_foreground.png",
+            "ic_launcher_background.png",
+            "ic_launcher.xml",
+            "ic_launcher_round.xml",
+        ):
+            path = directory / filename
+            if path.exists():
+                path.unlink()
+                removed.append(str(path))
+
+    for directory in (res_dir / "drawable-anydpi-v24", res_dir / "drawable"):
         if directory.exists():
             try:
                 directory.rmdir()
@@ -104,54 +129,74 @@ def generate_android_resources(mascot, tile):
     if not res_dir.exists():
         raise FileNotFoundError(f"Android resources not found: {res_dir}")
 
-    # Capacitor/Android templates vary: some put legacy PNGs in mipmap-<dpi>,
-    # others in mipmap-<dpi>-v4. Select the directory that actually contains
-    # the template icon, overwrite it in place, and remove duplicate resources.
+    # Determine where the Capacitor-generated density-specific PNGs live.
+    # We use those paths only as density/layout anchors, then create uniquely
+    # named Azure resources so no library's generic ic_launcher_* resources
+    # can shadow the icon Android loads.
+    chosen_dirs = {}
     for folder, size in LEGACY_DENSITIES.items():
-        candidate_dirs = (res_dir / folder, res_dir / f"{folder}-v4")
-        existing_dirs = [
-            directory
-            for directory in candidate_dirs
-            if any((directory / filename).exists() for filename in ("ic_launcher.png", "ic_launcher_round.png"))
-        ]
-        target_dir = existing_dirs[0] if existing_dirs else candidate_dirs[0]
-        for directory in candidate_dirs:
-            if directory == target_dir:
-                continue
-            for filename in ("ic_launcher.png", "ic_launcher_round.png"):
-                stale = directory / filename
-                if stale.exists():
-                    stale.unlink()
-
+        candidates = (res_dir / folder, res_dir / f"{folder}-v4")
+        existing = [path for path in candidates if path.exists()]
+        target_dir = existing[0] if existing else candidates[0]
         target_dir.mkdir(parents=True, exist_ok=True)
-        icon = tile.resize((size, size), Image.Resampling.LANCZOS)
-        icon.save(target_dir / "ic_launcher.png", format="PNG", optimize=True)
-        icon.save(target_dir / "ic_launcher_round.png", format="PNG", optimize=True)
-        print(f"Replaced template legacy icons in {target_dir}: {size}x{size}")
+        chosen_dirs[folder] = target_dir
 
-    # Keep adaptive artwork inside the Android launcher's center safe zone.
-    for folder, size in ADAPTIVE_DENSITIES.items():
-        foreground = build_adaptive_foreground(mascot, size)
-        target_dir = res_dir / folder
-        target_dir.mkdir(parents=True, exist_ok=True)
-        foreground.save(target_dir / "ic_launcher_foreground.png", format="PNG", optimize=True)
-        print(f"Replaced adaptive foreground in {target_dir}: {size}x{size}")
+        legacy = tile.resize((size, size), Image.Resampling.LANCZOS)
+        legacy.save(target_dir / "azure_launcher.png", format="PNG", optimize=True)
+        legacy.save(target_dir / "azure_launcher_round.png", format="PNG", optimize=True)
 
-    # Keep one explicit adaptive-icon definition. Both launcher entries use
-    # our generated PNG foreground/background mipmaps; the generic vector
-    # resources emitted by Capacitor are removed below.
+        adaptive_size = ADAPTIVE_DENSITIES[folder]
+        foreground = build_adaptive_foreground(mascot, adaptive_size)
+        foreground.save(target_dir / "azure_launcher_foreground.png", format="PNG", optimize=True)
+
+        # Preserve the exact Capacitor-generated background layer used by the
+        # installer icon, but rename it to the unique Azure resource name.
+        background_candidates = (
+            res_dir / folder / "ic_launcher_background.png",
+            res_dir / f"{folder}-v4" / "ic_launcher_background.png",
+        )
+        background_source = next((path for path in background_candidates if path.exists()), None)
+        if background_source is None:
+            raise FileNotFoundError(
+                f"Generated adaptive background is missing for {folder}: {background_candidates}"
+            )
+        (target_dir / "azure_launcher_background.png").write_bytes(background_source.read_bytes())
+
+        print(
+            f"Generated Azure launcher resources in {target_dir}: "
+            f"legacy={size}x{size}, adaptive={adaptive_size}x{adaptive_size}"
+        )
+
     adaptive_dir = res_dir / "mipmap-anydpi-v26"
     adaptive_dir.mkdir(parents=True, exist_ok=True)
     adaptive_xml = """<?xml version="1.0" encoding="utf-8"?>
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@mipmap/ic_launcher_background" />
-    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+    <background android:drawable="@mipmap/azure_launcher_background" />
+    <foreground android:drawable="@mipmap/azure_launcher_foreground" />
 </adaptive-icon>
 """
-    for filename in ("ic_launcher.xml", "ic_launcher_round.xml"):
-        (adaptive_dir / filename).write_text(adaptive_xml, encoding="utf-8")
+    (adaptive_dir / "azure_launcher.xml").write_text(adaptive_xml, encoding="utf-8")
+    (adaptive_dir / "azure_launcher_round.xml").write_text(adaptive_xml, encoding="utf-8")
+
+    # Point the actual package-manager launcher entries at the uniquely named
+    # bitmap/adaptive resources, not Capacitor's generic ic_launcher entries.
+    manifest_path = Path("android/app/src/main/AndroidManifest.xml")
+    if not manifest_path.is_file():
+        raise FileNotFoundError(f"Android manifest not found: {manifest_path}")
+    manifest = manifest_path.read_text(encoding="utf-8")
+    expected_icon = 'android:icon="@mipmap/ic_launcher"'
+    expected_round = 'android:roundIcon="@mipmap/ic_launcher_round"'
+    if expected_icon not in manifest or expected_round not in manifest:
+        raise AssertionError(
+            "AndroidManifest no longer contains the expected Capacitor icon attributes; "
+            "refusing to patch an unknown manifest"
+        )
+    manifest = manifest.replace(expected_icon, 'android:icon="@mipmap/azure_launcher"', 1)
+    manifest = manifest.replace(expected_round, 'android:roundIcon="@mipmap/azure_launcher_round"', 1)
+    manifest_path.write_text(manifest, encoding="utf-8")
+
     remove_unused_launcher_resources(res_dir)
-    print(f"Updated adaptive launcher XML in {adaptive_dir}; removed unused template vectors")
+    print(f"Manifest now uses @mipmap/azure_launcher and @mipmap/azure_launcher_round; adaptive XML in {adaptive_dir}")
 
 
 def build_adaptive_foreground(mascot, size):
@@ -329,7 +374,7 @@ def verify_manifest_icon_resources(apk):
             break
 
     table = decode_resource_file_paths(apk.read("resources.arsc"))
-    for attribute, expected_name in (("icon", "ic_launcher"), ("roundIcon", "ic_launcher_round")):
+    for attribute, expected_name in (("icon", "azure_launcher"), ("roundIcon", "azure_launcher_round")):
         resource_id = manifest_icons.get(attribute)
         resource = table.get(resource_id)
         if not resource or resource["type"] != "mipmap" or resource["name"] != expected_name:
@@ -347,16 +392,16 @@ def verify_manifest_icon_resources(apk):
 
 def verify_adaptive_layer_references(apk, resource_table):
     expected = {
-        "res/mipmap-anydpi-v26/ic_launcher.xml": ("foreground", "ic_launcher_foreground"),
-        "res/mipmap-anydpi-v26/ic_launcher_round.xml": ("foreground", "ic_launcher_foreground"),
+        "res/mipmap-anydpi-v26/azure_launcher.xml": ("foreground", "azure_launcher_foreground"),
+        "res/mipmap-anydpi-v26/azure_launcher_round.xml": ("foreground", "azure_launcher_foreground"),
     }
     foreground_id = next(
         resource_id for resource_id, item in resource_table.items()
-        if item["type"] == "mipmap" and item["name"] == "ic_launcher_foreground"
+        if item["type"] == "mipmap" and item["name"] == "azure_launcher_foreground"
     )
     background_id = next(
         resource_id for resource_id, item in resource_table.items()
-        if item["type"] == "mipmap" and item["name"] == "ic_launcher_background"
+        if item["type"] == "mipmap" and item["name"] == "azure_launcher_background"
     )
     for path, _ in expected.items():
         references = {}
@@ -384,10 +429,10 @@ def verify_apk(apk_path):
     with zipfile.ZipFile(apk_path) as apk:
         names = set(apk.namelist())
         resource_paths = {
-            "legacy": "res/mipmap-xxxhdpi-v4/ic_launcher.png",
-            "round": "res/mipmap-xxxhdpi-v4/ic_launcher_round.png",
-            "foreground": "res/mipmap-xxxhdpi-v4/ic_launcher_foreground.png",
-            "background": "res/mipmap-xxxhdpi-v4/ic_launcher_background.png",
+            "legacy": "res/mipmap-xxxhdpi-v4/azure_launcher.png",
+            "round": "res/mipmap-xxxhdpi-v4/azure_launcher_round.png",
+            "foreground": "res/mipmap-xxxhdpi-v4/azure_launcher_foreground.png",
+            "background": "res/mipmap-xxxhdpi-v4/azure_launcher_background.png",
         }
         for label, path in resource_paths.items():
             if path not in names:
@@ -403,6 +448,8 @@ def verify_apk(apk_path):
             "res/drawable-anydpi-v24/ic_launcher_foreground.xml",
             "res/drawable-anydpi-v24/$ic_launcher_foreground__0.xml",
             "res/drawable/ic_launcher_background.xml",
+            "res/mipmap-anydpi-v26/ic_launcher.xml",
+            "res/mipmap-anydpi-v26/ic_launcher_round.xml",
         )
         leftovers = [path for path in stale_paths if path in names]
         if leftovers:

@@ -19,7 +19,7 @@ test('web and Android metadata use the official product name', () => {
   assert.ok(html.includes('<title>Hornys Azure Manager</title>'));
   assert.ok(capacitor.includes("appId: 'com.personal.hornysazuremanager'"));
   assert.equal(pkg.name, 'hornys-azure-manager');
-  assert.equal(pkg.version, '1.2.14');
+  assert.equal(pkg.version, '1.2.15');
 });
 
 test('the brand mascot is a square transparent PNG asset', () => {
@@ -51,6 +51,10 @@ test('Android launcher generation replaces template icons and respects adaptive 
   assert.ok(script.includes('ic_launcher_round.png'));
   assert.ok(script.includes('def verify_apk(apk_path):'));
   assert.ok(script.includes('def remove_unused_launcher_resources(res_dir):'));
+  assert.ok(script.includes('azure_launcher_foreground.png'));
+  assert.ok(script.includes('@mipmap/azure_launcher_foreground'));
+  assert.ok(script.includes('android:icon="@mipmap/azure_launcher"'));
+  assert.ok(script.includes('android:roundIcon="@mipmap/azure_launcher_round"'));
   assert.ok(script.includes('drawable-anydpi-v24'));
   assert.ok(script.includes('def decode_binary_xml(data):'));
   assert.ok(script.includes('def decode_resource_file_paths(data):'));
@@ -59,8 +63,8 @@ test('Android launcher generation replaces template icons and respects adaptive 
   assert.ok(script.includes('Unused Capacitor launcher template resources remain in APK'));
   assert.ok(script.includes('foreground_occupancy < 0.60'));
   assert.ok(workflow.includes('npx --yes @capacitor/assets generate --android'));
-  assert.ok(workflow.includes('versionCode 122'));
-  assert.ok(workflow.includes('versionName "1.2.14"'));
+  assert.ok(workflow.includes('versionCode 123'));
+  assert.ok(workflow.includes('versionName "1.2.15"'));
   assert.ok(workflow.includes('python3 scripts/generate-android-icon.py --verify-apk'));
 });
 
