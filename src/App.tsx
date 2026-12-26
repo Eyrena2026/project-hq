@@ -1,15 +1,11 @@
-import {useCallback,useEffect,useState,type FormEvent,type PointerEvent as ReactPointerEvent} from 'react';
-import {Archive,ArrowDownToLine,ArrowUpFromLine,CalendarDays,CheckCircle2,ChevronRight,Clock3,FolderKanban,Home,Image as ImageIcon,Lightbulb,ListChecks,Pencil,Plus,Settings,Trash2,Wallet,X} from 'lucide-react';
+import {useCallback,useEffect,useState} from 'react';
+import {Archive,CheckCircle2,FolderKanban,Home,Lightbulb,ListChecks,Plus,Settings} from 'lucide-react';
 import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecord,softDelete,getFinanceSettings,saveFinanceSettings,getAppSetting,saveAppSetting,now} from './lib/repository';
 import {isPast} from './lib/format';
-import {pluralRu,sortByDueDate} from './domain/records';
 import {financeTotals} from './lib/finance';
 import {normalizeBudgetLimits,normalizeFinancialCushion} from './lib/finance-settings';
-import packageInfo from '../package.json';
 import type {EntityKind,Project,Task,Idea,WaitingItem,Transaction,FinanceSettings,ShowcaseImage} from './types';
-import {BudgetGauge,Empty,Heading,SearchField,ShowcaseGallery,Stat} from './components/common';
 import {Dashboard} from './features/dashboard/Dashboard';
-import {recordLabels as words} from './domain/labels';
 import {ProjectDetail} from './features/projects/ProjectDetail';
 import {RecordList as ListPage} from './features/records/RecordList';
 import {FinancePage} from './features/finance/FinancePage';
