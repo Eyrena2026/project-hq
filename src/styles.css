@@ -994,3 +994,10 @@ body{
 }
 .budget-settings input::placeholder{color:#aeb9d7;opacity:1}
 .budget-settings input:focus{outline:2px solid #74b2eb;outline-offset:2px;border-color:#a9cfff}
+
+
+/* Semantic states stay distinct but use the cool Azure spectrum. */
+.badge.success{background:#dcefeF;color:#315f68;border:1px solid #b9dce2}
+.badge.warning{background:#eeedfb;color:#555b8d;border:1px solid #d5d5ef}
+.positive{color:#347b83}
+.form-error{color:#a34f79}
