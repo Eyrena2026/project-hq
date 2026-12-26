@@ -25,6 +25,7 @@ test('the app header keeps the brand name without duplicating the mascot', () =>
   assert.ok(css.includes('font-size:1.68em'));
   assert.ok(!app.includes('brand-mascot') && !app.includes('hornys-mascot.png'));
   assert.ok(app.includes("eyebrow='HORNYS AZURE MANAGER'"));
+  assert.ok(app.includes('{packageInfo.version} · стабильная версия'));
   assert.ok(!app.includes('Project HQ'));
 });
 
@@ -35,7 +36,8 @@ test('web and Android metadata use the official product name', () => {
   assert.ok(html.includes('<title>Hornys Azure Manager</title>'));
   assert.ok(capacitor.includes("appId: 'com.personal.hornysazuremanager'"));
   assert.equal(pkg.name, 'hornys-azure-manager');
-  assert.equal(pkg.version, '1.2.21');
+  assert.equal(pkg.version, '1.2.22');
+  assert.equal(pkg.androidVersionCode, 130);
 });
 
 test('the brand mascot is a square transparent PNG asset', () => {
