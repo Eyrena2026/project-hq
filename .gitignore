@@ -9,3 +9,24 @@ npm-debug.log*
 .DS_Store
 .env
 .env.*
+
+# Local caches and generated test/build output
+.vite/
+coverage/
+*.tsbuildinfo
+*.tmp
+*.bak
+*.swp
+*.swo
+
+# Local IDE and operating-system files
+.idea/
+*.iml
+Thumbs.db
+
+# Local Android/Gradle machine configuration
+local.properties
+
+# Signing keys must never be committed
+*.jks
+*.keystore
