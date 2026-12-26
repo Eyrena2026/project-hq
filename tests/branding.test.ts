@@ -14,7 +14,7 @@ test('the app header keeps the brand name without duplicating the mascot', () =>
   assert.ok(header.includes('className="azure-latin-z"'));
   assert.ok(header.includes('aria-label="z"'));
   assert.ok(!css.includes('@import "@fontsource/allura/400.css";'));
-  assert.ok(css.includes('@import "@fontsource/dancing-script/600.css";'));
+  assert.ok(css.includes('@import "@fontsource/lobster/400.css";'));
   assert.ok(css.includes('.azure-script::after'));
   assert.ok(css.includes('.azure-heart'));
   assert.ok(css.includes('.azure-latin-z path'));
