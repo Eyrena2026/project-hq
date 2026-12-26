@@ -3,7 +3,7 @@ import {ChevronLeft,ChevronRight,Home,Image as ImageIcon,Search} from 'lucide-re
 import {money} from '../lib/format';
 import type {ShowcaseImage} from '../types';
 
-export function Heading({title,description,eyebrow='HORNYS AZURE MANAGER',action}:{title:string;description?:string;eyebrow?:string;action?:ReactNode}){return <div className="section-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1>{description&&<p>{description}</p>}</div>{action}</div>}
+export function Heading({title,description,eyebrow='Раздел',action}:{title:string;description?:string;eyebrow?:string;action?:ReactNode}){return <div className="section-heading page-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1>{description&&<p>{description}</p>}</div>{action}</div>}
 
 export function Stat({label,value,icon:Icon,tone='blue'}:{label:string;value:string|number;icon:typeof Home;tone?:string}){return <div className="stat-card"><div className={'stat-icon '+tone}><Icon size={18}/></div><div className="stat-value">{value}</div><div className="stat-label">{label}</div></div>}
 
@@ -23,7 +23,7 @@ export function BudgetGauge({title,remaining,limit,large=false,detail,overage=0}
  </div>;
 }
 
-export function ShowcaseGallery({images,title='Витрина',description='Арты, коллекция и то, что хочется сохранить рядом.',emptyTitle='Твоя витрина пока пуста',emptyDescription='Добавь любимые арты, фотографии коллекции или изображения, которые хочется держать на виду.'}:{images:ShowcaseImage[];title?:string;description?:string;emptyTitle?:string;emptyDescription?:string}){
+export function ShowcaseGallery({images,title='Витрина',description='Изображения, которые хочется держать на виду.',emptyTitle='Витрина пока пуста',emptyDescription='Добавь арты, фотографии коллекции и другие изображения.'}:{images:ShowcaseImage[];title?:string;description?:string;emptyTitle?:string;emptyDescription?:string}){
  const [activeIndex,setActiveIndex]=useState(0);
  const touchStart=useRef<number|null>(null);
  useEffect(()=>{setActiveIndex(current=>Math.min(current,Math.max(0,images.length-1)))},[images.length]);
