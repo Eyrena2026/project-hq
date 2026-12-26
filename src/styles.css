@@ -859,3 +859,6 @@ button,input,textarea,select{color:inherit}
 
 /* Results empty-state copy sits on the light page surface: strengthen text only. */
 .section-block>.subtle-note{color:#45658f}
+
+/* Settings backup warning on the light surface: improve text contrast only. */
+.settings-section+.subtle-note{color:#45658f}
