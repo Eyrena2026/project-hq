@@ -4,10 +4,14 @@ import assert from 'node:assert/strict';
 import { db } from '../src/db/database.ts';
 import {
   exportBackup,
+  getAppSetting,
+  getFinanceSettings,
   importBackup,
   listActive,
   listDeleted,
   restoreRecord,
+  saveAppSetting,
+  saveFinanceSettings,
   saveRecord,
   softDelete,
 } from '../src/lib/repository.ts';
@@ -90,4 +94,29 @@ test('repository import transaction rolls back earlier table writes when a later
 
   const projects = await listActive('project');
   assert.deepEqual(projects.map(item => item.title), ['Existing local record']);
+});
+test('repository persists finance and app settings and ignores malformed app-setting JSON', async () => {
+  await saveFinanceSettings({
+    id: 'main',
+    monthlyLimit: 12000,
+    collectionLimit: 4000,
+    collectionBalance: 1500,
+    monthlyBalance: 8000,
+    freeBalance: 500,
+    financialCushion: 3000,
+    currentMonth: '2026-12',
+    updatedAt: '2026-12-01T00:00:00.000Z',
+  });
+  const finance = await getFinanceSettings();
+  assert.equal(finance?.id, 'main');
+  assert.equal(finance?.monthlyLimit, 12000);
+  assert.equal(finance?.collectionBalance, 1500);
+  assert.notEqual(finance?.updatedAt, '2026-12-01T00:00:00.000Z');
+
+  const header = { image: 'data:image/png;base64,AAAA', zoom: 1.5, x: 40, y: 60 };
+  await saveAppSetting('header-config', header);
+  assert.deepEqual(await getAppSetting('header-config'), header);
+
+  await db.appSettings.put({ id: 'broken-setting', value: '{invalid-json' });
+  assert.equal(await getAppSetting('broken-setting'), undefined);
 });
