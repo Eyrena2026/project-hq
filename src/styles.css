@@ -856,3 +856,6 @@ button,input,textarea,select{color:inherit}
 .task-detail-card-compact{padding:8px 12px}
 .task-detail-card-compact .task-detail-meta{gap:7px}
 .task-detail-card-compact .task-detail-dates{margin-top:8px;gap:8px 12px;flex-wrap:wrap}
+
+/* Results empty-state copy sits on the light page surface: strengthen text only. */
+.section-block>.subtle-note{color:#45658f}
