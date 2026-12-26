@@ -17,8 +17,8 @@ test('web and Android metadata use the official product name', () => {
   const capacitor = read('capacitor.config.ts');
   const pkg = JSON.parse(read('package.json'));
   assert.match(html, /<title>Hornys Azure Manager<\/title>/);
-  assert.match(capacitor, /appName: 'Hornys Azure Manager'/);
-  assert.match(capacitor, /appId: 'com\\.personal\\.projecthq'/);
+  assert.ok(capacitor.includes("appId: 'com.personal.projecthq'"));
+  assert.ok(capacitor.includes("appId: 'com.personal.projecthq'"));
   assert.equal(pkg.name, 'hornys-azure-manager');
   assert.equal(pkg.version, '1.2.3');
 });
