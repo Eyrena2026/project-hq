@@ -2,6 +2,7 @@ from pathlib import Path
 from PIL import Image, ImageChops, ImageStat
 import io
 import sys
+import struct
 import zipfile
 
 SOURCE_PATH = Path("public/hornys-mascot.png")
