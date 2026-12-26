@@ -867,3 +867,107 @@ button,input,textarea,select{color:inherit}
 .eyebrow{font-family:'Dancing Script',cursive;font-size:29px;font-weight:700;font-style:normal;line-height:1.05;letter-spacing:-.5px;text-transform:none;color:#278db8;margin-bottom:8px;position:relative;width:max-content;max-width:100%;padding:0 22px 5px 0}
 .eyebrow::after{content:"";position:absolute;left:0;bottom:0;width:78%;height:3px;border-radius:100%;background:#58c7e8;transform:rotate(-3deg);opacity:.9}
 .eyebrow::before{content:"♡";position:absolute;right:0;bottom:-2px;color:#278db8;font-family:system-ui,sans-serif;font-size:15px;font-weight:500;line-height:1}
+
+/* Azure character palette + dimensional finish.
+   Keep layout and component behavior unchanged; this layer only refines color, light and depth. */
+:root{
+ --azure-night:#262643;
+ --azure-indigo:#3a3f6f;
+ --azure-violet:#4d558d;
+ --azure-blue:#4869b2;
+ --azure-sky:#5c8acf;
+ --azure-ice:#74b2eb;
+ --azure-cyan:#4ba6f8;
+ --azure-milk:#eeebf7;
+ --azure-frost:#cfd8f4;
+ --azure-lavender:#b5bee7;
+ --ink:#262643;
+ --blue:#4869b2;
+ --blue2:#74b2eb;
+ --crystal:#4ba6f8;
+}
+body{
+ background:
+  radial-gradient(ellipse at 12% 5%,rgba(116,178,235,.15),transparent 34%),
+  radial-gradient(ellipse at 88% 34%,rgba(181,190,231,.18),transparent 38%),
+  linear-gradient(160deg,#f4f3fc 0%,#eeeffb 52%,#f7f5fc 100%);
+}
+.app-shell{
+ background:
+  radial-gradient(ellipse at 6% 0%,rgba(116,178,235,.10),transparent 31%),
+  linear-gradient(180deg,#fbfaff 0%,#f0f0fb 58%,#f5f3fc 100%);
+ box-shadow:0 0 64px rgba(38,38,67,.10),inset 1px 0 rgba(255,255,255,.72),inset -1px 0 rgba(181,190,231,.16);
+}
+.app-shell:before{opacity:.045}
+.welcome-card,.stat-card,.panel,.record-card,.settings-card,.showcase-gallery,.showcase-photo-card{
+ box-shadow:0 10px 24px rgba(38,38,67,.09),0 2px 6px rgba(72,105,178,.06),inset 0 1px 0 rgba(255,255,255,.94);
+}
+.welcome-card{
+ border-color:rgba(92,138,207,.28);
+ background:linear-gradient(145deg,#fff 0%,#f0f1fc 62%,#e4f2ff 100%);
+}
+.stat-card,.panel,.record-card,.settings-card{
+ border-color:rgba(77,85,141,.19);
+ background:linear-gradient(145deg,#fff 0%,#f3f3fc 72%,#eaf2fc 100%);
+}
+.entity-card,.more-card,.task-detail-card,.project-detail-card,.finance-summary,.budget-settings,.budget-gauge{
+ border-color:rgba(181,190,231,.42);
+ box-shadow:0 12px 26px rgba(38,38,67,.19),0 3px 8px rgba(38,38,67,.10),inset 0 1px 0 rgba(255,255,255,.16),inset 0 -1px 0 rgba(17,21,47,.12);
+}
+.entity-card,.more-card{
+ background:linear-gradient(145deg,#4d558d 0%,#3a3f6f 48%,#262643 100%);
+}
+.task-detail-card,.project-detail-card{
+ background:linear-gradient(145deg,#3a3f6f 0%,#30345e 46%,#262643 100%);
+}
+.record-icon,.settings-icon,.stat-icon{
+ filter:drop-shadow(0 2px 3px rgba(72,105,178,.14));
+}
+.primary-button,.fab{
+ border-color:rgba(255,255,255,.68);
+ background:linear-gradient(115deg,#74b2eb 0%,#5c8acf 55%,#4869b2 100%);
+ color:#202747;
+ box-shadow:0 7px 17px rgba(72,105,178,.24),inset 0 1px 0 rgba(255,255,255,.76),inset 0 -2px 0 rgba(38,38,67,.10);
+}
+.secondary-button{
+ box-shadow:0 4px 11px rgba(38,38,67,.10),inset 0 1px 0 rgba(255,255,255,.10);
+}
+.bottom-nav{
+ background:linear-gradient(180deg,rgba(58,63,111,.97),rgba(38,38,67,.99));
+ border-top:1px solid rgba(207,216,244,.34);
+ box-shadow:0 -9px 28px rgba(38,38,67,.18),inset 0 1px 0 rgba(255,255,255,.10);
+}
+.nav-item.active{
+ background:linear-gradient(145deg,rgba(116,178,235,.22),rgba(72,105,178,.18));
+ box-shadow:0 4px 15px rgba(75,166,248,.16),inset 0 1px 0 rgba(207,216,244,.34),inset 0 0 0 1px rgba(116,178,235,.26);
+}
+.fab{filter:drop-shadow(0 5px 9px rgba(38,38,67,.16))}
+.search-box,.form-field input,.form-field select,.form-field textarea,.dialog input,.dialog textarea,.dialog select{
+ box-shadow:inset 0 1px 3px rgba(38,38,67,.07),0 2px 5px rgba(38,38,67,.04);
+}
+.empty-state,.showcase-stage{
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 5px 16px rgba(38,38,67,.045);
+}
+.showcase-gallery{
+ border-color:rgba(92,138,207,.32);
+ background:linear-gradient(145deg,#fbfaff 0%,#e9ecfb 55%,#dceeff 100%);
+}
+.showcase-stage{
+ border-color:rgba(92,138,207,.42);
+ background:radial-gradient(ellipse at 50% 0%,rgba(116,178,235,.22),transparent 68%),linear-gradient(145deg,#e9edfa,#dce6f5 55%,#e8e9fb);
+}
+.eyebrow{color:#4869b2}
+.eyebrow:after{background:linear-gradient(90deg,#4ba6f8,#74b2eb)}
+.eyebrow:before{color:#5c8acf}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .primary-button,.secondary-button,.record-card,.entity-card,.more-card,.settings-card,.quick-action,.nav-item{
+  transition:box-shadow .18s ease,filter .18s ease,transform .18s ease,border-color .18s ease;
+ }
+ .primary-button:hover,.secondary-button:hover,.record-card:hover,.entity-card:hover,.more-card:hover,.settings-card:hover,.quick-action:hover{
+  filter:brightness(1.025);
+  box-shadow:0 13px 27px rgba(38,38,67,.15),inset 0 1px 0 rgba(255,255,255,.72);
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ .primary-button,.secondary-button,.record-card,.entity-card,.more-card,.settings-card,.quick-action,.nav-item{transition:none!important}
+}
