@@ -50,7 +50,7 @@ function sortTasks(records:AnyRecord[]){
   const aDate='dueDate' in a&&typeof a.dueDate==='string'&&a.dueDate?a.dueDate:'9999-12-31';
   const bDate='dueDate' in b&&typeof b.dueDate==='string'&&b.dueDate?b.dueDate:'9999-12-31';
   if(aDate!==bDate)return aDate.localeCompare(bDate);
-  return (priorityRank[String(a.priority)]??4)-(priorityRank[String(b.priority)]??4);
+  const aPriority='priority' in a&&typeof a.priority==='string'?a.priority:'';\n  const bPriority='priority' in b&&typeof b.priority==='string'?b.priority:'';\n  return (priorityRank[aPriority]??4)-(priorityRank[bPriority]??4);
  });
 }
 
