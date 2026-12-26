@@ -845,3 +845,10 @@ button,input,textarea,select{color:inherit}
 
 /* The task status panel should wrap its contents instead of filling the page width. */
 .task-detail-card-compact{width:fit-content;max-width:100%}
+
+/* Contrast-only refinements requested after device review: keep surfaces unchanged. */
+.task-detail-card-compact{display:table;width:auto;max-width:100%}
+.task-detail-meta .badge{color:#315b91}
+.project-progress-label span{color:#b9e5ff}
+.project-progress-label b{color:#f7fbff}
+.dashboard-empty-note{color:#45658f!important}
