@@ -22,21 +22,23 @@ test('web and Android metadata use the official product name', () => {
   assert.equal(pkg.version, '1.2.7');
 });
 
-test('the brand mascot is a transparent square PNG asset', () => {
+test('the brand mascot is a square transparent PNG asset', () => {
   const path = 'public/hornys-mascot.png';
   assert.equal(existsSync(path), true);
   const png = readFileSync(path);
   assert.deepEqual([...png.subarray(0, 8)], [137,80,78,71,13,10,26,10]);
-  assert.equal(png.readUInt32BE(16), 512);
-  assert.equal(png.readUInt32BE(20), 512);
+  assert.equal(png.readUInt32BE(16), 256);
+  assert.equal(png.readUInt32BE(20), 256);
+  assert.equal(png[25], 3);
+  assert.notEqual(png.indexOf(Buffer.from('tRNS')), -1);
 });
 
-test('the Android launcher icon trims transparent padding and preserves alpha', () => {
+test('the Android launcher icon trims transparent padding and preserves the full mascot', () => {
   const script = read('scripts/generate-android-icon.py');
   const workflow = read('.github/workflows/android-apk.yml');
-  assert.match(script, /getchannel\("A"\)\.getbbox\(\)/);
+  assert.match(script, /getchannel\("A"\)/);
+  assert.match(script, /alpha\.getbbox\(\)/);
   assert.match(script, /safe_size = 820/);
-  assert.match(script, /\(0, 0, 0, 0\)/);
   assert.match(workflow, /@capacitor\/assets generate --android/);
   assert.match(workflow, /versionCode 115/);
   assert.match(workflow, /versionName "1.2.7"/);
