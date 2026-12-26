@@ -73,6 +73,8 @@ test('Android launcher generation replaces template icons and respects adaptive 
   assert.ok(script.includes('ic_launcher_round.png'));
   assert.ok(script.includes('def verify_apk(apk_path):'));
   assert.ok(script.includes('def remove_unused_launcher_resources(res_dir):'));
+  assert.ok(script.includes('def remove_splash_screen_icon():'));
+  assert.ok(script.includes('@android:color/transparent'));
   assert.ok(script.includes('azure_launcher_foreground.png'));
   assert.ok(script.includes('@mipmap/azure_launcher_foreground'));
   assert.ok(script.includes('android:icon="@mipmap/azure_launcher"'));
