@@ -2,7 +2,7 @@ name: Build Hornys Azure Manager APK
 on:
   workflow_dispatch:
   pull_request:
-    branches: [main]
+    branches: [main, architecture/audit-and-refactor-2026-12-26]
     paths:
       - 'src/**'
       - 'public/**'
