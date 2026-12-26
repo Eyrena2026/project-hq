@@ -11,6 +11,8 @@ function getRecordSearchText(record:AnyRecord):string{
  if('content' in record&&typeof record.content==='string')values.push(record.content);
  if('category' in record&&typeof record.category==='string')values.push(record.category);
  if('responsible' in record&&typeof record.responsible==='string')values.push(record.responsible);
+ if('references' in record&&Array.isArray(record.references))for(const link of record.references){values.push(link.label,link.url)}
+ if('links' in record&&Array.isArray(record.links))values.push(...record.links);
  return values.filter(Boolean).join(' ').toLowerCase();
 }
 function getRecordDescription(record:AnyRecord):string{
@@ -31,6 +33,7 @@ function getRecordDateLabel(record:AnyRecord):string{
  if('dueDate' in record&&typeof record.dueDate==='string'&&record.dueDate)return dateLabel(record.dueDate);
  if('date' in record&&typeof record.date==='string')return dateLabel(record.date);
  if('nextCheckAt' in record&&typeof record.nextCheckAt==='string'&&record.nextCheckAt)return 'Проверка: '+dateLabel(record.nextCheckAt);
+ if('expectedAt' in record&&typeof record.expectedAt==='string'&&record.expectedAt)return 'Ожидается: '+dateLabel(record.expectedAt);
  return '';
 }
 
