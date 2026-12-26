@@ -3,12 +3,28 @@ import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecor
 import {isPast} from '../lib/format';
 import {financeTotals} from '../lib/finance';
 import {normalizeBudgetLimits,normalizeFinancialCushion} from '../lib/finance-settings';
-import {readLegacyHeaderConfig,defaultHeaderConfig,defaultLogoConfig} from '../features/personalization/model';
+import {readLegacyHeaderConfig,defaultHeaderConfig,defaultLogoConfig,normalizeHeaderConfig,normalizeLogoConfig} from '../features/personalization/model';
 import {MAX_SHOWCASE_IMAGES} from '../lib/image-limits';
 import {pageKinds,type AppPage} from './navigation';
 import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction,FinanceSettings,ShowcaseImage} from '../types';
 
 const errorMessage=(error:unknown,fallback:string)=>error instanceof Error?error.message:fallback;
+
+function normalizeShowcaseImages(value:unknown):ShowcaseImage[]{
+ if(!Array.isArray(value))return [];
+ const result:ShowcaseImage[]=[];
+ let totalChars=0;
+ for(const item of value){
+  if(result.length>=MAX_SHOWCASE_IMAGES)break;
+  if(!item||typeof item!=='object')continue;
+  const image=item as Record<string,unknown>;
+  if(typeof image.id!=='string'||!image.id.trim()||typeof image.src!=='string'||!image.src||image.src.length>12_000_000||typeof image.name!=='string')continue;
+  if(totalChars+image.src.length>48_000_000)break;
+  result.push({id:image.id,src:image.src,name:image.name});
+  totalChars+=image.src.length;
+ }
+ return result;
+}
 
 export function useAppController(){
  const [page,setPage]=useState<AppPage>('home');
@@ -26,18 +42,18 @@ export function useAppController(){
   let active=true;
   void (async()=>{
    const [savedHeader,savedLogo,savedShowcase]=await Promise.all([
-    getAppSetting<typeof defaultHeaderConfig>('header-config'),
-    getAppSetting<typeof defaultLogoConfig>('logo-config'),
+    getAppSetting('header-config'),
+    getAppSetting('logo-config'),
     getAppSetting<ShowcaseImage[]>('showcase-images')
    ]);
    if(!active)return;
-   if(savedHeader)setHeaderConfig({...defaultHeaderConfig,...savedHeader});
+   if(savedHeader!==undefined)setHeaderConfig(normalizeHeaderConfig(savedHeader));
    else{
     const legacy=readLegacyHeaderConfig();
     if(legacy.image){setHeaderConfig(legacy);await saveAppSetting('header-config',legacy)}
    }
-   if(savedLogo)setLogoConfig({...defaultLogoConfig,...savedLogo});
-   if(Array.isArray(savedShowcase))setShowcaseImages(savedShowcase.filter(item=>item&&typeof item.id==='string'&&typeof item.src==='string'&&typeof item.name==='string').slice(0,MAX_SHOWCASE_IMAGES));
+   if(savedLogo!==undefined)setLogoConfig(normalizeLogoConfig(savedLogo));
+   if(savedShowcase!==undefined)setShowcaseImages(normalizeShowcaseImages(savedShowcase));
    setPersonalizationLoaded(true);
   })().catch(error=>{
    console.warn('Unable to load personalization',error);
@@ -48,15 +64,15 @@ export function useAppController(){
 
  const saveHeaderConfig=async(value:typeof defaultHeaderConfig)=>{
   try{await saveAppSetting('header-config',value);setHeaderConfig(value);setToast('Оформление шапки сохранено')}
-  catch(error){setToast(errorMessage(error,'Не удалось сохранить оформление шапки'))}
+  catch(error){setToast(errorMessage(error,'Не удалось сохранить оформление шапки'));throw error}
  };
  const saveLogoConfig=async(value:typeof defaultLogoConfig)=>{
   try{await saveAppSetting('logo-config',value);setLogoConfig(value);setToast('Логотип сохранён')}
-  catch(error){setToast(errorMessage(error,'Не удалось сохранить логотип'))}
+  catch(error){setToast(errorMessage(error,'Не удалось сохранить логотип'));throw error}
  };
  const saveShowcaseImages=async(value:ShowcaseImage[])=>{
   try{await saveAppSetting('showcase-images',value);setShowcaseImages(value);setToast('Витрина сохранена')}
-  catch(error){setToast(errorMessage(error,'Не удалось сохранить витрину'))}
+  catch(error){setToast(errorMessage(error,'Не удалось сохранить витрину'));throw error}
  };
 
  useEffect(()=>{
@@ -120,8 +136,9 @@ export function useAppController(){
  const edit=(kind:EntityKind,record:AnyRecord)=>setDialog({kind,record});
  const openProject=(project:Project)=>{setSelectedProjectId(project.id);setPage('projectDetail')};
  const afterSave=async()=>{
-  try{await refresh();setDialog(null);setToast('Сохранено')}
-  catch{/* refresh already reports the failure; keep the editor available */}
+  setDialog(null);
+  try{await refresh();setToast('Сохранено')}
+  catch{/* the record may already be saved; refresh reports its own failure */}
  };
  const saveProjectShowcase=async(projectId:string,images:ShowcaseImage[])=>{
   try{
