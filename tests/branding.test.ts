@@ -19,7 +19,7 @@ test('web and Android metadata use the official product name', () => {
   assert.ok(html.includes('<title>Hornys Azure Manager</title>'));
   assert.ok(capacitor.includes("appId: 'com.personal.projecthq'"));
   assert.equal(pkg.name, 'hornys-azure-manager');
-  assert.equal(pkg.version, '1.2.10');
+  assert.equal(pkg.version, '1.2.11');
 });
 
 test('the brand mascot is a square transparent PNG asset', () => {
@@ -50,9 +50,14 @@ test('Android launcher generation replaces template icons and respects adaptive 
   assert.ok(script.includes('expected_legacy = make_legacy_tile(mascot).resize((192, 192), Image.Resampling.LANCZOS)'));
   assert.ok(script.includes('ic_launcher_round.png'));
   assert.ok(script.includes('def verify_apk(apk_path):'));
+  assert.ok(script.includes('mipmap-anydpi-v26'));
+  assert.ok(script.includes('@mipmap/ic_launcher_foreground'));
+  assert.ok(script.includes('@mipmap/ic_launcher_background'));
+  assert.ok(script.includes('Adaptive launcher XML missing from APK'));
+  assert.ok(script.includes('foreground_occupancy < 0.60'));
   assert.ok(workflow.includes('npx --yes @capacitor/assets generate --android'));
-  assert.ok(workflow.includes('versionCode 118'));
-  assert.ok(workflow.includes('versionName "1.2.10"'));
+  assert.ok(workflow.includes('versionCode 119'));
+  assert.ok(workflow.includes('versionName "1.2.11"'));
   assert.ok(workflow.includes('python3 scripts/generate-android-icon.py --verify-apk'));
 });
 

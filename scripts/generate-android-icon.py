@@ -107,6 +107,23 @@ def generate_android_resources(mascot, tile):
         foreground.save(target_dir / "ic_launcher_foreground.png", format="PNG", optimize=True)
         print(f"Replaced adaptive foreground in {target_dir}: {size}x{size}")
 
+    # Capacitor Assets may leave a vector drawable foreground in
+    # drawable-anydpi-v24. Adaptive launchers prefer the anydpi-v26 XML,
+    # which previously referenced that stale vector instead of our PNG.
+    # Own the adaptive-icon XML explicitly so both launcher variants point
+    # at the generated, density-aware PNG resources.
+    adaptive_dir = res_dir / "mipmap-anydpi-v26"
+    adaptive_dir.mkdir(parents=True, exist_ok=True)
+    adaptive_xml = """<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
+    <background android:drawable="@mipmap/ic_launcher_background" />
+    <foreground android:drawable="@mipmap/ic_launcher_foreground" />
+</adaptive-icon>
+"""
+    for filename in ("ic_launcher.xml", "ic_launcher_round.xml"):
+        (adaptive_dir / filename).write_text(adaptive_xml, encoding="utf-8")
+    print(f"Replaced adaptive launcher XML in {adaptive_dir} to use generated mipmap PNGs")
+
 
 def build_adaptive_foreground(mascot, size):
     foreground = Image.new("RGBA", (size, size), (0, 0, 0, 0))
@@ -152,6 +169,35 @@ def verify_apk(apk_path):
         actual_round = Image.open(io.BytesIO(apk.read(resource_paths["round"])))
         actual_foreground = Image.open(io.BytesIO(apk.read(resource_paths["foreground"])))
 
+        # Confirm the adaptive launcher definitions are present and compiled
+        # from adaptive-icon XML. The foreground PNG must be the generated
+        # high-occupancy image, not a tiny stale vector drawable.
+        adaptive_paths = (
+            "res/mipmap-anydpi-v26/ic_launcher.xml",
+            "res/mipmap-anydpi-v26/ic_launcher_round.xml",
+        )
+        for path in adaptive_paths:
+            if path not in names:
+                raise AssertionError(f"Adaptive launcher XML missing from APK: {path}")
+            compiled_xml = apk.read(path)
+            for tag in (b"adaptive-icon", b"background", b"foreground"):
+                if tag not in compiled_xml:
+                    raise AssertionError(f"Adaptive launcher XML {path} is missing {tag.decode()}")
+
+        foreground_alpha = actual_foreground.convert("RGBA").getchannel("A")
+        foreground_bbox = foreground_alpha.getbbox()
+        if foreground_bbox is None:
+            raise AssertionError("Adaptive foreground PNG is fully transparent")
+        foreground_occupancy = max(
+            (foreground_bbox[2] - foreground_bbox[0]) / actual_foreground.width,
+            (foreground_bbox[3] - foreground_bbox[1]) / actual_foreground.height,
+        )
+        if foreground_occupancy < 0.60:
+            raise AssertionError(
+                "Adaptive foreground artwork is too small: "
+                f"largest visible side occupies {foreground_occupancy:.1%}; minimum is 60%"
+            )
+
         legacy_diff = image_mean_difference(actual_legacy, expected_legacy)
         round_diff = image_mean_difference(actual_round, expected_round)
         foreground_diff = image_mean_difference(actual_foreground, expected_foreground)
@@ -178,7 +224,7 @@ def verify_apk(apk_path):
 
         print(
             "Verified launcher images inside APK against the source: "
-            f"legacy={legacy_diff:.2f}, round={round_diff:.2f}, foreground={foreground_diff:.2f}"
+            f"legacy={legacy_diff:.2f}, round={round_diff:.2f}, foreground={foreground_diff:.2f}, adaptive occupancy={foreground_occupancy:.1%}"
         )
 
 
