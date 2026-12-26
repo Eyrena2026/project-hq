@@ -37,7 +37,9 @@ test('Android launcher generation replaces template icons and respects adaptive 
   const script = read('scripts/generate-android-icon.py');
   const workflow = read('.github/workflows/android-apk.yml');
   assert.ok(script.includes('mascot.getchannel("A").getbbox()'));
-  assert.ok(script.includes('versioned_dir = res_dir / f"{folder}-v4"'));
+  assert.ok(script.includes('candidate_dirs = (res_dir / folder, res_dir / f"{folder}-v4")'));
+  assert.ok(script.includes('existing_dirs[0] if existing_dirs else candidate_dirs[0]'));
+  assert.ok(script.includes('for directory in candidate_dirs:'));
   assert.ok(script.includes('target_width = round(size * 0.66)'));
   assert.ok(script.includes('ic_launcher_round.png'));
   assert.ok(script.includes('def verify_apk(apk_path):'));
