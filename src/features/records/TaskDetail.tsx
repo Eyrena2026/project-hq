@@ -13,7 +13,7 @@ export function TaskDetail({task,project,onBack,onEdit,onOpenProject}:{task:Task
   <section className="task-detail-card task-detail-card-compact">
    <div className="task-detail-meta"><span className="badge">{words[task.status]||task.status}</span><span className="badge">{words[task.priority]||task.priority}</span></div>
    {task.description&&<p className="task-detail-description">{task.description}</p>}
-   <div className="task-detail-dates">{task.dueDate&&<span>Срок: {dateLabel(task.dueDate)}</span>}{task.completedAt&&<span>Выполнено: {dateLabel(task.completedAt.slice(0,10))}</span>}</div>
+   {(task.dueDate||task.completedAt)&&<div className="task-detail-dates">{task.dueDate&&<span>Срок: {dateLabel(task.dueDate)}</span>}{task.completedAt&&<span>Выполнено: {dateLabel(task.completedAt.slice(0,10))}</span>}</div>}
    {project&&<button type="button" className="task-related-project" onClick={()=>onOpenProject(project)}><FolderKanban size={16}/><span>Открыть проект · {project.title}</span><ChevronRight size={16}/></button>}
   </section>
   <ReferenceLinksPanel references={task.references||[]}/>
