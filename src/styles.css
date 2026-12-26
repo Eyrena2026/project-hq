@@ -1016,15 +1016,16 @@ body{
  padding:0 20px 4px 0;
 }
 .section-heading.page-heading .eyebrow::after{
- left:4%;
- bottom:1px;
- width:58%;
- height:1px;
+ left:5%;
+ bottom:.015em;
+ width:76%;
+ height:.18em;
  border:0;
- border-radius:1px;
- background:linear-gradient(90deg,#4ba6f8,#74b2eb);
- transform:rotate(-1deg);
- opacity:.9;
+ border-bottom:2px solid currentColor;
+ border-radius:50%;
+ background:none;
+ transform:rotate(-3deg);
+ opacity:.95;
 }
 .section-heading.page-heading .eyebrow::before{
  right:0;
