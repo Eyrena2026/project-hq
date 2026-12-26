@@ -30,8 +30,8 @@ export function PersonalizationPage({config,onSave,logoConfig,onSaveLogo,showcas
  const saveHeader=async()=>{if(!loaded){setError('Настройки ещё загружаются.');return}setHeaderSaving(true);setError('');try{await onSave(draft)}catch{setError('Не удалось сохранить шапку. Попробуй ещё раз.')}finally{setHeaderSaving(false)}};
  const saveGallery=async()=>{if(!loaded){setGalleryError('Настройки ещё загружаются.');return}setGalleryBusy(true);setGalleryError('');try{await onSaveShowcase(galleryDraft);setGallerySaved(true)}catch{setGalleryError('Не удалось сохранить витрину. Попробуй ещё раз.')}finally{setGalleryBusy(false)}};
  return <><button className="secondary-button personalization-back" onClick={onBack}><ArrowLeft size={16}/> Назад</button>
- <Heading title="Персонализация" description="Настрой шапку, логотип и личную витрину на главной странице."/>
- <section className="personalization-section"><div className="personalization-label"><ImageIcon size={18}/><b>Шапка приложения</b></div>
+ <Heading title="Персонализация" description="Настрой изображение шапки, логотип и витрину."/>
+ <section className="personalization-section"><div className="personalization-label"><ImageIcon size={18}/><b>Шапка</b></div>
  <div className="header-preview"><HeaderComposition config={draft} logoConfig={logoDraft} preview dragHandlers={{onPointerDown:beginDrag,onPointerMove:moveDrag,onPointerUp:endDrag,onPointerCancel:endDrag}}/></div>
  {draft.image&&<p className="personalization-hint">Перетаскивай изображение прямо в предпросмотре или используй точные ползунки ниже.</p>}
  <label className="upload-image-button"><Upload size={17}/>{busy?'Обработка…':draft.image?'Заменить изображение':'Выбрать изображение'}<input type="file" accept="image/*" onChange={e=>{void choose(e.target.files?.[0]);e.currentTarget.value=''}} hidden/></label>
@@ -41,14 +41,14 @@ export function PersonalizationPage({config,onSave,logoConfig,onSaveLogo,showcas
  </section>
  <section className="personalization-section logo-personalization">
   <div className="personalization-label"><ImageIcon size={18}/><b>Логотип приложения</b></div>
-  <p className="personalization-hint">Выбери миниатюру для значка слева от названия Hornys Azure Manager. Перетаскивай изображение в предпросмотре или настрой область и масштаб ползунками.</p>
+  <p className="personalization-hint">Выбери изображение для значка приложения. Перемещай его в окне предпросмотра и настрой масштаб ползунками.</p>
   <div className="logo-preview-wrap">
    <div className="logo-preview-stage is-draggable" onPointerDown={beginLogoDrag} onPointerMove={moveLogoDrag} onPointerUp={endLogoDrag} onPointerCancel={endLogoDrag}>
     {logoDraft.image?<CropImage key={logoDraft.image} src={logoDraft.image} x={logoDraft.x} y={logoDraft.y} zoom={logoDraft.zoom}/>:<span>♉</span>}
    </div>
-   <span className="logo-preview-caption">Предпросмотр миниатюры</span>
+   <span className="logo-preview-caption">Предпросмотр логотипа</span>
   </div>
-  <label className="upload-image-button"><Upload size={17}/>{logoBusy?'Обработка…':logoDraft.image?'Заменить миниатюру':'Выбрать миниатюру'}<input type="file" accept="image/*" onChange={e=>{void chooseLogo(e.target.files?.[0]);e.currentTarget.value=''}} hidden/></label>
+  <label className="upload-image-button"><Upload size={17}/>{logoBusy?'Обработка…':logoDraft.image?'Заменить изображение':'Выбрать изображение'}<input type="file" accept="image/*" onChange={e=>{void chooseLogo(e.target.files?.[0]);e.currentTarget.value=''}} hidden/></label>
   {logoDraft.image?<div className="personalization-controls">
    <label className="personalization-control"><span>Масштаб <b>{logoDraft.zoom.toFixed(2)}×</b></span><input type="range" min="1" max="3" step="0.05" value={logoDraft.zoom} onChange={e=>setLogoDraft(p=>({...p,zoom:Number(e.target.value)}))}/></label>
    <label className="personalization-control"><span>Положение по горизонтали <b>{logoDraft.x}%</b></span><input type="range" min="0" max="100" value={logoDraft.x} onChange={e=>setLogoDraft(p=>({...p,x:Number(e.target.value)}))}/></label>
@@ -60,22 +60,22 @@ export function PersonalizationPage({config,onSave,logoConfig,onSaveLogo,showcas
   {logoError&&<p className="form-error">{logoError}</p>}
  </section>
  <section className="personalization-section showcase-personalization">
-  <div className="personalization-label"><ImageIcon size={18}/><b>Витрина главной страницы</b></div>
-  <p className="personalization-hint">Добавляй арты, фотографии фигурок и другие изображения. На главной их можно листать свайпом влево и вправо. Изображения сохраняются только на этом устройстве.</p>
+  <div className="personalization-label"><ImageIcon size={18}/><b>Витрина</b></div>
+  <p className="personalization-hint">Добавляй арты, фотографии коллекции и другие изображения. На главной их можно листать свайпом. Все файлы сохраняются только на этом устройстве.</p>
   {!loaded?<div className="subtle-note">Загружаю сохранённую витрину…</div>:<>
-   <div className="showcase-gallery-toolbar"><span>Фотографии · <b>{galleryDraft.length}</b> / {MAX_SHOWCASE_IMAGES}</span>
-    <label className={'upload-image-button showcase-upload'+(galleryBusy||galleryDraft.length>=MAX_SHOWCASE_IMAGES?' disabled':'')}><Upload size={16}/>{galleryBusy?'Обрабатываю…':'Добавить фотографии'}<input type="file" accept="image/*" multiple disabled={galleryBusy||galleryDraft.length>=MAX_SHOWCASE_IMAGES} onChange={e=>{void addShowcaseImages(e.target.files);e.currentTarget.value=''}} hidden/></label>
+   <div className="showcase-gallery-toolbar"><span>Добавлено: <b>{galleryDraft.length}</b> / {MAX_SHOWCASE_IMAGES}</span>
+    <label className={'upload-image-button showcase-upload'+(galleryBusy||galleryDraft.length>=MAX_SHOWCASE_IMAGES?' disabled':'')}><Upload size={16}/>{galleryBusy?'Обрабатываю…':'Добавить изображения'}<input type="file" accept="image/*" multiple disabled={galleryBusy||galleryDraft.length>=MAX_SHOWCASE_IMAGES} onChange={e=>{void addShowcaseImages(e.target.files);e.currentTarget.value=''}} hidden/></label>
    </div>
    {galleryDraft.length?<div className="showcase-management-grid">{galleryDraft.map((photo,index)=><article className="showcase-photo-card" key={photo.id}>
-    <div className="showcase-photo-thumb"><img src={photo.src} alt={photo.name||'Фотография витрины'} loading="lazy"/></div>
+    <div className="showcase-photo-thumb"><img src={photo.src} alt={photo.name||'Изображение витрины'} loading="lazy"/></div>
     <div className="showcase-photo-name" title={photo.name}>{photo.name||'Изображение'}</div>
     <div className="showcase-photo-actions">
      <button type="button" className="photo-order-button" onClick={()=>moveShowcaseImage(index,-1)} disabled={index===0} aria-label="Переместить выше"><ChevronUp size={15}/></button>
      <button type="button" className="photo-order-button" onClick={()=>moveShowcaseImage(index,1)} disabled={index===galleryDraft.length-1} aria-label="Переместить ниже"><ChevronDown size={15}/></button>
      <button type="button" className="photo-remove-button" onClick={()=>{setGallerySaved(false);setGalleryDraft(current=>current.filter(item=>item.id!==photo.id))}} aria-label={'Удалить '+(photo.name||'изображение')}><Trash2 size={15}/><span>Удалить</span></button>
     </div>
-   </article>)}</div>:<div className="showcase-management-empty"><ImageIcon size={25}/><b>Пока нет фотографий</b><span>Выбери одно или несколько изображений, чтобы наполнить витрину.</span></div>}
-   <p className="personalization-hint">До {MAX_SHOWCASE_IMAGES} изображений. Каждое фото сжимается перед сохранением; общий объём витрины ограничен {Math.round(MAX_SHOWCASE_TOTAL_CHARS/1_000_000)} МБ.</p>
+   </article>)}</div>:<div className="showcase-management-empty"><ImageIcon size={25}/><b>Пока нет фотографий</b><span>Выбери одно или несколько изображений.</span></div>}
+   <p className="personalization-hint">До {MAX_SHOWCASE_IMAGES} изображений. Файлы сжимаются автоматически; общий объём — до {Math.round(MAX_SHOWCASE_TOTAL_CHARS/1_000_000)} МБ.</p>
    <div className="personalization-gallery-actions"><button className="primary-button" onClick={saveGallery} disabled={galleryBusy||gallerySaved||!loaded}>{galleryBusy?'Сохраняю…':'Сохранить витрину'}</button></div>
   </>}
   {galleryError&&<p className="form-error">{galleryError}</p>}
