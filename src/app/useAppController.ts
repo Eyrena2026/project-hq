@@ -44,7 +44,7 @@ export function useAppController(){
    const [savedHeader,savedLogo,savedShowcase]=await Promise.all([
     getAppSetting('header-config'),
     getAppSetting('logo-config'),
-    getAppSetting<ShowcaseImage[]>('showcase-images')
+    getAppSetting('showcase-images')
    ]);
    if(!active)return;
    if(savedHeader!==undefined)setHeaderConfig(normalizeHeaderConfig(savedHeader));
