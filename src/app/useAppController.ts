@@ -94,7 +94,7 @@ export function useAppController(){
    }
   })().catch(error=>{
    console.warn('Unexpected personalization loading failure',error);
-   if(active){setPersonalizationLoaded(true);setToast('Не удалось загрузить настройки оформления')}
+   if(active)setToast('Не удалось загрузить настройки оформления')
   });
   return()=>{active=false};
  },[]);
