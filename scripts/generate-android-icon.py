@@ -9,7 +9,7 @@ output_path.parent.mkdir(parents=True, exist_ok=True)
 # the source PNG before scaling. This is the key fix for the tiny launcher mark.
 mascot = Image.open(source_path).convert("RGBA")
 alpha = mascot.getchannel("A")
-bbox = alpha.getbbox()
+bbox = alpha.point(lambda value: 255 if value > 128 else 0).getbbox()
 if bbox is None:
     raise ValueError(f"No visible mascot pixels found in {source_path}")
 mascot = mascot.crop(bbox)
