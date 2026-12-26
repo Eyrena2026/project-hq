@@ -17,6 +17,8 @@ test('the app header keeps the brand name without duplicating the mascot', () =>
   assert.ok(css.includes('.azure-latin-z path'));
   assert.ok(css.includes('.brand-title{'));
   assert.ok(css.includes('font-family:system-ui,-apple-system,"Segoe UI",sans-serif'));
+  assert.ok(css.includes('font-style:italic;font-weight:700'));
+  assert.ok(css.includes('font-style:normal;font-weight:600'));
   assert.ok(css.includes('font-family:"Dancing Script",cursive'));
   assert.ok(css.includes('font-size:1.68em'));
   assert.ok(!app.includes('brand-mascot') && !app.includes('hornys-mascot.png'));
@@ -31,7 +33,7 @@ test('web and Android metadata use the official product name', () => {
   assert.ok(html.includes('<title>Hornys Azure Manager</title>'));
   assert.ok(capacitor.includes("appId: 'com.personal.hornysazuremanager'"));
   assert.equal(pkg.name, 'hornys-azure-manager');
-  assert.equal(pkg.version, '1.2.19');
+  assert.equal(pkg.version, '1.2.20');
 });
 
 test('the brand mascot is a square transparent PNG asset', () => {
@@ -75,8 +77,8 @@ test('Android launcher generation replaces template icons and respects adaptive 
   assert.ok(script.includes('Unused Capacitor launcher template resources remain in APK'));
   assert.ok(script.includes('foreground_occupancy < 0.60'));
   assert.ok(workflow.includes('npx --yes @capacitor/assets generate --android'));
-  assert.ok(workflow.includes('versionCode 127'));
-  assert.ok(workflow.includes('versionName "1.2.19"'));
+  assert.ok(workflow.includes('versionCode 128'));
+  assert.ok(workflow.includes('versionName "1.2.20"'));
   assert.ok(workflow.includes('python3 scripts/generate-android-icon.py --verify-apk'));
 });
 
