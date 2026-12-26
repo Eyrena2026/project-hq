@@ -1,0 +1,3 @@
+export function sortByDueDate<T extends {dueDate?:string;status?:string}>(records:T[]){return [...records].sort((a,b)=>{const aDone=a.status==='done'||a.status==='completed'||a.status==='archived';const bDone=b.status==='done'||b.status==='completed'||b.status==='archived';if(aDone!==bDone)return Number(aDone)-Number(bDone);const aDate=a.dueDate||'9999-12-31';const bDate=b.dueDate||'9999-12-31';return aDate.localeCompare(bDate)});}
+
+export function pluralRu(n:number,one:string,few:string,many:string){const n10=n%10,n100=n%100;return n100>=11&&n100<=14?many:n10===1?one:n10>=2&&n10<=4?few:many;}

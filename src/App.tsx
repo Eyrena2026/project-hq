@@ -2,6 +2,7 @@ import {useCallback,useEffect,useState,useRef,type FormEvent,type ReactNode,type
 import {Archive,ArrowDownToLine,ArrowUpFromLine,ArrowLeft,CalendarDays,CheckCircle2,ChevronLeft,ChevronRight,ChevronUp,ChevronDown,Clock3,FolderKanban,Home,Image as ImageIcon,Lightbulb,ListChecks,Pencil,Plus,RotateCcw,Search,Settings,Trash2,Upload,Wallet,X} from 'lucide-react';
 import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecord,softDelete,getFinanceSettings,saveFinanceSettings,getAppSetting,saveAppSetting,now} from './lib/repository';
 import {dateLabel,isPast,money,todayDate} from './lib/format';
+import {pluralRu,sortByDueDate} from './domain/records';
 import {compressImage} from './lib/images';
 import {getCropImageLayout,moveCropPosition} from './lib/image-crop';
 import {financeTotals} from './lib/finance';
@@ -106,8 +107,6 @@ function App(){
   {toast&&<div className="toast"><CheckCircle2 size={16}/>{toast}</div>}
  </div>;
 }
-function sortByDueDate<T extends {dueDate?:string;status?:string}>(records:T[]){return [...records].sort((a,b)=>{const aDone=a.status==='done'||a.status==='completed'||a.status==='archived';const bDone=b.status==='done'||b.status==='completed'||b.status==='archived';if(aDone!==bDone)return Number(aDone)-Number(bDone);const aDate=a.dueDate||'9999-12-31';const bDate=b.dueDate||'9999-12-31';return aDate.localeCompare(bDate)});}
-function pluralRu(n:number,one:string,few:string,many:string){const n10=n%10,n100=n%100;return n100>=11&&n100<=14?many:n10===1?one:n10>=2&&n10<=4?few:many;}
 function Heading({title,description,eyebrow='HORNYS AZURE MANAGER',action}:{title:string;description?:string;eyebrow?:string;action?:ReactNode}){return <div className="section-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1>{description&&<p>{description}</p>}</div>{action}</div>}
 function Stat({label,value,icon:Icon,tone='blue'}:{label:string;value:string|number;icon:typeof Home;tone?:string}){return <div className="stat-card"><div className={'stat-icon '+tone}><Icon size={18}/></div><div className="stat-value">{value}</div><div className="stat-label">{label}</div></div>}
 function Empty({title,description,action}:{title:string;description:string;action?:ReactNode}){return <div className="empty-state"><h3>{title}</h3><p>{description}</p>{action}</div>}
