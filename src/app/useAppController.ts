@@ -41,22 +41,54 @@ export function useAppController(){
  useEffect(()=>{
   let active=true;
   void (async()=>{
-   const [savedHeader,savedLogo,savedShowcase]=await Promise.all([
+   const results=await Promise.allSettled([
     getAppSetting('header-config'),
     getAppSetting('logo-config'),
     getAppSetting('showcase-images')
    ]);
    if(!active)return;
-   if(savedHeader!==undefined)setHeaderConfig(normalizeHeaderConfig(savedHeader));
-   else{
-    const legacy=readLegacyHeaderConfig();
-    if(legacy.image){setHeaderConfig(legacy);await saveAppSetting('header-config',legacy)}
+
+   const [headerResult,logoResult,showcaseResult]=results;
+   let hadError=false;
+
+   if(headerResult.status==='fulfilled'){
+    if(headerResult.value!==undefined)setHeaderConfig(normalizeHeaderConfig(headerResult.value));
+    else{
+     const legacy=readLegacyHeaderConfig();
+     if(legacy.image){
+      setHeaderConfig(legacy);
+      try{await saveAppSetting('header-config',legacy)}
+      catch(error){
+       hadError=true;
+       console.warn('Unable to migrate legacy header configuration',error);
+      }
+     }
+    }
+   }else{
+    hadError=true;
+    console.warn('Unable to load header configuration',headerResult.reason);
    }
-   if(savedLogo!==undefined)setLogoConfig(normalizeLogoConfig(savedLogo));
-   if(savedShowcase!==undefined)setShowcaseImages(normalizeShowcaseImages(savedShowcase));
-   setPersonalizationLoaded(true);
+
+   if(logoResult.status==='fulfilled'){
+    if(logoResult.value!==undefined)setLogoConfig(normalizeLogoConfig(logoResult.value));
+   }else{
+    hadError=true;
+    console.warn('Unable to load logo configuration',logoResult.reason);
+   }
+
+   if(showcaseResult.status==='fulfilled'){
+    if(showcaseResult.value!==undefined)setShowcaseImages(normalizeShowcaseImages(showcaseResult.value));
+   }else{
+    hadError=true;
+    console.warn('Unable to load showcase images',showcaseResult.reason);
+   }
+
+   if(active){
+    setPersonalizationLoaded(true);
+    if(hadError)setToast('Не удалось полностью загрузить настройки оформления');
+   }
   })().catch(error=>{
-   console.warn('Unable to load personalization',error);
+   console.warn('Unexpected personalization loading failure',error);
    if(active){setPersonalizationLoaded(true);setToast('Не удалось загрузить настройки оформления')}
   });
   return()=>{active=false};
