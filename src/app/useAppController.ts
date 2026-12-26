@@ -185,8 +185,8 @@ export function useAppController(){
   const project=data.projects.find(item=>item.id===projectId);
   if(!project){setToast('Проект не найден.');return}
   try{await saveRecord('project',{...project,showcaseImages:images})}
-  catch(error){setToast(errorMessage(error,'Не удалось сохранить витрину проекта'));return}
-  setToast('Витрина проекта сохранена');
+  catch(error){setToast(errorMessage(error,'Не удалось сохранить изображения проекта'));return}
+  setToast('Изображения проекта сохранены');
   try{await refresh()}catch{/* the save succeeded; refresh reports its own failure */}
  };
  const remove=async(kind:EntityKind,id:string)=>{
