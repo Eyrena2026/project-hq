@@ -1,0 +1,40 @@
+import {Clock3,FolderKanban,Lightbulb,ListChecks,Plus,Trash2,Wallet} from 'lucide-react';
+import {Empty,Heading,SearchField} from '../../components/common';
+import {dateLabel,money} from '../../lib/format';
+import {sortByDueDate} from '../../domain/records';
+import {recordLabels as words} from '../../domain/labels';
+import type {AnyRecord,EntityKind,Project} from '../../types';
+
+function getRecordSearchText(record:AnyRecord):string{
+ const values=[record.title];
+ if('description' in record&&typeof record.description==='string')values.push(record.description);
+ if('content' in record&&typeof record.content==='string')values.push(record.content);
+ if('category' in record&&typeof record.category==='string')values.push(record.category);
+ if('responsible' in record&&typeof record.responsible==='string')values.push(record.responsible);
+ return values.filter(Boolean).join(' ').toLowerCase();
+}
+function getRecordDescription(record:AnyRecord):string{
+ if('description' in record&&typeof record.description==='string')return record.description;
+ if('content' in record&&typeof record.content==='string')return record.content;
+ return 'notes' in record&&typeof record.notes==='string'?record.notes:'';
+}
+function getRecordContext(record:AnyRecord,projects:Project[]):string{
+ if('projectId' in record&&typeof record.projectId==='string'){
+  const project=projects.find(item=>item.id===record.projectId);
+  if(project)return project.title;
+ }
+ if('category' in record&&typeof record.category==='string'&&record.category)return record.category;
+ if('responsible' in record&&typeof record.responsible==='string'&&record.responsible)return record.responsible;
+ return 'Общее';
+}
+function getRecordDateLabel(record:AnyRecord):string{
+ if('dueDate' in record&&typeof record.dueDate==='string'&&record.dueDate)return dateLabel(record.dueDate);
+ if('date' in record&&typeof record.date==='string')return dateLabel(record.date);
+ if('nextCheckAt' in record&&typeof record.nextCheckAt==='string'&&record.nextCheckAt)return 'Проверка: '+dateLabel(record.nextCheckAt);
+ return '';
+}
+
+export function RecordList({kind,title,description,records,search,setSearch,onAdd,onEdit,onDelete,projects=[],onOpen}:{kind:EntityKind;title:string;description:string;records:AnyRecord[];search:string;setSearch:(s:string)=>void;onAdd:()=>void;onEdit:(r:AnyRecord)=>void;onDelete:(id:string)=>void;projects?:Project[];onOpen?:(r:AnyRecord)=>void}){
+ const filtered=sortByDueDate(records.filter(record=>getRecordSearchText(record).includes(search.toLowerCase())));
+ return <><Heading title={title} description={description}/><div className="page-toolbar"><SearchField value={search} onChange={setSearch}/><button className="primary-button" onClick={onAdd}><Plus size={17}/>Добавить</button></div>{filtered.length?<div className="entity-list">{filtered.map(record=>{const context=getRecordContext(record,projects);const description=getRecordDescription(record);const date=getRecordDateLabel(record);const priority='priority' in record?record.priority:undefined;const amount='amount' in record?record.amount:undefined;return <article className="entity-card" key={record.id}><button className="entity-main-button" onClick={()=>onOpen?onOpen(record):onEdit(record)}><div className="entity-top"><span className="record-icon">{kind==='project'?<FolderKanban size={18}/>:kind==='task'?<ListChecks size={18}/>:kind==='idea'?<Lightbulb size={18}/>:kind==='waiting'?<Clock3 size={18}/>:<Wallet size={18}/>}</span><span className="entity-copy"><b>{record.title}</b><small>{context}</small></span><span className="badge">{words[record.status]||record.status}</span></div>{description&&<p className="entity-description">{description}</p>}<div className="entity-meta"><span>{date}</span>{priority&&<span>{words[priority]||priority}</span>}{kind==='transaction'&&amount!==undefined&&<strong>{money(amount)}</strong>}</div></button><button className="delete-mini" onClick={()=>onDelete(record.id)} aria-label="В корзину"><Trash2 size={14}/></button></article>})}</div>:<Empty title={search?'Ничего не найдено':'Здесь пока пусто'} description={search?'Попробуй другой запрос.':'Добавь первую запись, чтобы начать.'} action={!search&&<button className="primary-button small" onClick={onAdd}><Plus size={15}/>Добавить</button>}/>}</>;
+}

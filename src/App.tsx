@@ -14,6 +14,7 @@ import {BudgetGauge,Empty,Heading,SearchField,ShowcaseGallery,Stat} from './comp
 import {Dashboard} from './features/dashboard/Dashboard';
 import {recordLabels as words} from './domain/labels';
 import {ProjectDetail} from './features/projects/ProjectDetail';
+import {RecordList as ListPage} from './features/records/RecordList';
 import {MAX_SHOWCASE_IMAGES,MAX_SHOWCASE_IMAGE_CHARS,MAX_SHOWCASE_TOTAL_CHARS} from './lib/image-limits';
 
 type Page='home'|'projects'|'projectDetail'|'tasks'|'ideas'|'waiting'|'finance'|'more'|'settings'|'personalization'|'archive'|'trash';
@@ -182,39 +183,6 @@ function App(){
 
 
 
-function getRecordSearchText(record:AnyRecord):string{
- const values=[record.title];
- if('description' in record&&typeof record.description==='string')values.push(record.description);
- if('content' in record&&typeof record.content==='string')values.push(record.content);
- if('category' in record&&typeof record.category==='string')values.push(record.category);
- if('responsible' in record&&typeof record.responsible==='string')values.push(record.responsible);
- return values.filter(Boolean).join(' ').toLowerCase();
-}
-function getRecordDescription(record:AnyRecord):string{
- if('description' in record&&typeof record.description==='string')return record.description;
- if('content' in record&&typeof record.content==='string')return record.content;
- return 'notes' in record&&typeof record.notes==='string'?record.notes:'';
-}
-function getRecordContext(record:AnyRecord,projects:Project[]):string{
- if('projectId' in record&&typeof record.projectId==='string'){
-  const project=projects.find(item=>item.id===record.projectId);
-  if(project)return project.title;
- }
- if('category' in record&&typeof record.category==='string'&&record.category)return record.category;
- if('responsible' in record&&typeof record.responsible==='string'&&record.responsible)return record.responsible;
- return 'Общее';
-}
-function getRecordDateLabel(record:AnyRecord):string{
- if('dueDate' in record&&typeof record.dueDate==='string'&&record.dueDate)return dateLabel(record.dueDate);
- if('date' in record&&typeof record.date==='string')return dateLabel(record.date);
- if('nextCheckAt' in record&&typeof record.nextCheckAt==='string'&&record.nextCheckAt)return 'Проверка: '+dateLabel(record.nextCheckAt);
- return '';
-}
-
-function ListPage({kind,title,description,records,search,setSearch,onAdd,onEdit,onDelete,projects=[],onOpen}:{kind:EntityKind;title:string;description:string;records:AnyRecord[];search:string;setSearch:(s:string)=>void;onAdd:()=>void;onEdit:(r:AnyRecord)=>void;onDelete:(id:string)=>void;projects?:Project[];onOpen?:(r:AnyRecord)=>void}){
- const filtered=sortByDueDate(records.filter(record=>getRecordSearchText(record).includes(search.toLowerCase())));
- return <><Heading title={title} description={description}/><div className="page-toolbar"><SearchField value={search} onChange={setSearch}/><button className="primary-button" onClick={onAdd}><Plus size={17}/>Добавить</button></div>{filtered.length?<div className="entity-list">{filtered.map(record=>{const context=getRecordContext(record,projects);const description=getRecordDescription(record);const date=getRecordDateLabel(record);const priority='priority' in record?record.priority:undefined;const amount='amount' in record?record.amount:undefined;return <article className="entity-card" key={record.id}><button className="entity-main-button" onClick={()=>onOpen?onOpen(record):onEdit(record)}><div className="entity-top"><span className="record-icon">{kind==='project'?<FolderKanban size={18}/>:kind==='task'?<ListChecks size={18}/>:kind==='idea'?<Lightbulb size={18}/>:kind==='waiting'?<Clock3 size={18}/>:<Wallet size={18}/>}</span><span className="entity-copy"><b>{record.title}</b><small>{context}</small></span><span className="badge">{words[record.status]||record.status}</span></div>{description&&<p className="entity-description">{description}</p>}<div className="entity-meta"><span>{date}</span>{priority&&<span>{words[priority]||priority}</span>}{kind==='transaction'&&amount!==undefined&&<strong>{money(amount)}</strong>}</div></button><button className="delete-mini" onClick={()=>onDelete(record.id)} aria-label="В корзину"><Trash2 size={14}/></button></article>})}</div>:<Empty title={search?'Ничего не найдено':'Здесь пока пусто'} description={search?'Попробуй другой запрос.':'Добавь первую запись, чтобы начать.'} action={!search&&<button className="primary-button small" onClick={onAdd}><Plus size={15}/>Добавить</button>}/>}</>;
-}
 function FinancePage({records,projects,budgetLimits,financialCushion,onCushionChange,onBudgetChange,onAdd,onEdit,onDelete}:{records:Transaction[];projects:Project[];budgetLimits:{monthly:number;collection:number};financialCushion:number;onCushionChange:(v:number)=>void;onBudgetChange:(v:{monthly:number;collection:number})=>void;onAdd:()=>void;onEdit:(r:Transaction)=>void;onDelete:(id:string)=>void}){
  const planned=records.filter(t=>t.type==='plannedExpense'&&t.status==='planned').reduce((n,t)=>n+t.amount,0); const now=new Date(); const finance=financeTotals(records,now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0'),budgetLimits.monthly);
  const setLimit=(key:'monthly'|'collection',value:string)=>onBudgetChange({...budgetLimits,[key]:Math.max(0,Number(value)||0)});
