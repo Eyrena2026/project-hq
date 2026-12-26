@@ -1,44 +1,54 @@
 # Project HQ — development handoff
 
-## Working branch
+## Current source of truth
 
-- Branch: `work/product-polish-2026-12-26`
-- Base: `architecture/audit-and-refactor-2026-12-26`
-- Base commit: `b28b5d34054bc2748e35774c34f3f80f6a6ff435`
-- The `main` branch has not been modified.
-- PR #24 remains an open Draft; do not merge it into `main` as part of this work.
+- Main branch: `main`
+- Current release commit: `1a352c41d2c922a8f95bed9641cd3ddbd2195b3e`
+- Version: `1.2.22`; Android `versionCode 130`.
+- The application is offline-first and uses TypeScript/React with Dexie/IndexedDB.
+- No mandatory server, cloud sync or new production dependencies.
 
-## Integration status
+## Integration completed
 
-PR #22 (`feature/task-detail-page`) and PR #23 (`feature/idea-waiting-detail-pages`) are not direct-merge compatible with the architecture branch. They were developed against the pre-refactor monolithic `src/App.tsx`, while the working base splits application state, navigation, record lists, dialogs and detail screens into feature modules.
+The architecture refactor and the feature work from former PRs #20, #22 and #23 are now integrated into `main`.
 
-A direct merge currently reports conflicts. Do not force-merge or replace the refactored `App.tsx` with the legacy version. Port the intended user-facing changes into the current modules, preserving existing repository, finance, backup and navigation behavior. PR #23 depends on the task-detail behavior from PR #22.
+- Task detail screen with navigation back to the originating section, linked project and swipeable photo gallery.
+- Dedicated idea and waiting detail screens with project navigation.
+- Optional signed references and contacts on projects, tasks, ideas and waiting items.
+- Legacy `Idea.links` and existing photo fields are preserved.
+- Waiting records support photos/screenshots.
+- Safe HTTP(S), `mailto:` and `tel:` reference validation is applied during backup import.
+- Search includes reference labels/addresses; waiting records sort by next-check and expected dates.
+- Record lists show counts of materials and references.
+- Long record forms scroll predictably; photo controls use a compact grid.
+- CI actions use current major versions; Pillow is pinned for reproducible Android launcher assets.
 
-The PR #22 base was briefly retargeted during the compatibility check and then restored to `main`; both PRs remain open and unmerged.
+## Verification
 
-## Current progress
-
-- Ported task, idea and waiting detail screens into the modular feature structure and connected their navigation through the app controller.
-- Added optional `ReferenceLink[]` support to projects, tasks, ideas and waiting items; legacy `Idea.links` and existing photo fields remain supported.
-- Waiting records now support photos/screenshots, and list search/sorting includes references and follow-up dates.
-- Extended backup validation and tests for safe links and waiting photos; updated `SPEC.md`.
-- Updated both workflow definitions on the architecture base so the integration PR can run validation and APK workflows.
-- CI has been enabled for the integration base; final validation results are pending.
-
-## Recommended integration sequence
-
-1. Complete and validate the task detail port and task photo gallery from PR #22.
-2. Port idea and waiting detail screens from PR #23.
-3. Port optional `ReferenceLink[]` support for projects, tasks, ideas and waiting items; preserve legacy `Idea.links` and existing photo fields.
-4. Add runtime backup validation and tests for safe `http:`, `https:`, `mailto:` and `tel:` references.
-5. Update the SPEC only after implementation matches it.
-6. Run tests, TypeScript, web build, dependency audit and Android APK workflow; inspect the final diff.
+- 46/46 unit and integration tests passed.
+- TypeScript and Web Build passed.
+- Dependency audit passed.
+- Android debug APK built successfully; launcher assets were verified inside the APK.
+- Verified artifact: `hornys-azure-manager-debug-apk`, workflow run `51962619698`.
+- The APK artifact was built from a tree identical to the current `main` tree.
 
 ## Product invariants
 
-- Android, TypeScript/React, Dexie/IndexedDB, offline-first; no mandatory server or cloud sync.
 - RUB only. Preserve monthly, collection and general budgets and the separate financial cushion.
 - Preserve backup v1/v2 compatibility, legacy data and entity links.
 - Project status `completed` moves it to the separate Archive section. `archived` is legacy compatibility only, not a UI status.
 - Preserve app version `1.2.22` and Android versionCode `130` unless a separate reason is approved.
 - Prioritize functional and visual product improvements; avoid broad architectural refactoring.
+
+## Known boundaries
+
+- `appSettings` (header/logo/home-gallery personalization) is not part of the current JSON backup. Changing this requires a separately versioned backup format and migration.
+- Some boundary casts remain in backup parser/repository; remove them only with legacy-field normalization and dedicated v1/v2 compatibility tests.
+
+## Repository cleanup
+
+- No open pull requests remain.
+- PR #20, #22 and #23 were closed as superseded by the integrated implementation.
+- PR #25 was merged into the architecture branch; PR #24 was merged into `main`.
+- Historical branch refs are still present. The connected GitHub actions used for this work do not expose branch-ref deletion; delete obsolete refs manually from the repository Branches page after confirming they are no longer needed.
+- Continue new work directly from `main`, creating one short-lived feature branch per coherent change.
