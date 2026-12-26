@@ -40,10 +40,12 @@ jobs:
         run: |
           grep -qE 'versionCode[[:space:]]+[0-9]+' android/app/build.gradle
           grep -qE 'versionName[[:space:]]+"[^"]+"' android/app/build.gradle
-          sed -i -E 's/versionCode[[:space:]]+[0-9]+/versionCode 115/' android/app/build.gradle
-          sed -i -E 's/versionName[[:space:]]+"[^"]+"/versionName "1.2.7"/' android/app/build.gradle
+          sed -i -E 's/versionCode[[:space:]]+[0-9]+/versionCode 116/' android/app/build.gradle
+          sed -i -E 's/versionName[[:space:]]+"[^"]+"/versionName "1.2.8"/' android/app/build.gradle
       - name: Sync Android project
         run: npx cap sync android
+      - name: Apply full-size adaptive launcher foreground
+        run: python3 scripts/generate-android-icon.py --android-resources
       - name: Build debug APK
         run: |
           cd android
