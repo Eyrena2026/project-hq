@@ -8,9 +8,9 @@ import {financeTotals} from './lib/finance';
 import {normalizeBudgetLimits,normalizeFinancialCushion} from './lib/finance-settings';
 import packageInfo from '../package.json';
 const accountOptions:[string,string][]=[['free','Свободные средства'],['monthly','Месячный бюджет'],['collection','Бюджет коллекции']];
-import type {EntityKind,Project,Task,Idea,WaitingItem,Transaction,FinanceSettings} from './types';
+import type {EntityKind,Project,Task,Idea,WaitingItem,Transaction,FinanceSettings,ReferenceLink} from './types';
 
-type Page='home'|'projects'|'projectDetail'|'taskDetail'|'tasks'|'ideas'|'waiting'|'finance'|'more'|'settings'|'personalization'|'archive'|'trash';
+type Page='home'|'projects'|'projectDetail'|'taskDetail'|'ideaDetail'|'waitingDetail'|'tasks'|'ideas'|'waiting'|'finance'|'more'|'settings'|'personalization'|'archive'|'trash';
 type AnyRecord=Project|Task|Idea|WaitingItem|Transaction;
 type FormValues=Record<string,string>;
 const pageKinds:Record<string,EntityKind>={projects:'project',tasks:'task',ideas:'idea',waiting:'waiting',finance:'transaction'};
@@ -59,7 +59,7 @@ function HeaderComposition({config,logoConfig,preview=false,dragHandlers}:{confi
 function App(){
  const [page,setPage]=useState<Page>('home');
  const [data,setData]=useState({projects:[] as Project[],tasks:[] as Task[],ideas:[] as Idea[],waiting:[] as WaitingItem[],transactions:[] as Transaction[],deleted:[] as {kind:EntityKind;record:AnyRecord}[]});
- const [loading,setLoading]=useState(true),[search,setSearch]=useState(''),[dialog,setDialog]=useState<{kind:EntityKind;record?:AnyRecord}|null>(null),[toast,setToast]=useState(''),[selectedProjectId,setSelectedProjectId]=useState<string|null>(null),[selectedTaskId,setSelectedTaskId]=useState<string|null>(null),[taskReturnPage,setTaskReturnPage]=useState<Page>('tasks');
+ const [loading,setLoading]=useState(true),[search,setSearch]=useState(''),[dialog,setDialog]=useState<{kind:EntityKind;record?:AnyRecord}|null>(null),[toast,setToast]=useState(''),[selectedProjectId,setSelectedProjectId]=useState<string|null>(null),[selectedTaskId,setSelectedTaskId]=useState<string|null>(null),[selectedIdeaId,setSelectedIdeaId]=useState<string|null>(null),[selectedWaitingId,setSelectedWaitingId]=useState<string|null>(null),[taskReturnPage,setTaskReturnPage]=useState<Page>('tasks'),[detailReturnPage,setDetailReturnPage]=useState<Page>('ideas');
  const [budgetLimits,setBudgetLimits]=useState(()=>{try{return normalizeBudgetLimits(JSON.parse(localStorage.getItem('project-hq-budget-limits')||'{}'))}catch{return normalizeBudgetLimits(null)}});
  const [financialCushion,setFinancialCushion]=useState<number>(()=>{try{return normalizeFinancialCushion(Number(localStorage.getItem('project-hq-financial-cushion')))}catch{return 0}});
  const [financeSettingsLoaded,setFinanceSettingsLoaded]=useState(false);
@@ -80,6 +80,8 @@ function App(){
  const edit=(kind:EntityKind,record:AnyRecord)=>setDialog({kind,record});
   const openProject=(project:Project)=>{setSelectedProjectId(project.id);setPage('projectDetail')};
  const openTask=(task:Task)=>{setSelectedTaskId(task.id);setTaskReturnPage(page);setPage('taskDetail')};
+ const openIdea=(idea:Idea)=>{setSelectedIdeaId(idea.id);setDetailReturnPage(page);setPage('ideaDetail')};
+ const openWaiting=(item:WaitingItem)=>{setSelectedWaitingId(item.id);setDetailReturnPage(page);setPage('waitingDetail')};
  const afterSave=async()=>{setDialog(null);await refresh();setToast('Сохранено')};
  const saveProjectShowcase=async(projectId:string,images:ShowcaseImage[])=>{const project=data.projects.find(item=>item.id===projectId);if(!project)throw new Error('Проект не найден.');await saveRecord<Project>('project',{...project,showcaseImages:images});await refresh();setToast('Витрина проекта сохранена')};
  const remove=async(kind:EntityKind,id:string)=>{if(!window.confirm('Переместить запись в корзину?'))return;await softDelete(kind,id);await refresh();setToast('Перемещено в корзину')}; const restore=async(kind:EntityKind,id:string)=>{await restoreRecord(kind,id);await refresh();setToast('Запись восстановлена')};
@@ -97,7 +99,7 @@ function App(){
    {page==='taskDetail'&&data.tasks.find(t=>t.id===selectedTaskId)&&<TaskDetail task={data.tasks.find(t=>t.id===selectedTaskId)!} project={data.projects.find(p=>p.id===data.tasks.find(t=>t.id===selectedTaskId)?.projectId)} onBack={()=>setPage(taskReturnPage)} onEdit={()=>{const task=data.tasks.find(t=>t.id===selectedTaskId);if(task)edit('task',task)}} onOpenProject={project=>{setSelectedProjectId(project.id);setPage('projectDetail')}}/>}
    {page==='tasks'&&<ListPage kind="task" title="Задачи" description="Конкретные действия и ближайшие шаги." records={data.tasks} search={search} setSearch={setSearch} onAdd={()=>add('task')} onEdit={r=>edit('task',r)} onOpen={r=>openTask(r as Task)} onDelete={id=>remove('task',id)} projects={data.projects}/>}
    {page==='ideas'&&<ListPage kind="idea" title="Идеи" description="Банк задумок, ссылок и будущих направлений." records={data.ideas} search={search} setSearch={setSearch} onAdd={()=>add('idea')} onEdit={r=>edit('idea',r)} onDelete={id=>remove('idea',id)}/>}
-   {page==='waiting'&&<ListPage kind="waiting" title="Ожидание" description="Заказы, ответы и внешние зависимости." records={data.waiting} search={search} setSearch={setSearch} onAdd={()=>add('waiting')} onEdit={r=>edit('waiting',r)} onDelete={id=>remove('waiting',id)}/>}
+   {page==='waiting'&&<ListPage kind="waiting" title="Ожидание" description="Заказы, ответы и внешние зависимости." records={data.waiting} search={search} setSearch={setSearch} onAdd={()=>add('waiting')} onEdit={r=>edit('waiting',r)} onOpen={r=>openWaiting(r as WaitingItem)} onDelete={id=>remove('waiting',id)}/>}
    {page==='finance'&&<FinancePage records={data.transactions} projects={data.projects} budgetLimits={budgetLimits} financialCushion={financialCushion} onCushionChange={setFinancialCushion} onBudgetChange={setBudgetLimits} onAdd={()=>add('transaction')} onEdit={r=>edit('transaction',r)} onDelete={id=>remove('transaction',id)}/>}
    {page==='more'&&<MorePage onFinance={()=>setPage('finance')} onSettings={()=>setPage('settings')} onTrash={()=>setPage('trash')} onWaiting={()=>setPage('waiting')} onExport={exportData}/>}{page==='archive'&&<ArchivePage projects={data.projects.filter(p=>p.status==='completed'||p.status==='archived')} onOpenProject={openProject}/>}{page==='trash'&&<TrashPage records={data.deleted} onRestore={restore}/>}
    {page==='settings'&&<SettingsPage onExport={exportData} onImport={importData} onPersonalization={()=>setPage('personalization')}/>}{page==='personalization'&&<PersonalizationPage config={headerConfig} onSave={saveHeaderConfig} logoConfig={logoConfig} onSaveLogo={saveLogoConfig} showcaseImages={showcaseImages} onSaveShowcase={saveShowcaseImages} loaded={personalizationLoaded} onBack={()=>setPage('settings')}/>}
@@ -316,17 +318,17 @@ function PersonalizationPage({config,onSave,logoConfig,onSaveLogo,showcaseImages
  <p className="subtle-note">Шапка и витрина хранятся локально на этом устройстве в IndexedDB. Они не загружаются в интернет.</p></>;
 }
 function RecordDialog({kind,record,projects,transactions,monthlyLimit,initialProjectId,onClose,onSaved}:{kind:EntityKind;record?:AnyRecord;projects:Project[];transactions:Transaction[];monthlyLimit:number;initialProjectId?:string;onClose:()=>void;onSaved:()=>void}){
- const [form,setForm]=useState<FormValues>(()=>({...formDefaults(kind,record),...(kind==='task'&&!record&&initialProjectId?{projectId:initialProjectId}:{})})),[photos,setPhotos]=useState<string[]>((record as Task|Idea|undefined)?.photos||[]),[saving,setSaving]=useState(false),[processingPhotos,setProcessingPhotos]=useState(0),[error,setError]=useState('');
+ const [form,setForm]=useState<FormValues>(()=>({...formDefaults(kind,record),...(kind==='task'&&!record&&initialProjectId?{projectId:initialProjectId}:{})})),[photos,setPhotos]=useState<string[]>((record as Task|Idea|WaitingItem|undefined)?.photos||[]),[references,setReferences]=useState<ReferenceLink[]>((record as AnyRecord|undefined)?.references||[]),[saving,setSaving]=useState(false),[processingPhotos,setProcessingPhotos]=useState(0),[error,setError]=useState('');
  const addPhotos=(files:FileList|null)=>{if(!files)return;const selected=Array.from(files).filter(file=>file.type.startsWith('image/'));if(!selected.length)return;setError('');setProcessingPhotos(count=>count+selected.length);void Promise.allSettled(selected.map(file=>compressImage(file))).then(results=>{const images=results.filter((result):result is PromiseFulfilledResult<string>=>result.status==='fulfilled').map(result=>result.value);if(images.length)setPhotos(current=>[...current,...images]);const failed=results.length-images.length;if(failed)setError(failed===selected.length?'Не удалось обработать выбранные изображения.':`Не удалось обработать изображений: ${failed}.`)}).finally(()=>setProcessingPhotos(count=>Math.max(0,count-selected.length)))};
  const title=kind==='project'?'Проект':kind==='task'?'Задача':kind==='idea'?'Идея':kind==='waiting'?'Ожидание':'Финансовая операция';
  const set=(key:string,value:string)=>setForm(p=>({...p,[key]:value}));
  const save=async(e:FormEvent)=>{e.preventDefault();if(kind!=='transaction'&&!form.title.trim()){setError('Добавь название.');return}setSaving(true);setError('');try{
  const common=record?{id:record.id,createdAt:record.createdAt,deletedAt:record.deletedAt}:{};
  let p:any={...common,createdAt:common.createdAt||new Date().toISOString(),title:form.title.trim()||'Финансовая операция'};
- if(kind==='project')p={...p,description:form.description,category:form.category,status:form.status,priority:form.priority,startDate:form.startDate||undefined,dueDate:form.dueDate||undefined,progressMode:'automatic',manualProgress:0};
- if(kind==='task')p={...p,description:form.description,projectId:form.projectId||undefined,status:form.status,priority:form.priority,dueDate:form.dueDate||undefined,tags:(record as Task|undefined)?.tags||[],photos,completedAt:form.status==='done'?new Date().toISOString():undefined};
- if(kind==='idea')p={...p,content:form.content,category:form.category,status:form.status,estimatedBudget:form.estimatedBudget?Number(form.estimatedBudget):undefined,projectId:form.projectId||undefined,links:(record as Idea|undefined)?.links||[],photos};
- if(kind==='waiting')p={...p,description:form.description,projectId:form.projectId||undefined,responsible:form.responsible,status:form.status,lastContactAt:form.lastContactAt||undefined,expectedAt:form.expectedAt||undefined,nextCheckAt:form.nextCheckAt||undefined,notes:form.notes};
+ if(kind==='project')p={...p,description:form.description,category:form.category,status:form.status,priority:form.priority,startDate:form.startDate||undefined,dueDate:form.dueDate||undefined,progressMode:'automatic',manualProgress:0,references};
+ if(kind==='task')p={...p,description:form.description,projectId:form.projectId||undefined,status:form.status,priority:form.priority,dueDate:form.dueDate||undefined,tags:(record as Task|undefined)?.tags||[],photos,references,completedAt:form.status==='done'?new Date().toISOString():undefined};
+ if(kind==='idea')p={...p,content:form.content,category:form.category,status:form.status,estimatedBudget:form.estimatedBudget?Number(form.estimatedBudget):undefined,projectId:form.projectId||undefined,links:(record as Idea|undefined)?.links||[],photos,references};
+ if(kind==='waiting')p={...p,description:form.description,projectId:form.projectId||undefined,responsible:form.responsible,status:form.status,lastContactAt:form.lastContactAt||undefined,expectedAt:form.expectedAt||undefined,nextCheckAt:form.nextCheckAt||undefined,notes:form.notes,photos,references};
  if(kind==='transaction'){
   p={...p,projectId:form.projectId||undefined,amount:Number(form.amount)||0,currency:'RUB',type:form.type,status:form.status,category:form.category,date:form.date,comment:form.comment,account:form.type==='income'?'free':form.account||'monthly',targetAccount:form.type==='transfer'?form.targetAccount:undefined};
   if(!(p.amount>0)){setError('Укажи сумму больше нуля.');setSaving(false);return}
