@@ -807,3 +807,14 @@ button,input,textarea,select{color:inherit}
 .project-showcase-dialog-actions{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));display:flex;justify-content:flex-end;gap:9px;margin:16px -18px calc(-18px - env(safe-area-inset-bottom));padding:12px 18px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(27,32,48,.92),#1b2030 24%);border-top:1px solid rgba(148,163,211,.16)}
 .project-showcase-dialog-actions .primary-button,.project-showcase-dialog-actions .secondary-button{min-height:42px}
 @media(min-width:640px){.project-showcase-backdrop{align-items:center;padding:20px}.project-showcase-dialog{border-radius:24px;max-height: min(86dvh,820px)}.project-showcase-dialog .dialog-heading{border-radius:24px 24px 0 0}}
+
+
+/* Dedicated task detail page */
+.task-detail-card{padding:17px;margin:14px 0 22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#242b40,#191e2d)}
+.task-detail-meta{display:flex;gap:8px;flex-wrap:wrap}
+.task-detail-description{margin:15px 0 0;color:var(--muted);font-size:13px;line-height:1.6;white-space:pre-wrap}
+.task-detail-dates{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:12px}
+.task-related-project{display:flex;align-items:center;gap:9px;width:100%;margin-top:16px;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:#20273a;color:var(--blue);text-align:left;font:inherit;font-size:12px}
+.task-related-project span{flex:1;min-width:0}
+.task-detail-photos{margin:22px 0}
+.task-detail-photos .showcase-gallery{margin-top:12px}
