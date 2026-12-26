@@ -40,6 +40,21 @@ function validateBackupRows(name: string, value: unknown, required: string[] = [
         throw new Error(`Список «${field}» в разделе «${name}» имеет неверный формат.`);
       }
     }
+    if (item.showcaseImages !== undefined) {
+      if (!Array.isArray(item.showcaseImages) || item.showcaseImages.length > 24) {
+        throw new Error(`Витрина проекта в записи ${index + 1} имеет неверный формат или превышает лимит изображений.`);
+      }
+      let totalImageChars = 0;
+      for (const image of item.showcaseImages) {
+        if (!isObject(image) || typeof image.id !== 'string' || !image.id.trim() || typeof image.src !== 'string' || !image.src || typeof image.name !== 'string' || image.src.length > 12_000_000) {
+          throw new Error(`Изображение витрины проекта в записи ${index + 1} имеет неверный формат.`);
+        }
+        totalImageChars += image.src.length;
+      }
+      if (totalImageChars > 48_000_000) {
+        throw new Error(`Витрина проекта в записи ${index + 1} превышает допустимый объём.`);
+      }
+    }
     return item;
   });
 }
