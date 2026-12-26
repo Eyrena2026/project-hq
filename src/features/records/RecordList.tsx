@@ -37,7 +37,30 @@ function getRecordDateLabel(record:AnyRecord):string{
  return '';
 }
 
+const taskGroups:{status:string;title:string}[]=[
+ {status:'inProgress',title:'В работе'},
+ {status:'todo',title:'К выполнению'},
+ {status:'waiting',title:'Ожидают'},
+ {status:'deferred',title:'Отложено'},
+ {status:'done',title:'Выполнено'}
+];
+const priorityRank:Record<string,number>={critical:0,high:1,normal:2,low:3};
+function sortTasks(records:AnyRecord[]){
+ return [...records].sort((a,b)=>{
+  const aDate='dueDate' in a&&typeof a.dueDate==='string'&&a.dueDate?a.dueDate:'9999-12-31';
+  const bDate='dueDate' in b&&typeof b.dueDate==='string'&&b.dueDate?b.dueDate:'9999-12-31';
+  if(aDate!==bDate)return aDate.localeCompare(bDate);
+  return (priorityRank[String(a.priority)]??4)-(priorityRank[String(b.priority)]??4);
+ });
+}
+
 export function RecordList({kind,title,description,records,search,setSearch,onAdd,onEdit,onDelete,projects=[],onOpen}:{kind:EntityKind;title:string;description:string;records:AnyRecord[];search:string;setSearch:(s:string)=>void;onAdd:()=>void;onEdit:(r:AnyRecord)=>void;onDelete:(id:string)=>void;projects?:Project[];onOpen?:(r:AnyRecord)=>void}){
- const filtered=sortByDueDate(records.filter(record=>getRecordSearchText(record).includes(search.toLowerCase())));
- return <><Heading title={title} description={description}/><div className="page-toolbar"><SearchField value={search} onChange={setSearch}/><button className="primary-button" onClick={onAdd}><Plus size={17}/>Добавить</button></div>{filtered.length?<div className="entity-list">{filtered.map(record=>{const context=getRecordContext(record,projects);const description=getRecordDescription(record);const date=getRecordDateLabel(record);const priority='priority' in record?record.priority:undefined;const amount='amount' in record?record.amount:undefined;const materialCount='photos' in record&&Array.isArray(record.photos)?record.photos.length:'showcaseImages' in record&&Array.isArray(record.showcaseImages)?record.showcaseImages.length:0;const referenceCount=('references' in record&&Array.isArray(record.references)?record.references.length:0)+('links' in record&&Array.isArray(record.links)?record.links.length:0);return <article className="entity-card" key={record.id}><button className="entity-main-button" onClick={()=>onOpen?onOpen(record):onEdit(record)}><div className="entity-top"><span className="record-icon">{kind==='project'?<FolderKanban size={18}/>:kind==='task'?<ListChecks size={18}/>:kind==='idea'?<Lightbulb size={18}/>:kind==='waiting'?<Clock3 size={18}/>:<Wallet size={18}/>}</span><span className="entity-copy"><b>{record.title}</b><small>{context}</small></span><span className="badge">{words[record.status]||record.status}</span></div>{description&&<p className="entity-description">{description}</p>}<div className="entity-meta"><span>{date}</span>{materialCount>0&&<span>{materialCount} материалов</span>}{referenceCount>0&&<span>{referenceCount} ссылок</span>}{priority&&<span>{words[priority]||priority}</span>}{kind==='transaction'&&amount!==undefined&&<strong>{money(amount)}</strong>}</div></button><button className="delete-mini" onClick={()=>onDelete(record.id)} aria-label="В корзину"><Trash2 size={14}/></button></article>})}</div>:<Empty title={search?'Ничего не найдено':'Здесь пока пусто'} description={search?'Попробуй другой запрос.':'Добавь первую запись, чтобы начать.'} action={!search&&<button className="primary-button small" onClick={onAdd}><Plus size={15}/>Добавить</button>}/>}</>;
+ const matching=records.filter(record=>getRecordSearchText(record).includes(search.toLowerCase()));
+ const filtered=kind==='task'?sortTasks(matching):sortByDueDate(matching);
+ const renderRecord=(record:AnyRecord)=>{
+  const context=getRecordContext(record,projects);const description=getRecordDescription(record);const date=getRecordDateLabel(record);const priority='priority' in record?record.priority:undefined;const amount='amount' in record?record.amount:undefined;const materialCount='photos' in record&&Array.isArray(record.photos)?record.photos.length:'showcaseImages' in record&&Array.isArray(record.showcaseImages)?record.showcaseImages.length:0;const referenceCount=('references' in record&&Array.isArray(record.references)?record.references.length:0)+('links' in record&&Array.isArray(record.links)?record.links.length:0);
+  return <article className="entity-card" key={record.id}><button className="entity-main-button" onClick={()=>onOpen?onOpen(record):onEdit(record)}><div className="entity-top"><span className="record-icon">{kind==='project'?<FolderKanban size={18}/>:kind==='task'?<ListChecks size={18}/>:kind==='idea'?<Lightbulb size={18}/>:kind==='waiting'?<Clock3 size={18}/>:<Wallet size={18}/>}</span><span className="entity-copy"><b>{record.title}</b><small>{context}</small></span><span className="badge">{words[record.status]||record.status}</span></div>{description&&<p className="entity-description">{description}</p>}<div className="entity-meta"><span>{date}</span>{materialCount>0&&<span>{materialCount} материалов</span>}{referenceCount>0&&<span>{referenceCount} ссылок</span>}{priority&&<span>{words[priority]||priority}</span>}{kind==='transaction'&&amount!==undefined&&<strong>{money(amount)}</strong>}</div></button><button className="delete-mini" onClick={()=>onDelete(record.id)} aria-label="В корзину"><Trash2 size={14}/></button></article>;
+ };
+ const taskSections=kind==='task'?taskGroups.map(group=>({...group,records:filtered.filter(record=>record.status===group.status)})).filter(group=>group.records.length>0):[];
+ return <><Heading title={title} description={description}/><div className="page-toolbar"><SearchField value={search} onChange={setSearch}/><button className="primary-button" onClick={onAdd}><Plus size={17}/>Добавить</button></div>{filtered.length?(kind==='task'?<div className="task-status-sections">{taskSections.map(group=><section className={'task-status-section task-status-'+group.status} key={group.status}><div className="task-status-heading"><h2>{group.title}</h2><span>{group.records.length}</span></div><div className="entity-list">{group.records.map(renderRecord)}</div></section>)}</div>:<div className="entity-list">{filtered.map(renderRecord)}</div>):<Empty title={search?'Ничего не найдено':'Здесь пока пусто'} description={search?'Попробуй другой запрос.':'Добавь первую запись, чтобы начать.'} action={!search&&<button className="primary-button small" onClick={onAdd}><Plus size={15}/>Добавить</button>}/>}</>;
 }
