@@ -130,10 +130,10 @@ def remove_splash_screen_icon():
     res_dir = Path("android/app/src/main/res")
     candidates = sorted(res_dir.glob("values*/styles.xml"))
     style_pattern = re.compile(
-        r'(<style\\b[^>]*name=["\\']AppTheme\\.NoActionBarLaunch["\\'][^>]*>)([\\s\\S]*?)(</style>)'
+        r'(<style\b[^>]*name=["\']AppTheme\.NoActionBarLaunch["\'][^>]*>)([\s\S]*?)(</style>)'
     )
     icon_pattern = re.compile(
-        r'<item\\s+name=["\\']windowSplashScreenAnimatedIcon["\\']\\s*>[\\s\\S]*?</item>'
+        r'<item\s+name=["\']windowSplashScreenAnimatedIcon["\']\s*>[\s\S]*?</item>'
     )
     patched = []
     for path in candidates:
@@ -146,7 +146,7 @@ def remove_splash_screen_icon():
         if icon_pattern.search(body):
             body = icon_pattern.sub(transparent_item, body)
         else:
-            body = body.rstrip() + "\\n        " + transparent_item + "\\n    "
+            body = body.rstrip() + "\n        " + transparent_item + "\n    "
         content = content[:match.start(2)] + body + content[match.end(2):]
         path.write_text(content, encoding="utf-8")
         patched.append(str(path))
@@ -155,7 +155,6 @@ def remove_splash_screen_icon():
             "Could not find AppTheme.NoActionBarLaunch in Android values*/styles.xml"
         )
     print("Removed Android splash-screen icon: " + ", ".join(patched))
-
 
 def generate_android_resources(mascot, tile):
     res_dir = Path("android/app/src/main/res")
