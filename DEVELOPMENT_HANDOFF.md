@@ -16,9 +16,15 @@ A direct merge currently reports conflicts. Do not force-merge or replace the re
 
 The PR #22 base was briefly retargeted during the compatibility check and then restored to `main`; both PRs remain open and unmerged.
 
+## Current progress
+
+- Created a task detail screen in `src/features/records/TaskDetail.tsx` and wired task navigation through the modular controller and app composition.
+- Existing `Task.photos` storage is reused; no database migration or backup format change was introduced.
+- This first port has not yet been validated by TypeScript, tests, Web Build or Android build. The current Actions workflows target PRs against `main`, so the Draft PR against the architecture branch does not trigger them.
+
 ## Recommended integration sequence
 
-1. Port task detail navigation and task photo gallery from PR #22 into the modular application.
+1. Complete and validate the task detail port and task photo gallery from PR #22.
 2. Port idea and waiting detail screens from PR #23.
 3. Port optional `ReferenceLink[]` support for projects, tasks, ideas and waiting items; preserve legacy `Idea.links` and existing photo fields.
 4. Add runtime backup validation and tests for safe `http:`, `https:`, `mailto:` and `tel:` references.
