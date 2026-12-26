@@ -597,14 +597,14 @@ button,input,textarea,select{color:inherit}
  letter-spacing:.005em;line-height:1.08;white-space:nowrap;
 }
 .azure-header-composition .brand-title .azure-script{
- position:relative;display:inline-flex;align-items:baseline;gap:0;margin-inline:.08em .22em;padding:0 .42em .20em 0;
+ position:relative;display:inline-flex;align-items:baseline;gap:0;margin-inline:.08em .08em;padding:0 .32em .20em 0;
  color:#58c8f0;font-family:"Dancing Script",cursive;font-size:1.68em;font-style:normal;font-weight:600;
  line-height:.86;letter-spacing:-.035em;vertical-align:-.10em;white-space:nowrap;
 }
 .azure-header-composition .brand-title .azure-script-word{font-family:"Dancing Script",cursive;font-weight:600}
 .azure-header-composition .brand-title .azure-latin-z{
  display:inline-block;width:.43em;height:.43em;overflow:visible;vertical-align:-.015em;
- margin-inline:-.015em .005em;flex:none;
+ margin-inline:-.015em .005em;transform:translateY(.09em);flex:none;
 }
 .azure-header-composition .brand-title .azure-latin-z path{
  fill:none;stroke:currentColor;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round;
