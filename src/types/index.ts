@@ -23,6 +23,7 @@ export interface Project extends BaseRecord {
   progressMode: 'automatic' | 'manual';
   manualProgress: number;
   cover?: string;
+  showcaseImages?: { id: string; src: string; name: string }[];
 }
 export interface Task extends BaseRecord {
   projectId?: string;

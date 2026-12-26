@@ -94,3 +94,28 @@ test('backup validation rejects invalid financial settings before import', () =>
   })), /не может быть отрицательным/);
   assert.throws(() => parseBackup(backup('2' as unknown as number)), /Файл не похож/);
 });
+
+test('backup validation preserves valid project showcase images', () => {
+  const images = [{ id: 'image-1', src: 'data:image/png;base64,AAAA', name: 'cover.png' }];
+  const parsed = parseBackup(backup(2, {
+    projects: [{ id: 'project-1', title: 'Project', status: 'active', showcaseImages: images }],
+  }));
+  assert.deepEqual(parsed.projects[0].showcaseImages, images);
+});
+
+test('backup validation rejects malformed or oversized project showcase images', () => {
+  for (const showcaseImages of [
+    'not-an-array',
+    [{ id: '', src: 'data:image/png;base64,AAAA', name: 'cover.png' }],
+    [{ id: 'image-1', src: 123, name: 'cover.png' }],
+    [{ id: 'image-1', src: 'data:image/png;base64,AAAA', name: 123 }],
+    Array.from({ length: 25 }, (_, index) => ({ id: 'image-' + index, src: 'x', name: 'image.png' })),
+  ]) {
+    assert.throws(
+      () => parseBackup(backup(2, {
+        projects: [{ id: 'project-1', title: 'Project', status: 'active', showcaseImages }],
+      })),
+      /Витрина проекта|Изображение витрины проекта/,
+    );
+  }
+});
