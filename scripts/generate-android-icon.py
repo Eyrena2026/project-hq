@@ -1,5 +1,5 @@
 from pathlib import Path
-from PIL import Image
+from PIL import Image, ImageChops, ImageStat
 import io
 import sys
 import zipfile
@@ -71,61 +71,87 @@ def generate_android_resources(mascot, tile):
         icon.save(target_dir / "ic_launcher_round.png", format="PNG", optimize=True)
         print(f"Replaced template legacy icons in {target_dir}: {size}x{size}")
 
-    # Keep adaptive artwork inside the Android launcher mask's center safe zone.
+    # Keep adaptive artwork inside the Android launcher's center safe zone.
     for folder, size in ADAPTIVE_DENSITIES.items():
-        foreground = Image.new("RGBA", (size, size), (0, 0, 0, 0))
-        art = mascot.copy()
-        target_width = round(size * 0.66)
-        target_height = round(target_width * art.height / art.width)
-        art = art.resize((target_width, target_height), Image.Resampling.LANCZOS)
-        foreground.alpha_composite(art, ((size - art.width) // 2, (size - art.height) // 2))
+        foreground = build_adaptive_foreground(mascot, size)
         target_dir = res_dir / folder
         target_dir.mkdir(parents=True, exist_ok=True)
         foreground.save(target_dir / "ic_launcher_foreground.png", format="PNG", optimize=True)
-        print(f"Replaced adaptive foreground in {target_dir}: {size}x{size}, art={art.size}")
+        print(f"Replaced adaptive foreground in {target_dir}: {size}x{size}")
+
+
+def build_adaptive_foreground(mascot, size):
+    foreground = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    art = mascot.copy()
+    target_width = round(size * 0.66)
+    target_height = round(target_width * art.height / art.width)
+    art = art.resize((target_width, target_height), Image.Resampling.LANCZOS)
+    foreground.alpha_composite(art, ((size - art.width) // 2, (size - art.height) // 2))
+    return foreground
+
+
+def image_mean_difference(actual, expected):
+    actual = actual.convert("RGBA")
+    expected = expected.convert("RGBA")
+    if actual.size != expected.size:
+        return float("inf")
+    difference = ImageChops.difference(actual, expected)
+    return sum(ImageStat.Stat(difference).mean) / 4
 
 
 def verify_apk(apk_path):
+    mascot, _ = load_mascot()
+    expected_legacy = make_legacy_tile(mascot).resize((192, 192), Image.Resampling.LANCZOS)
+    expected_round = expected_legacy.copy()
+    expected_foreground = build_adaptive_foreground(mascot, 432)
+
     apk_path = Path(apk_path)
     if not apk_path.is_file():
         raise FileNotFoundError(f"APK not found: {apk_path}")
 
     with zipfile.ZipFile(apk_path) as apk:
         names = set(apk.namelist())
-        legacy_path = "res/mipmap-xxxhdpi-v4/ic_launcher.png"
-        round_path = "res/mipmap-xxxhdpi-v4/ic_launcher_round.png"
-        foreground_path = "res/mipmap-xxxhdpi-v4/ic_launcher_foreground.png"
-        for required in (legacy_path, round_path, foreground_path):
-            if required not in names:
-                raise AssertionError(f"Expected launcher resource missing from APK: {required}")
+        resource_paths = {
+            "legacy": "res/mipmap-xxxhdpi-v4/ic_launcher.png",
+            "round": "res/mipmap-xxxhdpi-v4/ic_launcher_round.png",
+            "foreground": "res/mipmap-xxxhdpi-v4/ic_launcher_foreground.png",
+        }
+        for label, path in resource_paths.items():
+            if path not in names:
+                raise AssertionError(f"Expected {label} launcher resource missing from APK: {path}")
 
-        legacy = Image.open(io.BytesIO(apk.read(legacy_path))).convert("RGB")
-        if legacy.size != (192, 192):
-            raise AssertionError(f"Legacy icon should be 192x192, got {legacy.size}")
-        pixels = legacy.load()
-        bg = BACKGROUND[:3]
-        mask = Image.new("1", legacy.size)
-        mask_pixels = mask.load()
-        for y in range(legacy.height):
-            for x in range(legacy.width):
-                pixel = pixels[x, y]
-                mask_pixels[x, y] = max(abs(pixel[i] - bg[i]) for i in range(3)) > 28
-        bbox = mask.getbbox()
-        if bbox is None:
-            raise AssertionError("Legacy launcher icon contains no visible mascot")
-        ratio = (bbox[2] - bbox[0]) / legacy.width
-        if ratio < 0.72:
-            raise AssertionError(f"Legacy icon still contains a tiny mascot: {ratio:.1%} of icon width")
+        actual_legacy = Image.open(io.BytesIO(apk.read(resource_paths["legacy"])))
+        actual_round = Image.open(io.BytesIO(apk.read(resource_paths["round"])))
+        actual_foreground = Image.open(io.BytesIO(apk.read(resource_paths["foreground"])))
 
-        foreground = Image.open(io.BytesIO(apk.read(foreground_path))).convert("RGBA")
-        alpha_bbox = foreground.getchannel("A").getbbox()
-        if foreground.size != (432, 432) or alpha_bbox is None:
-            raise AssertionError("Adaptive launcher foreground is missing or has invalid dimensions")
-        adaptive_ratio = (alpha_bbox[2] - alpha_bbox[0]) / foreground.width
-        if not 0.62 <= adaptive_ratio <= 0.70:
-            raise AssertionError(f"Adaptive artwork is outside the 66% safe zone: {adaptive_ratio:.1%}")
+        legacy_diff = image_mean_difference(actual_legacy, expected_legacy)
+        round_diff = image_mean_difference(actual_round, expected_round)
+        foreground_diff = image_mean_difference(actual_foreground, expected_foreground)
 
-        print(f"Verified APK icons: legacy artwork={ratio:.1%}, adaptive artwork={adaptive_ratio:.1%}")
+        # Android resource PNGs are lossless, so a small per-channel tolerance
+        # is enough. Comparing against source-derived images avoids false
+        # failures when the illustration contains dark colors close to navy.
+        tolerance = 2.0
+        if legacy_diff > tolerance:
+            raise AssertionError(
+                f"APK legacy icon does not match the generated artwork "
+                f"(mean pixel difference {legacy_diff:.2f}; limit {tolerance})"
+            )
+        if round_diff > tolerance:
+            raise AssertionError(
+                f"APK round icon does not match the generated artwork "
+                f"(mean pixel difference {round_diff:.2f}; limit {tolerance})"
+            )
+        if foreground_diff > tolerance:
+            raise AssertionError(
+                f"APK adaptive foreground does not match the generated artwork "
+                f"(mean pixel difference {foreground_diff:.2f}; limit {tolerance})"
+            )
+
+        print(
+            "Verified launcher images inside APK against the source: "
+            f"legacy={legacy_diff:.2f}, round={round_diff:.2f}, foreground={foreground_diff:.2f}"
+        )
 
 
 def main():
