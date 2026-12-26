@@ -234,30 +234,30 @@ function ProjectDetail({project,tasks,ideas,waiting,transactions,onBack,onEdit,o
 }
 function getRecordSearchText(record:AnyRecord):string{
  const values=[record.title];
- if('description' in record)values.push(record.description);
- if('content' in record)values.push(record.content);
- if('category' in record)values.push(record.category);
- if('responsible' in record)values.push(record.responsible);
+ if('description' in record&&typeof record.description==='string')values.push(record.description);
+ if('content' in record&&typeof record.content==='string')values.push(record.content);
+ if('category' in record&&typeof record.category==='string')values.push(record.category);
+ if('responsible' in record&&typeof record.responsible==='string')values.push(record.responsible);
  return values.filter(Boolean).join(' ').toLowerCase();
 }
 function getRecordDescription(record:AnyRecord):string{
- if('description' in record)return record.description;
- if('content' in record)return record.content;
- return 'notes' in record?record.notes:'';
+ if('description' in record&&typeof record.description==='string')return record.description;
+ if('content' in record&&typeof record.content==='string')return record.content;
+ return 'notes' in record&&typeof record.notes==='string'?record.notes:'';
 }
 function getRecordContext(record:AnyRecord,projects:Project[]):string{
- if('projectId' in record){
+ if('projectId' in record&&typeof record.projectId==='string'){
   const project=projects.find(item=>item.id===record.projectId);
   if(project)return project.title;
  }
- if('category' in record&&record.category)return record.category;
- if('responsible' in record&&record.responsible)return record.responsible;
+ if('category' in record&&typeof record.category==='string'&&record.category)return record.category;
+ if('responsible' in record&&typeof record.responsible==='string'&&record.responsible)return record.responsible;
  return 'Общее';
 }
 function getRecordDateLabel(record:AnyRecord):string{
- if('dueDate' in record&&record.dueDate)return dateLabel(record.dueDate);
- if('date' in record)return dateLabel(record.date);
- if('nextCheckAt' in record&&record.nextCheckAt)return 'Проверка: '+dateLabel(record.nextCheckAt);
+ if('dueDate' in record&&typeof record.dueDate==='string'&&record.dueDate)return dateLabel(record.dueDate);
+ if('date' in record&&typeof record.date==='string')return dateLabel(record.date);
+ if('nextCheckAt' in record&&typeof record.nextCheckAt==='string'&&record.nextCheckAt)return 'Проверка: '+dateLabel(record.nextCheckAt);
  return '';
 }
 
