@@ -842,3 +842,6 @@ button,input,textarea,select{color:inherit}
 
 /* Dashboard empty-state note remains readable on the light page surface. */
 .dashboard-empty-note{color:#5f617e!important}
+
+/* The task status panel should wrap its contents instead of filling the page width. */
+.task-detail-card-compact{width:fit-content;max-width:100%}
