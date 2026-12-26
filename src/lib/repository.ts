@@ -1,5 +1,5 @@
-import { db } from '../db/database';
-import { parseBackup } from './backup-validation';
+import { db } from '../db/database.ts';
+import { parseBackup } from './backup-validation.ts';
 import type { EntityTable } from 'dexie';
 import type { BaseRecord, EntityKind, EntityMap, FinanceSettings } from '../types';
 
