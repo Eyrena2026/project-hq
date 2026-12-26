@@ -1,6 +1,7 @@
 import 'fake-indexeddb/auto';
 import test, { beforeEach, after } from 'node:test';
 import assert from 'node:assert/strict';
+import Dexie from 'dexie';
 import { db } from '../src/db/database.ts';
 import {
   exportBackup,
@@ -119,4 +120,47 @@ test('repository persists finance and app settings and ignores malformed app-set
 
   await db.appSettings.put({ id: 'broken-setting', value: '{invalid-json' });
   assert.equal(await getAppSetting('broken-setting'), undefined);
+});
+test('database schema upgrades legacy v1 data through current stores without losing records', async () => {
+  await db.delete();
+  const legacy = new Dexie('ProjectHQ');
+  legacy.version(1).stores({
+    projects: 'id, status, priority, updatedAt, deletedAt',
+    tasks: 'id, projectId, status, priority, dueDate, updatedAt, deletedAt',
+    ideas: 'id, projectId, category, status, updatedAt, deletedAt',
+    waiting: 'id, projectId, status, nextCheckAt, expectedAt, updatedAt, deletedAt',
+    transactions: 'id, projectId, type, status, date, updatedAt, deletedAt',
+  });
+  await legacy.open();
+  await legacy.table('projects').put({
+    id: 'legacy-project',
+    title: 'Legacy project',
+    description: '',
+    category: '',
+    status: 'active',
+    priority: 'normal',
+    progressMode: 'automatic',
+    manualProgress: 0,
+    createdAt: '2025-01-01T00:00:00.000Z',
+    updatedAt: '2025-01-01T00:00:00.000Z',
+  });
+  await legacy.table('tasks').put({
+    id: 'legacy-task',
+    projectId: 'legacy-project',
+    title: 'Legacy task',
+    description: '',
+    status: 'todo',
+    priority: 'normal',
+    tags: [],
+    createdAt: '2025-01-01T00:00:00.000Z',
+    updatedAt: '2025-01-01T00:00:00.000Z',
+  });
+  await legacy.close();
+
+  await db.open();
+  assert.equal((await listActive('project'))[0].id, 'legacy-project');
+  assert.equal((await listActive('task'))[0].projectId, 'legacy-project');
+  assert.equal(await db.financeSettings.count(), 0);
+  await db.appSettings.put({ id: 'migration-check', value: 'ok' });
+  assert.equal((await db.appSettings.get('migration-check'))?.value, 'ok');
 });
