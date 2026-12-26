@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useState,useRef,type FormEvent,type PointerEvent as ReactPointerEvent,type KeyboardEvent as ReactKeyboardEvent} from 'react';
+import {useCallback,useEffect,useState,useRef,type FormEvent,type PointerEvent as ReactPointerEvent} from 'react';
 import {Archive,ArrowDownToLine,ArrowUpFromLine,ArrowLeft,CalendarDays,CheckCircle2,ChevronRight,ChevronUp,ChevronDown,Clock3,FolderKanban,Home,Image as ImageIcon,Lightbulb,ListChecks,Pencil,Plus,RotateCcw,Settings,Trash2,Upload,Wallet,X} from 'lucide-react';
 import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecord,softDelete,getFinanceSettings,saveFinanceSettings,getAppSetting,saveAppSetting,now} from './lib/repository';
 import {dateLabel,isPast,money,todayDate} from './lib/format';
