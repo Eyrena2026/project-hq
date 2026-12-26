@@ -71,7 +71,7 @@ export async function importBackup(json: string): Promise<FinanceSettings | unde
       db.financeSettings.bulkPut(financeSettings as never[]),
     ]);
   });
-  return financeSettings[0] as FinanceSettings | undefined;
+  return financeSettings[0] as unknown as FinanceSettings | undefined;
 }
 
 export async function getFinanceSettings(): Promise<FinanceSettings | undefined> {
