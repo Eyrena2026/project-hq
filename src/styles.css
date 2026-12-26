@@ -26,7 +26,8 @@
 .record-icon{width:38px;height:38px;flex:none;display:grid;place-items:center;border:1px solid #465879;border-radius:13px;background:#2b3650;color:var(--blue)}
 .record-copy,.entity-copy{min-width:0;flex:1;display:grid;gap:4px;text-align:left}
 .record-copy b,.entity-copy b{font-size:14px}.record-copy small,.entity-copy small{font-size:11px;color:var(--muted)}
-.record-list,.entity-list{display:grid;gap:9px}
+.record-list,.task-status-sections{display:grid;gap:22px}.task-status-section{min-width:0}.task-status-heading{display:flex;align-items:center;gap:10px;margin:0 2px 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}.task-status-heading h2{margin:0;font-size:15px;font-weight:750;color:var(--milk)}.task-status-heading>span{display:grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:9px;background:#303b5d;color:var(--blue);font-size:11px;font-weight:750}.task-status-done .task-status-heading h2{color:var(--muted)}
+.entity-list{display:grid;gap:9px}
 .record-card{width:100%;display:flex;align-items:center;gap:11px;text-align:left;color:var(--milk)}
 .record-card>svg{color:var(--muted)}
 .progress{height:5px;margin-top:6px;border-radius:9px;background:#343b53;overflow:hidden}
