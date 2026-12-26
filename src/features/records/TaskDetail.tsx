@@ -17,8 +17,8 @@ export function TaskDetail({task,project,onBack,onEdit,onOpenProject}:{task:Task
    {project&&<button type="button" className="task-related-project" onClick={()=>onOpenProject(project)}><FolderKanban size={16}/><span>Открыть проект · {project.title}</span><ChevronRight size={16}/></button>}
   </section>
   <ReferenceLinksPanel references={task.references||[]}/>
-  <section className="task-detail-photos"><div className="section-heading"><h2>Фотографии и фотоотчёт</h2><span>{photos.length} фото</span></div>
-   {photos.length?<ShowcaseGallery images={photos} title="Фотоотчёт задачи" description="Изображения, сохранённые в этой задаче."/>:<Empty title="Фотографий пока нет" description="Добавь снимки через кнопку «Редактировать»."/>}
+  <section className="task-detail-photos">
+   {photos.length?<ShowcaseGallery images={photos} title="Фотоотчёт" description="Снимки, приложенные к задаче."/>:<Empty title="Фотоотчёта пока нет" description="Добавь снимки через редактирование задачи."/>}
   </section>
  </>;
 }
