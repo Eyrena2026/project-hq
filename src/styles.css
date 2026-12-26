@@ -373,17 +373,17 @@ button,input,textarea,select{color:inherit}
 
 /* Collection budget: same Azure palette, distinguished by layout and label rather than a foreign hue. */
 .budget-small-grid .budget-gauge:nth-child(2){
- border-color:rgba(92,138,207,.38);
- background:radial-gradient(ellipse at 50% 0%,#edf5ff 0%,#e7eafa 58%,#e2e7f8 100%);
- box-shadow:0 9px 22px rgba(38,38,67,.10),0 2px 7px rgba(72,105,178,.07),inset 0 1px 0 rgba(255,255,255,.96),inset 0 -1px 0 rgba(181,190,231,.18);
+ border-color:#e7b6df;
+ background:linear-gradient(150deg,#fff4fc,#f5e8fa);
+ box-shadow:0 8px 20px #b94ea51a,inset 0 1px #fff;
 }
-.budget-small-grid .budget-gauge:nth-child(2) .budget-gauge-title{color:#3a3f6f}
-.budget-small-grid .budget-gauge:nth-child(2) .gauge-amount{color:#262643}
+.budget-small-grid .budget-gauge:nth-child(2) .budget-gauge-title{color:#9b4a9c}
+.budget-small-grid .budget-small-grid .budget-gauge:nth-child(2) .gauge-amount{color:#643d72}
 .budget-small-grid .budget-gauge:nth-child(2) .gauge-amount span,
-.budget-small-grid .budget-gauge:nth-child(2) .gauge-detail{color:#555f86}
-.budget-small-grid .budget-gauge:nth-child(2) .gauge-track{stroke:#c8d2ed}
-.budget-small-grid .budget-gauge:nth-child(2) .gauge-progress{stroke:#5c8acf;filter:drop-shadow(0 0 4px rgba(92,138,207,.35))}
-.budget-small-grid .budget-gauge:nth-child(2) .gauge-surplus{stroke:#7d8fc4;filter:drop-shadow(0 0 4px rgba(125,143,196,.30))}
+.budget-small-grid .budget-gauge:nth-child(2) .gauge-detail{color:#946b9a}
+.budget-small-grid .budget-gauge:nth-child(2) .gauge-track{stroke:#ebd4e9}
+.budget-small-grid .budget-gauge:nth-child(2) .gauge-progress{stroke:#d068c8;filter:drop-shadow(0 0 4px #d068c855)}
+.budget-small-grid .budget-gauge:nth-child(2) .gauge-surplus{stroke:#9b4a9c;filter:drop-shadow(0 0 4px #9b4a9c55))}
 
 /* Azure Edition — integrated character masthead (approved concept B) */
 .azure-masthead{
@@ -758,7 +758,7 @@ button,input,textarea,select{color:inherit}
 .showcase-photo-actions{display:flex;align-items:center;gap:5px;padding:6px 7px 8px}
 .photo-order-button,.photo-remove-button{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:31px;height:30px;padding:0 7px;border:1px solid #d7dcef;border-radius:9px;background:#f8f9ff;color:#52618e}
 .photo-order-button:disabled{opacity:.3}
-.photo-remove-button{margin-left:auto;border-color:#cbd5ee;color:#5269a0;background:linear-gradient(145deg,#f3f5ff,#e7edff);font-size:10px;box-shadow:0 2px 7px rgba(38,38,67,.07),inset 0 1px 0 #fff}
+.photo-remove-button{margin-left:auto;border-color:#ead3e6;color:#a04d84;background:#fff6fc;font-size:10px}
 .showcase-management-empty{display:grid;justify-items:center;gap:8px;padding:24px 14px;border:1px dashed #a9cce3;border-radius:16px;color:#168fc8;text-align:center}
 .showcase-management-empty b{color:#34365f;font-size:13px}
 .showcase-management-empty span{max-width:300px;color:#5f617e;font-size:11px;line-height:1.4}
@@ -997,7 +997,7 @@ body{
 
 
 /* Semantic states stay distinct but use the cool Azure spectrum. */
-.badge.success{background:#dcefeF;color:#315f68;border:1px solid #b9dce2}
-.badge.warning{background:#eeedfb;color:#555b8d;border:1px solid #d5d5ef}
-.positive{color:#347b83}
-.form-error{color:#a34f79}
+.badge.success{background:#d9f2e9;color:#276d60}
+.badge.warning{background:#fff0d9;color:#805a24}
+.positive{color:#83dfc3}
+.form-error{color:#f0a0b4}
