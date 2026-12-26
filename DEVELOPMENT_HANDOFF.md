@@ -18,9 +18,12 @@ The PR #22 base was briefly retargeted during the compatibility check and then r
 
 ## Current progress
 
-- Created a task detail screen in `src/features/records/TaskDetail.tsx` and wired task navigation through the modular controller and app composition.
-- Existing `Task.photos` storage is reused; no database migration or backup format change was introduced.
-- This first port has not yet been validated by TypeScript, tests, Web Build or Android build. The current Actions workflows target PRs against `main`, so the Draft PR against the architecture branch does not trigger them.
+- Ported task, idea and waiting detail screens into the modular feature structure and connected their navigation through the app controller.
+- Added optional `ReferenceLink[]` support to projects, tasks, ideas and waiting items; legacy `Idea.links` and existing photo fields remain supported.
+- Waiting records now support photos/screenshots, and list search/sorting includes references and follow-up dates.
+- Extended backup validation and tests for safe links and waiting photos; updated `SPEC.md`.
+- Updated both workflow definitions on the architecture base so the integration PR can run validation and APK workflows.
+- CI has been enabled for the integration base; final validation results are pending.
 
 ## Recommended integration sequence
 
