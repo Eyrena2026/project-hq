@@ -19,7 +19,7 @@ test('web and Android metadata use the official product name', () => {
   assert.ok(html.includes('<title>Hornys Azure Manager</title>'));
   assert.ok(capacitor.includes("appId: 'com.personal.projecthq'"));
   assert.equal(pkg.name, 'hornys-azure-manager');
-  assert.equal(pkg.version, '1.2.9');
+  assert.equal(pkg.version, '1.2.10');
 });
 
 test('the brand mascot is a square transparent PNG asset', () => {
@@ -41,14 +41,18 @@ test('Android launcher generation replaces template icons and respects adaptive 
   assert.ok(script.includes('existing_dirs[0] if existing_dirs else candidate_dirs[0]'));
   assert.ok(script.includes('for directory in candidate_dirs:'));
   assert.ok(script.includes('target_width = round(size * 0.66)'));
+  assert.ok(script.includes('scale = max_side / max(mascot.width, mascot.height)'));
+  assert.ok(script.includes('def verify_legacy_artwork_size(art):'));
+  assert.ok(script.includes('MIN_LEGACY_ARTWORK_OCCUPANCY = 0.72'));
+  assert.ok(!script.includes('art.thumbnail((820, 820)'));
   assert.ok(script.includes('image_mean_difference(actual, expected)'));
   assert.ok(script.includes('mean pixel difference'));
   assert.ok(script.includes('expected_legacy = make_legacy_tile(mascot).resize((192, 192), Image.Resampling.LANCZOS)'));
   assert.ok(script.includes('ic_launcher_round.png'));
   assert.ok(script.includes('def verify_apk(apk_path):'));
   assert.ok(workflow.includes('npx --yes @capacitor/assets generate --android'));
-  assert.ok(workflow.includes('versionCode 117'));
-  assert.ok(workflow.includes('versionName "1.2.9"'));
+  assert.ok(workflow.includes('versionCode 118'));
+  assert.ok(workflow.includes('versionName "1.2.10"'));
   assert.ok(workflow.includes('python3 scripts/generate-android-icon.py --verify-apk'));
 });
 

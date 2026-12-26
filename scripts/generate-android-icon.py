@@ -8,6 +8,8 @@ SOURCE_PATH = Path("public/hornys-mascot.png")
 OUTPUT_PATH = Path("assets/icon.png")
 BACKGROUND = (31, 42, 69, 255)
 CANVAS = 1024
+LEGACY_ARTWORK_MAX_SIDE = 820
+MIN_LEGACY_ARTWORK_OCCUPANCY = 0.72
 
 LEGACY_DENSITIES = {
     "mipmap-mdpi": 48,
@@ -33,10 +35,36 @@ def load_mascot():
     return mascot.crop(bbox), bbox
 
 
+def fit_mascot(mascot, max_side):
+    # Image.thumbnail() only downsizes. The source mascot is smaller than the
+    # 1024px export canvas, so using thumbnail left the legacy icon at source
+    # size (about 22% of the canvas) instead of enlarging it.
+    scale = max_side / max(mascot.width, mascot.height)
+    size = (
+        max(1, round(mascot.width * scale)),
+        max(1, round(mascot.height * scale)),
+    )
+    return mascot.resize(size, Image.Resampling.LANCZOS)
+
+
+def verify_legacy_artwork_size(art):
+    bbox = art.getchannel("A").getbbox()
+    if bbox is None:
+        raise AssertionError("Legacy launcher artwork is fully transparent")
+    occupancy = max((bbox[2] - bbox[0]) / CANVAS, (bbox[3] - bbox[1]) / CANVAS)
+    if occupancy < MIN_LEGACY_ARTWORK_OCCUPANCY:
+        raise AssertionError(
+            "Legacy launcher artwork is too small: "
+            f"largest visible side occupies {occupancy:.1%} of the icon; "
+            f"minimum is {MIN_LEGACY_ARTWORK_OCCUPANCY:.0%}"
+        )
+    return occupancy
+
+
 def make_legacy_tile(mascot):
     tile = Image.new("RGBA", (CANVAS, CANVAS), BACKGROUND)
-    art = mascot.copy()
-    art.thumbnail((820, 820), Image.Resampling.LANCZOS)
+    art = fit_mascot(mascot, LEGACY_ARTWORK_MAX_SIDE)
+    verify_legacy_artwork_size(art)
     tile.alpha_composite(art, ((CANVAS - art.width) // 2, (CANVAS - art.height) // 2))
     return tile
 
