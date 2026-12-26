@@ -4,7 +4,7 @@ import {Heading} from '../../components/common';
 import {compressImage} from '../../lib/images';
 import {moveCropPosition} from '../../lib/image-crop';
 import {MAX_SHOWCASE_IMAGES,MAX_SHOWCASE_IMAGE_CHARS,MAX_SHOWCASE_TOTAL_CHARS} from '../../lib/image-limits';
-import {HeaderComposition} from './HeaderComposition';
+import {CropImage,HeaderComposition} from './HeaderComposition';
 import {defaultHeaderConfig,defaultLogoConfig} from './model';
 import type {HeaderConfig,LogoConfig} from './model';
 import type {ShowcaseImage} from '../../types';

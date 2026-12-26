@@ -1,4 +1,4 @@
-import {CalendarDays,ChevronRight,Clock3,FolderKanban,Lightbulb,ListChecks,Wallet} from 'lucide-react';
+import {CalendarDays,ChevronRight,Clock3,FolderKanban,Lightbulb,ListChecks,Plus,Wallet} from 'lucide-react';
 import {BudgetGauge,Empty,ShowcaseGallery} from '../../components/common';
 import {dateLabel,money} from '../../lib/format';
 import {financeTotals} from '../../lib/finance';

@@ -1,5 +1,5 @@
 import {todayDate} from '../../lib/format';
-import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction} from '../../types';
+import type {AnyRecord,EntityKind} from '../../types';
 
 export type FormValues=Record<string,string>;
 export const accountOptions:[string,string][]=[['free','Свободные средства'],['monthly','Месячный бюджет'],['collection','Бюджет коллекции']];
