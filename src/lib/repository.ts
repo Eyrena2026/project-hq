@@ -1,31 +1,32 @@
 import { db } from '../db/database';
 import { parseBackup } from './backup-validation';
-import type { BaseRecord, EntityKind, FinanceSettings } from '../types';
+import type { EntityTable } from 'dexie';
+import type { BaseRecord, EntityKind, EntityMap, FinanceSettings, Project, Task, Idea, WaitingItem, Transaction } from '../types';
 
-const tableFor = (kind: EntityKind) => {
-  switch (kind) {
-    case 'project': return db.projects;
-    case 'task': return db.tasks;
-    case 'idea': return db.ideas;
-    case 'waiting': return db.waiting;
-    case 'transaction': return db.transactions;
-  }
+type EntityTables = { [K in EntityKind]: EntityTable<EntityMap[K], 'id'> };
+const tables: EntityTables = {
+  project: db.projects,
+  task: db.tasks,
+  idea: db.ideas,
+  waiting: db.waiting,
+  transaction: db.transactions,
 };
+const tableFor = <K extends EntityKind>(kind: K): EntityTables[K] => tables[kind];
 
 export const uid = () => crypto.randomUUID();
 export const now = () => new Date().toISOString();
 
-export async function listActive<T extends BaseRecord>(kind: EntityKind): Promise<T[]> {
+export async function listActive<K extends EntityKind>(kind: K): Promise<EntityMap[K][]> {
   const rows = await tableFor(kind).toArray();
-  return rows.filter((row) => !row.deletedAt) as unknown as T[];
+  return rows.filter((row) => !row.deletedAt);
 }
 
-export async function listDeleted<T extends BaseRecord>(kind: EntityKind): Promise<T[]> {
+export async function listDeleted<K extends EntityKind>(kind: K): Promise<EntityMap[K][]> {
   const rows = await tableFor(kind).toArray();
-  return rows.filter((row) => Boolean(row.deletedAt)) as unknown as T[];
+  return rows.filter((row) => Boolean(row.deletedAt));
 }
 
-export async function saveRecord<T extends BaseRecord>(kind: EntityKind, data: Omit<T, keyof BaseRecord> & Partial<BaseRecord>): Promise<T> {
+export async function saveRecord<K extends EntityKind>(kind: K, data: Omit<EntityMap[K], keyof BaseRecord> & Partial<BaseRecord>): Promise<EntityMap[K]> {
   const timestamp = now();
   const record = {
     ...data,
@@ -33,30 +34,31 @@ export async function saveRecord<T extends BaseRecord>(kind: EntityKind, data: O
     createdAt: data.createdAt || timestamp,
     updatedAt: timestamp,
     deletedAt: data.deletedAt ?? null,
-  } as T;
-  await tableFor(kind).put(record as never);
+  } as EntityMap[K];
+  await tableFor(kind).put(record);
   return record;
 }
 
-export async function softDelete(kind: EntityKind, id: string): Promise<void> {
+export async function softDelete<K extends EntityKind>(kind: K, id: string): Promise<void> {
   const table = tableFor(kind);
   const row = await table.get(id);
   if (!row) return;
-  await table.put({ ...row, deletedAt: now(), updatedAt: now() } as never);
+  const timestamp = now();
+  await table.put({ ...row, deletedAt: timestamp, updatedAt: timestamp });
 }
 
-export async function restoreRecord(kind: EntityKind, id: string): Promise<void> {
+export async function restoreRecord<K extends EntityKind>(kind: K, id: string): Promise<void> {
   const table = tableFor(kind);
   const row = await table.get(id);
   if (!row) return;
-  await table.put({ ...row, deletedAt: null, updatedAt: now() } as never);
+  await table.put({ ...row, deletedAt: null, updatedAt: now() });
 }
 
 export async function exportBackup(): Promise<string> {
   return db.transaction('r', [db.projects, db.tasks, db.ideas, db.waiting, db.transactions, db.financeSettings], async () => {
     const [projects, tasks, ideas, waiting, transactions, financeSettings] = await Promise.all([
-      db.projects.toArray(), db.tasks.toArray(), db.ideas.toArray(), db.waiting.toArray(), db.transactions.toArray(),
-      db.financeSettings.toArray(),
+      db.projects.toArray(), db.tasks.toArray(), db.ideas.toArray(), db.waiting.toArray(),
+      db.transactions.toArray(), db.financeSettings.toArray(),
     ]);
     return JSON.stringify({ format: 'project-hq-backup', version: 2, exportedAt: now(), data: { projects, tasks, ideas, waiting, transactions, financeSettings } }, null, 2);
   });
@@ -66,12 +68,12 @@ export async function importBackup(json: string): Promise<FinanceSettings | unde
   const { projects, tasks, ideas, waiting, transactions, financeSettings } = parseBackup(json);
   await db.transaction('rw', [db.projects, db.tasks, db.ideas, db.waiting, db.transactions, db.financeSettings], async () => {
     await Promise.all([
-      db.projects.bulkPut(projects as never[]), db.tasks.bulkPut(tasks as never[]), db.ideas.bulkPut(ideas as never[]),
-      db.waiting.bulkPut(waiting as never[]), db.transactions.bulkPut(transactions as never[]),
-      db.financeSettings.bulkPut(financeSettings as never[]),
+      db.projects.bulkPut(projects), db.tasks.bulkPut(tasks), db.ideas.bulkPut(ideas),
+      db.waiting.bulkPut(waiting), db.transactions.bulkPut(transactions),
+      db.financeSettings.bulkPut(financeSettings),
     ]);
   });
-  return financeSettings[0] as unknown as FinanceSettings | undefined;
+  return financeSettings[0];
 }
 
 export async function getFinanceSettings(): Promise<FinanceSettings | undefined> {
@@ -82,7 +84,6 @@ export async function saveFinanceSettings(settings: FinanceSettings): Promise<vo
   await db.financeSettings.put({ ...settings, updatedAt: now() });
 }
 
- 
 export async function getAppSetting<T>(id: string): Promise<T | undefined> {
   const setting = await db.appSettings.get(id);
   if (!setting) return undefined;

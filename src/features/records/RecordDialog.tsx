@@ -15,15 +15,15 @@ export function RecordDialog({kind,record,projects,transactions,monthlyLimit,ini
  const common=record?{id:record.id,createdAt:record.createdAt,deletedAt:record.deletedAt}:{};
  const createdAt=common.createdAt||now();
  if(kind==='project'){
-  await saveRecord<Project>('project',{...common,createdAt,title:form.title.trim(),description:form.description,category:form.category,status:form.status as Project['status'],priority:form.priority as Project['priority'],startDate:form.startDate||undefined,dueDate:form.dueDate||undefined,progressMode:'automatic',manualProgress:0});
+  await saveRecord('project',{...common,createdAt,title:form.title.trim(),description:form.description,category:form.category,status:form.status as Project['status'],priority:form.priority as Project['priority'],startDate:form.startDate||undefined,dueDate:form.dueDate||undefined,progressMode:'automatic',manualProgress:0});
  }else if(kind==='task'){
   const payload={...common,createdAt,title:form.title.trim(),description:form.description,projectId:form.projectId||undefined,status:form.status as Task['status'],priority:form.priority as Task['priority'],dueDate:form.dueDate||undefined,tags:record&&'tags' in record?record.tags:[],photos,completedAt:form.status==='done'?now():undefined};
-  await saveRecord<Task>('task',payload);
+  await saveRecord('task',payload);
  }else if(kind==='idea'){
   const payload={...common,createdAt,title:form.title.trim(),content:form.content,category:form.category,status:form.status as Idea['status'],estimatedBudget:form.estimatedBudget?Number(form.estimatedBudget):undefined,projectId:form.projectId||undefined,links:record&&'links' in record?record.links:[],photos};
-  await saveRecord<Idea>('idea',payload);
+  await saveRecord('idea',payload);
  }else if(kind==='waiting'){
-  await saveRecord<WaitingItem>('waiting',{...common,createdAt,title:form.title.trim(),description:form.description,projectId:form.projectId||undefined,responsible:form.responsible,status:form.status as WaitingItem['status'],lastContactAt:form.lastContactAt||undefined,expectedAt:form.expectedAt||undefined,nextCheckAt:form.nextCheckAt||undefined,notes:form.notes});
+  await saveRecord('waiting',{...common,createdAt,title:form.title.trim(),description:form.description,projectId:form.projectId||undefined,responsible:form.responsible,status:form.status as WaitingItem['status'],lastContactAt:form.lastContactAt||undefined,expectedAt:form.expectedAt||undefined,nextCheckAt:form.nextCheckAt||undefined,notes:form.notes});
  }else{
   const payload={...common,createdAt,title:form.title.trim()||'Финансовая операция',projectId:form.projectId||undefined,amount:Number(form.amount)||0,currency:'RUB' as const,type:form.type as Transaction['type'],status:form.status as Transaction['status'],category:form.category,date:form.date,comment:form.comment,account:form.type==='income'?'free':(form.account as Transaction['account']||'monthly'),targetAccount:form.type==='transfer'?(form.targetAccount as Transaction['targetAccount']):undefined};
   if(!(payload.amount>0)){setError('Укажи сумму больше нуля.');setSaving(false);return}
@@ -35,7 +35,7 @@ export function RecordDialog({kind,record,projects,transactions,monthlyLimit,ini
    const available=source==='free'?balances.free:source==='collection'?balances.collection:balances.monthly;
    if(available< -0.001){setError('Недостаточно средств в выбранном бюджете. Сначала пополни его переводом.');setSaving(false);return}
   }
-  await saveRecord<Transaction>('transaction',payload);
+  await saveRecord('transaction',payload);
  }
  onSaved();
  }catch(e){setError(e instanceof Error?e.message:'Не удалось сохранить запись')}finally{setSaving(false)}};

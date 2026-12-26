@@ -1,3 +1,5 @@
+import type { FinanceSettings, Idea, Project, Task, Transaction, WaitingItem } from '../types';
+
 type BackupRow = Record<string, unknown>;
 
 function isObject(value: unknown): value is BackupRow {
@@ -60,12 +62,12 @@ function validateBackupRows(name: string, value: unknown, required: string[] = [
 }
 
 export interface ValidatedBackup {
-  projects: BackupRow[];
-  tasks: BackupRow[];
-  ideas: BackupRow[];
-  waiting: BackupRow[];
-  transactions: BackupRow[];
-  financeSettings: BackupRow[];
+  projects: Project[];
+  tasks: Task[];
+  ideas: Idea[];
+  waiting: WaitingItem[];
+  transactions: Transaction[];
+  financeSettings: FinanceSettings[];
 }
 
 /** Parse and validate the complete backup before any IndexedDB write begins. */
@@ -134,5 +136,12 @@ export function parseBackup(json: string): ValidatedBackup {
     }
   }
 
-  return { projects, tasks, ideas, waiting, transactions, financeSettings };
+  return {
+    projects: projects as unknown as Project[],
+    tasks: tasks as unknown as Task[],
+    ideas: ideas as unknown as Idea[],
+    waiting: waiting as unknown as WaitingItem[],
+    transactions: transactions as unknown as Transaction[],
+    financeSettings: financeSettings as unknown as FinanceSettings[],
+  };
 }

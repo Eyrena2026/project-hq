@@ -73,7 +73,14 @@ export interface Transaction extends BaseRecord {
 export interface ShowcaseImage { id: string; src: string; name: string }
 
 export type EntityKind = 'project' | 'task' | 'idea' | 'waiting' | 'transaction';
-export type AnyRecord = Project | Task | Idea | WaitingItem | Transaction;
+export interface EntityMap {
+  project: Project;
+  task: Task;
+  idea: Idea;
+  waiting: WaitingItem;
+  transaction: Transaction;
+}
+export type AnyRecord = EntityMap[EntityKind];
 
 
 export interface FinanceSettings {
