@@ -28,11 +28,11 @@ if "--android-resources" in sys.argv:
     if not res_dir.exists():
         raise FileNotFoundError(f"Android resources not found: {res_dir}")
     densities = {
-        "mipmap-mdpi-v4": 108,
-        "mipmap-hdpi-v4": 162,
-        "mipmap-xhdpi-v4": 216,
-        "mipmap-xxhdpi-v4": 324,
-        "mipmap-xxxhdpi-v4": 432,
+        "mipmap-mdpi": 108,
+        "mipmap-hdpi": 162,
+        "mipmap-xhdpi": 216,
+        "mipmap-xxhdpi": 324,
+        "mipmap-xxxhdpi": 432,
     }
     # 260px of 432px keeps the full face inside the adaptive icon's
     # approximately 2/3-diameter safe zone while remaining clearly legible.
