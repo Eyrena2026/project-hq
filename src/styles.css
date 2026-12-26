@@ -13,7 +13,6 @@
 .toast{position:fixed;z-index:20;bottom:90px;left:50%;transform:translateX(-50%);background:#2b3854;border:1px solid #58739e;border-radius:14px;padding:12px 18px;box-shadow:0 8px 24px #0008}
 @media(min-width:640px){.stats-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.welcome-card{min-height:190px}}
 
-
 /* Azure Edition extended components */
 .eyebrow{color:#86b9f4;font-size:10px;font-weight:800;letter-spacing:1.6px;margin-bottom:7px}
 .section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:25px 2px 14px}
@@ -105,7 +104,6 @@
 @media(max-width:360px){.budget-small-grid{gap:7px}.budget-gauge{padding-left:5px;padding-right:5px}.gauge-amount{font-size:10px}}
 
 .gauge-surplus{fill:none;stroke:#b99be9;stroke-width:6;stroke-linecap:round;filter:drop-shadow(0 0 4px #b99be955)}
-
 
 /* Azure Edition — character-led light surfaces and crystal accents */
 :root{
@@ -385,7 +383,6 @@ button,input,textarea,select{color:inherit}
 .budget-small-grid .budget-gauge:nth-child(2) .gauge-progress{stroke:#d068c8;filter:drop-shadow(0 0 4px #d068c855)}
 .budget-small-grid .budget-gauge:nth-child(2) .gauge-surplus{stroke:#9b4a9c;filter:drop-shadow(0 0 4px #9b4a9c55)}
 
-
 /* Azure Edition — integrated character masthead (approved concept B) */
 .azure-masthead{
  display:block;
@@ -486,7 +483,6 @@ button,input,textarea,select{color:inherit}
 
 .personalization-controls{display:grid;gap:14px}
 
-
 /* Azure Edition — lighter glass and direct image positioning */
 .azure-masthead{
  background:rgba(17,21,47,.14);
@@ -509,7 +505,6 @@ button,input,textarea,select{color:inherit}
  .azure-masthead{background:rgba(17,21,47,.14)}
  .brand-row{background:rgba(17,21,47,.40)}
 }
-
 
 /* Azure Edition — shared responsive masthead: preview and live header use identical geometry */
 .topbar.azure-masthead{
@@ -642,9 +637,7 @@ button,input,textarea,select{color:inherit}
  .azure-header-composition .brand-subtitle{letter-spacing:-.15px}
 }
 
-
 .topbar.azure-masthead{overflow:visible;border-radius:0}
-
 
 /* Azure fur silhouette and requested 50% indigo glass panel */
 .azure-header-composition .brand-row{
@@ -665,8 +658,6 @@ button,input,textarea,select{color:inherit}
 }
 .azure-header-composition .fur-tuft{filter:drop-shadow(0 3px 3px rgba(5,9,30,.24))}
 
-
-
 /* Clean Azure masthead: remove fur overlay and restore a fuller banner size */
 .azure-header-composition{aspect-ratio:2.35 / 1}
 .azure-header-composition .brand-row{height:36%;background:rgba(17,25,62,.58)}
@@ -676,11 +667,9 @@ button,input,textarea,select{color:inherit}
  .azure-header-composition .brand-row{height:36%;border-radius:0 0 23px 23px;background:rgba(17,25,62,.58)}
 }
 
-
 /* Header now meets the Azure Edition welcome block without a dead gap */
 .azure-masthead{margin-bottom:0}
 .main-content{padding-top:0}
-
 
 /* Extend the upper character art downward to meet the Azure Edition card.
    Keep the welcome card at its current screen position; do not pull it upward. */
@@ -695,18 +684,15 @@ button,input,textarea,select{color:inherit}
  .main-content{padding-top:0}
 }
 
-
 /* Mobile masthead: increase the complete header composition height by 50%. */
 @media(max-width:420px){
  .topbar.azure-masthead .azure-header-composition{aspect-ratio:1.57 / 1}
 }
 
-
 /* Keep the personalization preview geometry identical to the live mobile masthead. */
 @media(max-width:420px){
  .header-preview .azure-header-composition{aspect-ratio:1.57 / 1}
 }
-
 
 /* Azure Edition — personal showcase gallery */
 .showcase-gallery{
@@ -773,6 +759,3 @@ button,input,textarea,select{color:inherit}
 .logo-preview-caption{color:#777895;font-size:11px}
 
 /* Keep the Hornys Azure Manager name and mascot while retaining the previous Azure Edition UI theme. */
-.azure-header-composition .brand-mascot{display:block;flex:0 0 clamp(40px,13cqw,60px);width:clamp(40px,13cqw,60px);height:clamp(34px,11.5cqw,54px);object-fit:contain;object-position:center;margin-left:auto;filter:drop-shadow(0 3px 6px rgba(2,8,22,.34));user-select:none;-webkit-user-drag:none;pointer-events:none}
-@media(max-width:420px){.azure-header-composition .brand-mascot{flex-basis:clamp(38px,12.8cqw,48px);width:clamp(38px,12.8cqw,48px);height:clamp(32px,10.8cqw,44px)}}
-@media(max-width:350px){.azure-header-composition .brand-mascot{flex-basis:36px;width:36px;height:31px}}
