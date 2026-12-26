@@ -822,3 +822,16 @@ button,input,textarea,select{color:inherit}
 .task-related-project span{flex:1;min-width:0}
 .task-detail-photos{margin:22px 0}
 .task-detail-photos .showcase-gallery{margin-top:12px}
+
+
+/* Predictable scrolling for long record forms and photo controls. */
+.record-dialog{display:flex;flex-direction:column;max-height:min(90dvh,900px);overflow:hidden;padding:0}
+.record-dialog .dialog-heading{position:relative;flex:none;margin:0;padding:18px 20px 14px}
+.record-dialog .form-grid{display:grid;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 20px 8px;scrollbar-gutter:stable}
+.record-dialog>.form-error{flex:none;margin:6px 20px 0}
+.record-dialog .dialog-actions{flex:none;margin:0;padding:13px 20px calc(16px + env(safe-area-inset-bottom));background:#1b2030;border-top:1px solid rgba(148,163,211,.16)}
+.task-photo-management-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:8px}
+.task-photo-management-card{display:grid;gap:7px;min-width:0;padding:7px;border:1px solid var(--line);border-radius:13px;background:#20273a}
+.task-photo-management-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px}
+.task-photo-management-card .secondary-button{width:100%;justify-content:center;min-height:34px;padding:7px;font-size:11px}
+@media(max-width:420px){.record-dialog .dialog-heading{padding:16px 16px 12px}.record-dialog .form-grid{padding:14px 16px 8px}.record-dialog>.form-error{margin-right:16px;margin-left:16px}.record-dialog .dialog-actions{padding-right:16px;padding-left:16px}}
