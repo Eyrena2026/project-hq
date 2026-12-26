@@ -20,7 +20,7 @@ test('web and Android metadata use the official product name', () => {
   assert.match(capacitor, /appName: 'Hornys Azure Manager'/);
   assert.match(capacitor, /appId: 'com\.personal\.projecthq'/);
   assert.equal(pkg.name, 'hornys-azure-manager');
-  assert.equal(pkg.version, '1.2.0');
+  assert.equal(pkg.version, '1.2.1');
 });
 
 test('the brand mascot is a transparent PNG asset', () => {
