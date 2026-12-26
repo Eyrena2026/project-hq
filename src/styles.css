@@ -757,14 +757,14 @@ button,input,textarea,select{color:inherit}
 @media(prefers-reduced-motion:no-preference){.showcase-arrow,.photo-order-button,.photo-remove-button{transition:background .15s ease,transform .15s ease}.showcase-arrow:active{transform:translateY(-50%) scale(.96)}.photo-order-button:active,.photo-remove-button:active{transform:scale(.97)}}
 
 /* Configurable square app logo and simplified masthead */
-.azure-header-composition .brand-mark{overflow:hidden;padding:0}
-.azure-header-composition .brand-mark img{display:block;width:100%;height:100%;object-fit:cover;transform-origin:center;pointer-events:none;user-select:none}
+.azure-header-composition .brand-mark{position:relative;overflow:hidden;padding:0}
+.azure-header-composition .brand-mark .crop-image{display:block;pointer-events:none;user-select:none}
 .azure-header-composition .brand-mark span{display:grid;place-items:center;width:100%;height:100%;font-size:clamp(20px,6cqw,27px)}
 .azure-header-composition .brand-copy{display:flex;align-items:center;flex:1;min-width:0}
 .azure-header-composition .brand-subtitle{display:none}
 .logo-preview-wrap{display:grid;justify-items:center;gap:8px;padding:6px 0}
-.logo-preview-stage{display:grid;place-items:center;width:104px;height:104px;overflow:hidden;border:2px solid #a9dff5;border-radius:28px;background:linear-gradient(145deg,#e4f7ff,#dce7ff);color:#087dbd;box-shadow:0 8px 20px #315a9a18;font-size:40px;touch-action:none;user-select:none}
+.logo-preview-stage{position:relative;display:grid;place-items:center;width:min(44vw,160px);height:min(44vw,160px);overflow:hidden;border:2px solid #a9dff5;border-radius:28px;background:linear-gradient(145deg,#e4f7ff,#dce7ff);color:#087dbd;box-shadow:0 8px 20px #315a9a18;font-size:40px;touch-action:none;user-select:none}
 .logo-preview-stage.is-draggable{cursor:grab}
 .logo-preview-stage.is-draggable:active{cursor:grabbing}
-.logo-preview-stage img{display:block;width:100%;height:100%;object-fit:cover;transform-origin:center;pointer-events:none;user-select:none}
+.logo-preview-stage .crop-image{display:block;pointer-events:none;user-select:none}
 .logo-preview-caption{color:#777895;font-size:11px}

@@ -3,6 +3,7 @@ import {Archive,ArrowDownToLine,ArrowUpFromLine,ArrowLeft,CalendarDays,CheckCirc
 import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecord,softDelete,getFinanceSettings,saveFinanceSettings,getAppSetting,saveAppSetting,now} from './lib/repository';
 import {dateLabel,isPast,money,todayDate} from './lib/format';
 import {compressImage} from './lib/images';
+import {getCropImageLayout,moveCropPosition} from './lib/image-crop';
 import {financeTotals} from './lib/finance';
 const accountOptions:[string,string][]=[['free','Свободные средства'],['monthly','Месячный бюджет'],['collection','Бюджет коллекции']];
 import type {EntityKind,Project,Task,Idea,WaitingItem,Transaction,FinanceSettings} from './types';
@@ -33,6 +34,12 @@ const types:[string,string][]=[['plannedExpense','Плановый расход'
 const words:Record<string,string>={idea:'Идея',planned:'Запланирован',active:'Активен',paused:'На паузе',waiting:'Ожидает',completed:'Завершён',archived:'Архив',todo:'К выполнению',inProgress:'В работе',deferred:'Отложено',done:'Выполнено',new:'Новая',review:'На рассмотрении',promising:'Перспективная',converted:'Преобразована',rejected:'Отклонена',replied:'Ответ получен',remind:'Напомнить',overdue:'Просрочено',cancelled:'Отменено',plannedExpense:'Плановый расход',expense:'Расход',income:'Доход',reserve:'Резерв',refund:'Возврат',paid:'Оплачено'};
 function formDefaults(kind:EntityKind,record?:AnyRecord):FormValues{const r:any=record||{};return {title:r.title||'',description:r.description||'',category:r.category||'',status:r.status||(kind==='project'?'planned':kind==='task'?'todo':kind==='idea'?'new':kind==='waiting'?'waiting':'planned'),priority:r.priority||'normal',projectId:r.projectId||'',dueDate:r.dueDate||'',startDate:r.startDate||'',manualProgress:String(r.manualProgress??0),content:r.content||'',estimatedBudget:String(r.estimatedBudget??''),responsible:r.responsible||'',lastContactAt:r.lastContactAt||'',expectedAt:r.expectedAt||'',nextCheckAt:r.nextCheckAt||'',notes:r.notes||'',amount:String(r.amount??''),type:r.type||'plannedExpense',date:r.date||todayDate(),comment:r.comment||'',account:r.account||(r.category?.trim().toLocaleLowerCase('ru-RU')==='коллекция'?'collection':r.type==='income'?'free':'monthly'),targetAccount:r.targetAccount||'monthly'};}
 
+function CropImage({src,x,y,zoom}:{src:string;x:number;y:number;zoom:number}){
+ const [aspectRatio,setAspectRatio]=useState(1);
+ const layout=getCropImageLayout(aspectRatio,zoom,x,y);
+ return <img className="crop-image" src={src} alt="" draggable={false} onLoad={event=>{const image=event.currentTarget;if(image.naturalWidth&&image.naturalHeight)setAspectRatio(image.naturalWidth/image.naturalHeight)}} style={{position:'absolute',left:layout.leftPercent+'%',top:layout.topPercent+'%',width:layout.widthPercent+'%',height:layout.heightPercent+'%',maxWidth:'none',objectFit:'fill'}}/>;
+}
+
 function HeaderComposition({config,logoConfig,preview=false,dragHandlers}:{config:HeaderConfig;logoConfig:LogoConfig;preview?:boolean;dragHandlers?:{onPointerDown:(event:ReactPointerEvent<HTMLDivElement>)=>void;onPointerMove:(event:ReactPointerEvent<HTMLDivElement>)=>void;onPointerUp:(event:ReactPointerEvent<HTMLDivElement>)=>void;onPointerCancel:(event:ReactPointerEvent<HTMLDivElement>)=>void}}){
  return <div className={"azure-header-composition"+(preview?" is-preview":"")}>
   <div className="azure-header-art" aria-label={preview?"Предпросмотр изображения шапки":undefined} {...dragHandlers}>
@@ -40,7 +47,7 @@ function HeaderComposition({config,logoConfig,preview=false,dragHandlers}:{confi
   </div>
   <div className="brand-row">
    <div className="brand-mark" aria-label="Логотип приложения">
-    {logoConfig.image?<img src={logoConfig.image} alt="" draggable={false} style={{objectPosition:logoConfig.x+"% "+logoConfig.y+"%",transform:"scale("+logoConfig.zoom+")"}}/>:<span>♉</span>}
+    {logoConfig.image?<CropImage key={logoConfig.image} src={logoConfig.image} x={logoConfig.x} y={logoConfig.y} zoom={logoConfig.zoom}/>:<span>♉</span>}
    </div>
    <div className="brand-copy"><div className="brand-title">Project <span>HQ</span></div></div>
   </div>
@@ -212,7 +219,7 @@ function PersonalizationPage({config,onSave,logoConfig,onSaveLogo,showcaseImages
  const dragState=useRef<{pointerId:number;startX:number;startY:number;originX:number;originY:number}|null>(null);
  const logoDragState=useRef<{pointerId:number;startX:number;startY:number;originX:number;originY:number}|null>(null);
  const beginLogoDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{if(!logoDraft.image)return;event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);logoDragState.current={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,originX:logoDraft.x,originY:logoDraft.y}};
- const moveLogoDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{const drag=logoDragState.current;if(!drag||drag.pointerId!==event.pointerId)return;const rect=event.currentTarget.getBoundingClientRect();setLogoDraft(p=>({...p,x:Math.max(0,Math.min(100,drag.originX-(event.clientX-drag.startX)/Math.max(1,rect.width)*100)),y:Math.max(0,Math.min(100,drag.originY-(event.clientY-drag.startY)/Math.max(1,rect.height)*100))}))};
+ const moveLogoDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{const drag=logoDragState.current;if(!drag||drag.pointerId!==event.pointerId)return;const imageRect=event.currentTarget.querySelector('img')?.getBoundingClientRect();if(!imageRect)return;const deltaX=event.clientX-drag.startX,deltaY=event.clientY-drag.startY;setLogoDraft(p=>({...p,x:moveCropPosition(drag.originX,deltaX,imageRect.width-event.currentTarget.clientWidth),y:moveCropPosition(drag.originY,deltaY,imageRect.height-event.currentTarget.clientHeight)}))};
  const endLogoDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{if(logoDragState.current?.pointerId===event.pointerId)logoDragState.current=null};
  const chooseLogo=async(file?:File)=>{if(!file)return;if(!file.type.startsWith('image/')){setLogoError('Выбери файл изображения.');return}setLogoBusy(true);setLogoError('');try{const image=await compressImage(file);if(image.length>12000000)throw new Error('Файл слишком большой. Выбери изображение меньшего размера.');setLogoDraft(p=>({...p,image}))}catch(e){setLogoError(e instanceof Error?e.message:'Не удалось загрузить логотип.')}finally{setLogoBusy(false)}};
  const saveLogo=async()=>{if(!loaded){setLogoError('Настройки ещё загружаются.');return}setLogoSaving(true);setLogoError('');try{await onSaveLogo(logoDraft)}catch{setLogoError('Не удалось сохранить логотип. Попробуй ещё раз.')}finally{setLogoSaving(false)}};
@@ -239,7 +246,7 @@ function PersonalizationPage({config,onSave,logoConfig,onSaveLogo,showcaseImages
   <p className="personalization-hint">Выбери миниатюру для значка слева от названия Project HQ. Перетаскивай изображение в предпросмотре или настрой область и масштаб ползунками.</p>
   <div className="logo-preview-wrap">
    <div className="logo-preview-stage is-draggable" onPointerDown={beginLogoDrag} onPointerMove={moveLogoDrag} onPointerUp={endLogoDrag} onPointerCancel={endLogoDrag}>
-    {logoDraft.image?<img src={logoDraft.image} alt="" draggable={false} style={{objectPosition:logoDraft.x+"% "+logoDraft.y+"%",transform:"scale("+logoDraft.zoom+")"}}/>:<span>♉</span>}
+    {logoDraft.image?<CropImage key={logoDraft.image} src={logoDraft.image} x={logoDraft.x} y={logoDraft.y} zoom={logoDraft.zoom}/>:<span>♉</span>}
    </div>
    <span className="logo-preview-caption">Предпросмотр миниатюры</span>
   </div>
