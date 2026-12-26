@@ -845,3 +845,41 @@ button,input,textarea,select{color:inherit}
 .task-photo-management-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px}
 .task-photo-management-card .secondary-button{width:100%;justify-content:center;min-height:34px;padding:7px;font-size:11px}
 @media(max-width:420px){.record-dialog .dialog-heading{padding:16px 16px 12px}.record-dialog .form-grid{padding:14px 16px 8px}.record-dialog>.form-error{margin-right:16px;margin-left:16px}.record-dialog .dialog-actions{padding-right:16px;padding-left:16px}}
+
+
+/* Reusable record resources: contacts, external references and supporting images. */
+.reference-editor{gap:10px}
+.reference-editor-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.reference-editor-heading>span{font-size:12px;font-weight:750;color:var(--milk)}
+.reference-editor-heading .secondary-button{display:inline-flex;align-items:center;gap:5px;padding:8px 10px;font-size:11px;white-space:nowrap}
+.reference-editor-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto;align-items:end;gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:#20273a}
+.reference-editor-row label{display:grid;gap:5px;min-width:0}
+.reference-editor-row label>span{font-size:10px;color:var(--muted)}
+.reference-editor-row input{margin:0!important;min-width:0;font-size:12px!important;padding:10px!important}
+.reference-editor-row .delete-mini{align-self:end;margin-bottom:1px}
+.reference-editor-empty{display:block;color:var(--muted);font-size:11px;line-height:1.5}
+.record-references{margin:20px 0 24px}
+.record-references .section-heading{margin-top:0}
+.record-reference-list{display:grid;gap:8px}
+.record-reference-link{display:flex;align-items:center;gap:10px;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#242b40,#191e2d);color:var(--milk);text-decoration:none}
+.record-reference-link>span:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}
+.record-reference-link b,.record-reference-link small{overflow-wrap:anywhere}
+.record-reference-link b{font-size:12px}
+.record-reference-link small{font-size:10px;color:var(--muted)}
+.record-reference-link>svg{color:var(--blue);flex:none}
+.record-reference-icon{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:10px;background:#2b3a55;color:var(--blue)}
+.waiting-detail-facts{display:grid;gap:8px;margin-top:14px;color:var(--muted);font-size:12px}
+.waiting-notes{margin-top:16px;padding:12px 13px;border:1px solid var(--line);border-radius:13px;background:#20273a}
+.waiting-notes b{font-size:11px;color:var(--blue)}
+.waiting-notes p{margin:7px 0 0;color:var(--muted);font-size:12px;line-height:1.55;white-space:pre-wrap}
+.task-detail-photos .section-heading{margin-bottom:12px}
+.task-detail-photos .empty-state{border:1px dashed var(--line);border-radius:16px;padding:24px 16px}
+.task-photo-management-card{min-width:0}
+.task-photo-management-card img{max-height:150px}
+@media(max-width:480px){
+ .reference-editor-row{grid-template-columns:minmax(0,1fr) auto}
+ .reference-editor-row label:first-child{grid-column:1/-1}
+ .reference-editor-row label:nth-child(2){grid-column:1}
+ .reference-editor-row .delete-mini{grid-column:2;grid-row:2}
+ .record-reference-link{padding:10px}
+}
