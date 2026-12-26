@@ -119,3 +119,34 @@ test('backup validation rejects malformed or oversized project showcase images',
     );
   }
 });
+
+
+test('backup validation accepts labelled web, Telegram, email and phone references', () => {
+  const references = [
+    { id: 'site', label: 'Сайт', url: 'https://example.com/item' },
+    { id: 'telegram', label: 'Telegram', url: 'https://t.me/example' },
+    { id: 'email', label: 'Почта', url: 'mailto:hello@example.com' },
+    { id: 'phone', label: 'Телефон', url: 'tel:+79990000000' },
+  ];
+  const parsed = parseBackup(backup(2, {
+    ideas: [{ id: 'idea-1', title: 'Идея', status: 'new', references }],
+    waiting: [{ id: 'waiting-1', title: 'Заказ', status: 'waiting', references, photos: ['data:image/jpeg;base64,AAAA'] }],
+  }));
+  assert.deepEqual(parsed.ideas[0].references, references);
+  assert.deepEqual(parsed.waiting[0].references, references);
+  assert.deepEqual(parsed.waiting[0].photos, ['data:image/jpeg;base64,AAAA']);
+});
+
+test('backup validation rejects unsafe or malformed record references', () => {
+  for (const references of [
+    'not-an-array',
+    [{ id: 'x', label: 'Bad', url: 'javascript:alert(1)' }],
+    [{ id: 'x', label: 'Missing URL', url: '' }],
+    [{ id: 'x', label: 'A', url: 'https://example.com' }, { id: 'x', label: 'B', url: 'https://example.org' }],
+    [{ id: 'x', label: 'Long URL', url: 'https://' + 'a'.repeat(2048) }],
+  ]) {
+    assert.throws(() => parseBackup(backup(2, {
+      waiting: [{ id: 'waiting-1', title: 'Заказ', status: 'waiting', references }],
+    })), /Список ссылок|Ссылка|Адрес ссылки|Тип ссылки/);
+  }
+});
