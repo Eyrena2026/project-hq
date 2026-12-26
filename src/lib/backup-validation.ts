@@ -6,6 +6,28 @@ function isObject(value: unknown): value is BackupRow {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((entry: unknown) => typeof entry === 'string');
+}
+
+const allowedEnums: Record<string, Record<string, readonly string[]>> = {
+  'проекты': {
+    status: ['idea', 'planned', 'active', 'paused', 'waiting', 'completed', 'archived'],
+    priority: ['low', 'normal', 'high', 'critical'],
+    progressMode: ['automatic', 'manual'],
+  },
+  'задачи': {
+    status: ['todo', 'inProgress', 'waiting', 'deferred', 'done'],
+    priority: ['low', 'normal', 'high', 'critical'],
+  },
+  'идеи': {
+    status: ['new', 'review', 'promising', 'converted', 'rejected'],
+  },
+  'ожидания': {
+    status: ['waiting', 'replied', 'remind', 'overdue', 'done', 'cancelled'],
+  },
+};
+
 function validateBackupRows(name: string, value: unknown, required: string[] = []): BackupRow[] {
   if (value === undefined) return [];
   if (!Array.isArray(value)) throw new Error(`Раздел «${name}» в резервной копии повреждён.`);
@@ -29,6 +51,11 @@ function validateBackupRows(name: string, value: unknown, required: string[] = [
         throw new Error(`Поле «${field}» в разделе «${name}» имеет неверный формат.`);
       }
     }
+    for (const [field, allowed] of Object.entries(allowedEnums[name] ?? {})) {
+      if (item[field] !== undefined && !allowed.includes(String(item[field]))) {
+        throw new Error(`Поле «${field}» в разделе «${name}» содержит неизвестное значение.`);
+      }
+    }
     if (item.deletedAt !== undefined && item.deletedAt !== null && typeof item.deletedAt !== 'string') {
       throw new Error(`Поле «deletedAt» в разделе «${name}» имеет неверный формат.`);
     }
@@ -38,7 +65,7 @@ function validateBackupRows(name: string, value: unknown, required: string[] = [
       }
     }
     for (const field of ['photos', 'tags', 'links']) {
-      if (item[field] !== undefined && (!Array.isArray(item[field]) || !(item[field] as unknown[]).every(entry => typeof entry === 'string'))) {
+      if (item[field] !== undefined && !isStringArray(item[field])) {
         throw new Error(`Список «${field}» в разделе «${name}» имеет неверный формат.`);
       }
     }
@@ -130,7 +157,8 @@ export function parseBackup(json: string): ValidatedBackup {
       }
     }
     for (const field of ['monthlyLimit', 'collectionLimit', 'financialCushion']) {
-      if ((settings[field] as number) < 0) {
+      const value = settings[field];
+      if (typeof value === 'number' && value < 0) {
         throw new Error(`Поле «${field}» в финансовых настройках ${index + 1} не может быть отрицательным.`);
       }
     }

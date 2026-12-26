@@ -95,6 +95,24 @@ test('backup validation rejects invalid financial settings before import', () =>
   assert.throws(() => parseBackup(backup('2' as unknown as number)), /Файл не похож/);
 });
 
+test('backup validation rejects unknown project, task, idea and waiting statuses and enum values', () => {
+  const invalidCases = [
+    { projects: [{ id: 'p-1', title: 'Project', status: 'mystery' }] },
+    { projects: [{ id: 'p-1', title: 'Project', status: 'active', priority: 'urgent' }] },
+    { projects: [{ id: 'p-1', title: 'Project', status: 'active', progressMode: 'automatic-ish' }] },
+    { tasks: [{ id: 't-1', title: 'Task', status: 'started' }] },
+    { ideas: [{ id: 'i-1', title: 'Idea', status: 'maybe' }] },
+    { waiting: [{ id: 'w-1', title: 'Waiting', status: 'unknown' }] },
+  ];
+
+  for (const data of invalidCases) {
+    assert.throws(
+      () => parseBackup(backup(2, data)),
+      /неизвестное значение/,
+    );
+  }
+});
+
 test('backup validation preserves valid project showcase images', () => {
   const images = [{ id: 'image-1', src: 'data:image/png;base64,AAAA', name: 'cover.png' }];
   const parsed = parseBackup(backup(2, {
