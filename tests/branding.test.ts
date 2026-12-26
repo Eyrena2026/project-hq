@@ -4,10 +4,10 @@ import { readFileSync, existsSync } from 'node:fs';
 
 const read = (path: string) => readFileSync(path, 'utf8');
 
-test('the app header uses the approved full brand and mascot', () => {
+test('the app header keeps the brand name without duplicating the mascot', () => {
   const app = read('src/App.tsx');
   assert.match(app, /brand-title">Hornys <span>Azure<\/span> Manager/);
-  assert.match(app, /className="brand-mascot" src="\/hornys-mascot\.png"/);
+  assert.doesNotMatch(app, /brand-mascot|hornys-mascot\.png/);
   assert.match(app, /eyebrow='HORNYS AZURE MANAGER'/);
   assert.doesNotMatch(app, /Project HQ/);
 });
@@ -20,7 +20,7 @@ test('web and Android metadata use the official product name', () => {
   assert.match(capacitor, /appName: 'Hornys Azure Manager'/);
   assert.match(capacitor, /appId: 'com\.personal\.projecthq'/);
   assert.equal(pkg.name, 'hornys-azure-manager');
-  assert.equal(pkg.version, '1.2.1');
+  assert.equal(pkg.version, '1.2.2');
 });
 
 test('the brand mascot is a transparent PNG asset', () => {
@@ -34,10 +34,15 @@ test('the brand mascot is a transparent PNG asset', () => {
   assert.notEqual(png.indexOf(Buffer.from('tRNS')), -1);
 });
 
-test('mascot sizing and narrow-screen typography are defined', () => {
+test('the Android launcher icon is generated from the mascot asset', () => {
+  const script = read('scripts/generate-android-icon.py');
+  const workflow = read('.github/workflows/android-apk.yml');
+  assert.match(script, /public\/hornys-mascot\.png/);
+  assert.match(script, /assets\/icon\.png/);
+  assert.match(workflow, /@capacitor\/assets generate --android/);
+});
+
+test('dark system controls remain enabled', () => {
   const css = read('src/styles.css');
-  assert.match(css, /\.azure-header-composition \.brand-mascot/);
-  assert.match(css, /@media\(max-width:420px\)/);
-  assert.match(css, /@media\(max-width:350px\)/);
   assert.match(css, /color-scheme:dark/);
 });
