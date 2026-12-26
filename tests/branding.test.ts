@@ -6,10 +6,12 @@ const read = (path: string) => readFileSync(path, 'utf8');
 
 test('the app header keeps the brand name without duplicating the mascot', () => {
   const app = read('src/App.tsx');
-  assert.ok(app.includes('brand-title">Hornys <span className="azure-script" aria-label="Azure">'));
-  assert.ok(app.includes('className="azure-latin-z"'));
-  assert.ok(app.includes('aria-label="z"'));
+  assert.ok(header.includes('brand-title">Hornys <span className="azure-script" aria-label="Azure">'));
+  assert.ok(header.includes('className="azure-latin-z"'));
+  assert.ok(header.includes('aria-label="z"'));
   const common = read('src/components/common.tsx');
+  const header = read('src/features/personalization/HeaderComposition.tsx');
+  const secondaryPages = read('src/features/navigation/SecondaryPages.tsx');
   const css = read('src/styles.css');
   assert.ok(!css.includes('@import "@fontsource/allura/400.css";'));
   assert.ok(css.includes('@import "@fontsource/dancing-script/600.css";'));
@@ -26,7 +28,7 @@ test('the app header keeps the brand name without duplicating the mascot', () =>
   assert.ok(css.includes('font-size:1.68em'));
   assert.ok(!app.includes('brand-mascot') && !app.includes('hornys-mascot.png'));
   assert.ok(common.includes("eyebrow='HORNYS AZURE MANAGER'"));
-  assert.ok(app.includes('{packageInfo.version} · стабильная версия'));
+  assert.ok(secondaryPages.includes('{packageInfo.version} · стабильная версия'));
   assert.ok(!app.includes('Project HQ'));
 });
 
