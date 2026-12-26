@@ -29,27 +29,22 @@ on:
       - 'vite.config.ts'
       - '.github/workflows/**'
 permissions:
-  contents: write
+  contents: read
+concurrency:
+  group: project-hq-check-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
       - name: Install dependencies
-        run: npm install
-      - name: Persist generated npm lockfile once
-        if: github.ref == 'refs/heads/main'
-        run: |
-          if [ -n "$(git status --porcelain package-lock.json)" ]; then
-            git config user.name "github-actions[bot]"
-            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add package-lock.json
-            git commit -m "chore: add deterministic npm lockfile"
-            git push origin HEAD:main
-          fi
+        run: npm ci --no-audit --no-fund
       - name: Capture dependency audit details
         if: always()
         run: |
