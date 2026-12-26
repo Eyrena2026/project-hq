@@ -177,6 +177,32 @@ function Dashboard({data,budgetLimits,financialCushion,openTasks,late,showcaseIm
  <button className="finance-summary" onClick={()=>onNavigate('finance')}><span><small>ЗАПЛАНИРОВАНО К ОПЛАТЕ</small><b>{money(planned)}</b></span><Wallet size={20}/></button>
  </>;
 }
+function ProjectShowcase({images,onSave}:{images:ShowcaseImage[];onSave:(images:ShowcaseImage[])=>Promise<void>}){
+ const [draft,setDraft]=useState<ShowcaseImage[]>(images),[busy,setBusy]=useState(false),[saving,setSaving]=useState(false),[saved,setSaved]=useState(true),[error,setError]=useState('');
+ useEffect(()=>{setDraft(images);setSaved(true)},[images]);
+ const addImages=async(files:FileList|null)=>{if(!files?.length)return;setError('');const available=MAX_SHOWCASE_IMAGES-draft.length;if(available<=0){setError('В витрине проекта уже максимальное количество изображений.');return}setBusy(true);let totalChars=draft.reduce((sum,item)=>sum+item.src.length,0);const added:ShowcaseImage[]=[];const problems:string[]=[];const selected=Array.from(files).slice(0,available);for(const file of selected){if(!file.type.startsWith('image/')){problems.push(file.name+': неподдерживаемый тип файла');continue}try{const src=await compressImage(file);if(src.length>MAX_SHOWCASE_IMAGE_CHARS)throw new Error('после сжатия файл всё ещё слишком большой');if(totalChars+src.length>MAX_SHOWCASE_TOTAL_CHARS)throw new Error('достигнут лимит объёма витрины проекта');added.push({id:crypto.randomUUID(),src,name:file.name||'Изображение'});totalChars+=src.length}catch(e){problems.push(file.name+': '+(e instanceof Error?e.message:'не удалось обработать изображение'))}}if(added.length){setDraft(current=>[...current,...added]);setSaved(false)}if(files.length>available)problems.push('Добавлены первые '+available+' файлов: достигнут лимит '+MAX_SHOWCASE_IMAGES+' изображений');setError(problems.length?problems.join('. ')+'.':'');setBusy(false)};
+ const moveImage=(index:number,direction:number)=>{setSaved(false);setDraft(current=>{const next=[...current],target=index+direction;if(target<0||target>=next.length)return current;[next[index],next[target]]=[next[target],next[index]];return next})};
+ const removeImage=(id:string)=>{setSaved(false);setDraft(current=>current.filter(image=>image.id!==id))};
+ const save=async()=>{setSaving(true);setError('');try{await onSave(draft);setSaved(true)}catch(e){setError(e instanceof Error?e.message:'Не удалось сохранить витрину проекта. Попробуй ещё раз.')}finally{setSaving(false)}};
+ return <section className="project-showcase-section">
+  <ShowcaseGallery images={draft} title="Витрина проекта" description="Изображения и материалы, относящиеся к этому проекту." emptyTitle="Витрина проекта пока пуста" emptyDescription="Добавь изображения прямо здесь — они будут храниться отдельно от общей витрины главной страницы."/>
+  <div className="showcase-gallery-toolbar"><span>Изображения · <b>{draft.length}</b> / {MAX_SHOWCASE_IMAGES}</span>
+   <label className={'upload-image-button showcase-upload'+(busy||draft.length>=MAX_SHOWCASE_IMAGES?' disabled':'')}><Upload size={16}/>{busy?'Обрабатываю…':'Добавить изображения'}<input type="file" accept="image/*" multiple disabled={busy||draft.length>=MAX_SHOWCASE_IMAGES} onChange={e=>{void addImages(e.target.files);e.currentTarget.value=''}} hidden/></label>
+  </div>
+  {draft.length?<div className="showcase-management-grid">{draft.map((photo,index)=><article className="showcase-photo-card" key={photo.id}>
+   <div className="showcase-photo-thumb"><img src={photo.src} alt={photo.name||'Изображение проекта'} loading="lazy"/></div>
+   <div className="showcase-photo-name" title={photo.name}>{photo.name||'Изображение'}</div>
+   <div className="showcase-photo-actions">
+    <button type="button" className="photo-order-button" onClick={()=>moveImage(index,-1)} disabled={index===0} aria-label="Переместить выше"><ChevronUp size={15}/></button>
+    <button type="button" className="photo-order-button" onClick={()=>moveImage(index,1)} disabled={index===draft.length-1} aria-label="Переместить ниже"><ChevronDown size={15}/></button>
+    <button type="button" className="photo-remove-button" onClick={()=>removeImage(photo.id)}><Trash2 size={13}/><span>Убрать</span></button>
+   </div>
+  </article>)}</div>:<div className="showcase-management-empty"><ImageIcon size={25}/><b>Пока нет изображений</b><span>Можно добавить несколько файлов за один раз.</span></div>}
+  <p className="personalization-hint">До {MAX_SHOWCASE_IMAGES} изображений на проект. Файлы сжимаются перед сохранением; общий объём витрины проекта ограничен {Math.round(MAX_SHOWCASE_TOTAL_CHARS/1_000_000)} МБ.</p>
+  <div className="personalization-gallery-actions"><button className="primary-button" onClick={()=>void save()} disabled={busy||saving||saved}>{saving?'Сохраняю…':'Сохранить витрину проекта'}</button></div>
+  {error&&<p className="form-error">{error}</p>}
+ </section>;
+}
 function ProjectDetail({project,tasks,ideas,waiting,transactions,onBack,onEdit,onEditTask,onEditIdea,onAddTask}:{project:Project;tasks:Task[];ideas:Idea[];waiting:WaitingItem[];transactions:Transaction[];onBack:()=>void;onEdit:()=>void;onEditTask:(task:Task)=>void;onEditIdea:(idea:Idea)=>void;onAddTask:()=>void}){
  const done=tasks.filter(t=>t.status==='done').length;
  const progress=tasks.length?Math.round(done/tasks.length*100):0;
