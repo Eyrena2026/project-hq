@@ -19,7 +19,7 @@ test('web and Android metadata use the official product name', () => {
   assert.ok(html.includes('<title>Hornys Azure Manager</title>'));
   assert.ok(capacitor.includes("appId: 'com.personal.projecthq'"));
   assert.equal(pkg.name, 'hornys-azure-manager');
-  assert.equal(pkg.version, '1.2.8');
+  assert.equal(pkg.version, '1.2.9');
 });
 
 test('the brand mascot is a square transparent PNG asset', () => {
@@ -33,16 +33,18 @@ test('the brand mascot is a square transparent PNG asset', () => {
   assert.notEqual(png.indexOf(Buffer.from('tRNS')), -1);
 });
 
-test('Android launcher foreground is written after Capacitor sync without extra inset', () => {
+test('Android launcher generation replaces template icons and respects adaptive safe zone', () => {
   const script = read('scripts/generate-android-icon.py');
   const workflow = read('.github/workflows/android-apk.yml');
   assert.ok(script.includes('mascot.getchannel("A").getbbox()'));
-  assert.ok(script.includes('target_width = round(size * 0.60)'));
-  assert.ok(script.includes('--android-resources'));
+  assert.ok(script.includes('versioned_dir = res_dir / f"{folder}-v4"'));
+  assert.ok(script.includes('target_width = round(size * 0.66)'));
+  assert.ok(script.includes('ic_launcher_round.png'));
+  assert.ok(script.includes('def verify_apk(apk_path):'));
   assert.ok(workflow.includes('npx --yes @capacitor/assets generate --android'));
-  assert.ok(workflow.includes('versionCode 116'));
-  assert.ok(workflow.includes('versionName "1.2.8"'));
-  assert.ok(workflow.includes('Apply full-size adaptive launcher foreground'));
+  assert.ok(workflow.includes('versionCode 117'));
+  assert.ok(workflow.includes('versionName "1.2.9"'));
+  assert.ok(workflow.includes('python3 scripts/generate-android-icon.py --verify-apk'));
 });
 
 test('dark system controls remain enabled', () => {
