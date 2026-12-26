@@ -1,7 +1,7 @@
 name: Check Hornys Azure Manager
 on:
   push:
-    branches: [main]
+    branches: [main, architecture/audit-and-refactor-2026-12-26]
     paths:
       - 'src/**'
       - 'tests/**'

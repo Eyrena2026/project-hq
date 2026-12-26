@@ -159,3 +159,33 @@ test('backup validation preserves archived projects, entity links and soft-delet
   assert.equal(parsed.transactions[0].projectId, 'project-1');
   assert.equal(parsed.transactions[0].deletedAt, deletedAt);
 });
+
+
+test('backup validation preserves references and waiting photos', () => {
+  const references = [
+    { id: 'site', label: 'Сайт', url: 'https://example.com/item' },
+    { id: 'telegram', label: 'Telegram', url: 'https://t.me/example' },
+    { id: 'email', label: 'Почта', url: 'mailto:hello@example.com' },
+    { id: 'phone', label: 'Телефон', url: 'tel:+79990000000' },
+  ];
+  const parsed = parseBackup(backup(2, {
+    projects: [{ id: 'p1', title: 'Проект', status: 'active', references }],
+    tasks: [{ id: 't1', title: 'Задача', status: 'todo', references }],
+    ideas: [{ id: 'i1', title: 'Идея', status: 'new', references, links: ['https://legacy.example'] }],
+    waiting: [{ id: 'w1', title: 'Заказ', status: 'waiting', references, photos: ['data:image/jpeg;base64,AAAA'] }],
+  }));
+  assert.deepEqual(parsed.projects[0].references, references);
+  assert.deepEqual(parsed.tasks[0].references, references);
+  assert.deepEqual(parsed.ideas[0].references, references);
+  assert.deepEqual(parsed.ideas[0].links, ['https://legacy.example']);
+  assert.deepEqual(parsed.waiting[0].references, references);
+  assert.deepEqual(parsed.waiting[0].photos, ['data:image/jpeg;base64,AAAA']);
+});
+
+test('backup validation rejects unsafe record references', () => {
+  for (const url of ['javascript:alert(1)', '', 'file:///etc/passwd']) {
+    assert.throws(() => parseBackup(backup(2, {
+      waiting: [{ id: 'w1', title: 'Заказ', status: 'waiting', references: [{ id: 'x', label: 'Bad', url }] }],
+    })));
+  }
+});
