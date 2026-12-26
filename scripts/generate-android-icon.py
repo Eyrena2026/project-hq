@@ -46,21 +46,30 @@ def generate_android_resources(mascot, tile):
     if not res_dir.exists():
         raise FileNotFoundError(f"Android resources not found: {res_dir}")
 
-    # Capacitor's Android template keeps legacy launcher bitmaps in *-v4.
-    # Writing into mipmap-xxxhdpi alone leaves the old tiny template PNG active.
+    # Capacitor/Android templates vary: some put legacy PNGs in mipmap-<dpi>,
+    # others in mipmap-<dpi>-v4. Select the directory that actually contains
+    # the template icon, overwrite it in place, and remove duplicate resources.
     for folder, size in LEGACY_DENSITIES.items():
-        unqualified_dir = res_dir / folder
-        for filename in ("ic_launcher.png", "ic_launcher_round.png"):
-            stale = unqualified_dir / filename
-            if stale.exists():
-                stale.unlink()
+        candidate_dirs = (res_dir / folder, res_dir / f"{folder}-v4")
+        existing_dirs = [
+            directory
+            for directory in candidate_dirs
+            if any((directory / filename).exists() for filename in ("ic_launcher.png", "ic_launcher_round.png"))
+        ]
+        target_dir = existing_dirs[0] if existing_dirs else candidate_dirs[0]
+        for directory in candidate_dirs:
+            if directory == target_dir:
+                continue
+            for filename in ("ic_launcher.png", "ic_launcher_round.png"):
+                stale = directory / filename
+                if stale.exists():
+                    stale.unlink()
 
-        versioned_dir = res_dir / f"{folder}-v4"
-        versioned_dir.mkdir(parents=True, exist_ok=True)
+        target_dir.mkdir(parents=True, exist_ok=True)
         icon = tile.resize((size, size), Image.Resampling.LANCZOS)
-        icon.save(versioned_dir / "ic_launcher.png", format="PNG", optimize=True)
-        icon.save(versioned_dir / "ic_launcher_round.png", format="PNG", optimize=True)
-        print(f"Replaced template legacy icons in {versioned_dir}: {size}x{size}")
+        icon.save(target_dir / "ic_launcher.png", format="PNG", optimize=True)
+        icon.save(target_dir / "ic_launcher_round.png", format="PNG", optimize=True)
+        print(f"Replaced template legacy icons in {target_dir}: {size}x{size}")
 
     # Keep adaptive artwork inside the Android launcher mask's center safe zone.
     for folder, size in ADAPTIVE_DENSITIES.items():
