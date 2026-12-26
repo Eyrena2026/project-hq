@@ -30,9 +30,7 @@ export function financeTotals(
 
   const moveToMonth = (nextMonth: string) => {
     while (activeMonth < nextMonth) {
-      // Carry the complete monthly remainder (including any legacy deficit) forward.
-      // Clamping here would silently create money when a negative monthly balance rolls over.
-      free += monthly;
+      free += Math.max(0, monthly);
       monthly = 0;
       const [year, month] = activeMonth.split('-').map(Number);
       const nextYear = month === 12 ? year + 1 : year;
