@@ -54,6 +54,7 @@ test('the brand mascot is a square transparent PNG asset', () => {
 test('Android launcher generation replaces template icons and respects adaptive safe zone', () => {
   const script = read('scripts/generate-android-icon.py');
   const workflow = read('.github/workflows/android-apk.yml');
+  const pkg = JSON.parse(read('package.json'));
   assert.ok(script.includes('mascot.getchannel("A").getbbox()'));
   assert.ok(script.includes('candidates = (res_dir / folder, res_dir / f"{folder}-v4")'));
   assert.ok(script.includes('existing = [path for path in candidates if path.exists()]'));
@@ -81,9 +82,12 @@ test('Android launcher generation replaces template icons and respects adaptive 
   assert.ok(script.includes('Unused Capacitor launcher template resources remain in APK'));
   assert.ok(script.includes('foreground_occupancy < 0.60'));
   assert.ok(workflow.includes('npx --yes @capacitor/assets generate --android'));
-  assert.ok(workflow.includes('versionCode 129'));
-  assert.ok(workflow.includes('versionName "1.2.21"'));
+  assert.ok(workflow.includes('VERSION_CODE="$(npm pkg get androidVersionCode'));
+  assert.ok(workflow.includes('VERSION_NAME="$(npm pkg get version'));
+  assert.ok(workflow.includes('versionCode $VERSION_CODE'));
+  assert.ok(workflow.includes('versionName \\"$VERSION_NAME\\"'));
   assert.ok(workflow.includes('python3 scripts/generate-android-icon.py --verify-apk'));
+  assert.ok(pkg.androidVersionCode > 0);
 });
 
 test('dark system controls remain enabled', () => {
