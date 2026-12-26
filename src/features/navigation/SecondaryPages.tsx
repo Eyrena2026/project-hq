@@ -1,5 +1,6 @@
 import {ArrowDownToLine,ArrowUpFromLine,ChevronRight,Clock3,Image as ImageIcon,Settings,Trash2,Wallet} from 'lucide-react';
 import {Empty,Heading} from '../../components/common';
+import packageInfo from '../../../package.json';
 import {recordLabels as words} from '../../domain/labels';
 import type {AnyRecord,EntityKind,Project} from '../../types';
 
