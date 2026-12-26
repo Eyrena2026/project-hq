@@ -6,7 +6,7 @@ import {now,saveRecord} from '../../lib/repository';
 import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction} from '../../types';
 import {accountOptions,formDefaults,priorities,statuses,types,type FormValues} from './model';
 
-export function RecordDialog({kind,record,projects,transactions,monthlyLimit,initialProjectId,onClose,onSaved}:{kind:EntityKind;record?:AnyRecord;projects:Project[];transactions:Transaction[];monthlyLimit:number;initialProjectId?:string;onClose:()=>void;onSaved:()=>void}){
+export function RecordDialog({kind,record,projects,transactions,monthlyLimit,initialProjectId,onClose,onSaved}:{kind:EntityKind;record?:AnyRecord;projects:Project[];transactions:Transaction[];monthlyLimit:number;initialProjectId?:string;onClose:()=>void;onSaved:()=>void|Promise<void>}){
  const [form,setForm]=useState<FormValues>(()=>({...formDefaults(kind,record),...(kind==='task'&&!record&&initialProjectId?{projectId:initialProjectId}:{})})),[photos,setPhotos]=useState<string[]>(record&&'photos' in record?record.photos||[]:[]),[saving,setSaving]=useState(false),[processingPhotos,setProcessingPhotos]=useState(0),[error,setError]=useState('');
  const addPhotos=(files:FileList|null)=>{if(!files)return;const selected=Array.from(files).filter(file=>file.type.startsWith('image/'));if(!selected.length)return;setError('');setProcessingPhotos(count=>count+selected.length);void Promise.allSettled(selected.map(file=>compressImage(file))).then(results=>{const images=results.filter((result):result is PromiseFulfilledResult<string>=>result.status==='fulfilled').map(result=>result.value);if(images.length)setPhotos(current=>[...current,...images]);const failed=results.length-images.length;if(failed)setError(failed===selected.length?'Не удалось обработать выбранные изображения.':`Не удалось обработать изображений: ${failed}.`)}).finally(()=>setProcessingPhotos(count=>Math.max(0,count-selected.length)))};
  const title=kind==='project'?'Проект':kind==='task'?'Задача':kind==='idea'?'Идея':kind==='waiting'?'Ожидание':'Финансовая операция';
@@ -37,7 +37,7 @@ export function RecordDialog({kind,record,projects,transactions,monthlyLimit,ini
   }
   await saveRecord('transaction',payload);
  }
- onSaved();
+ await onSaved();
  }catch(e){setError(e instanceof Error?e.message:'Не удалось сохранить запись')}finally{setSaving(false)}};
  const field=(label:string,key:string,type='text',placeholder='')=><label className="form-field"><span>{label}</span><input type={type} value={form[key]||''} onChange={e=>set(key,e.target.value)} placeholder={placeholder}/></label>;
  const select=(label:string,key:string,opts:[string,string][])=> <label className="form-field"><span>{label}</span><select value={form[key]||''} onChange={e=>set(key,e.target.value)}>{opts.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>;
