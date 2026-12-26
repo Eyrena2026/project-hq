@@ -62,7 +62,7 @@ export async function exportBackup(): Promise<string> {
   });
 }
 
-export async function importBackup(json: string): Promise<void> {
+export async function importBackup(json: string): Promise<FinanceSettings | undefined> {
   const { projects, tasks, ideas, waiting, transactions, financeSettings } = parseBackup(json);
   await db.transaction('rw', [db.projects, db.tasks, db.ideas, db.waiting, db.transactions, db.financeSettings], async () => {
     await Promise.all([
@@ -71,6 +71,7 @@ export async function importBackup(json: string): Promise<void> {
       db.financeSettings.bulkPut(financeSettings as never[]),
     ]);
   });
+  return financeSettings[0] as unknown as FinanceSettings | undefined;
 }
 
 export async function getFinanceSettings(): Promise<FinanceSettings | undefined> {

@@ -42,6 +42,9 @@ test('backup validation accepts v2 transactions and finance settings', () => {
   }));
   assert.equal(parsed.transactions[0].amount, 150);
   assert.equal(parsed.financeSettings[0].id, 'main');
+  assert.equal(parsed.financeSettings[0].monthlyLimit, 1000);
+  assert.equal(parsed.financeSettings[0].collectionLimit, 500);
+  assert.equal(parsed.financeSettings[0].financialCushion, 200);
 });
 
 test('backup validation rejects invalid JSON and non-object roots cleanly', () => {
