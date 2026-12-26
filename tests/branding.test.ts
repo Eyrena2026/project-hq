@@ -27,7 +27,7 @@ test('the app header keeps the brand name without duplicating the mascot', () =>
   assert.ok(css.includes('font-family:"Dancing Script",cursive'));
   assert.ok(css.includes('font-size:1.68em'));
   assert.ok(!app.includes('brand-mascot') && !app.includes('hornys-mascot.png'));
-  assert.ok(common.includes("eyebrow='HORNYS AZURE MANAGER'"));
+  assert.ok(common.includes("eyebrow='РАЗДЕЛ'"));
   assert.ok(secondaryPages.includes('{packageInfo.version} · стабильная версия'));
   assert.ok(!app.includes('Project HQ'));
 });
