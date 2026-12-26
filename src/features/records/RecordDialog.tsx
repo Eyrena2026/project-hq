@@ -10,7 +10,13 @@ import {accountOptions,formDefaults,priorities,statuses,types,type FormValues} f
 export function RecordDialog({kind,record,projects,transactions,monthlyLimit,initialProjectId,onClose,onSaved}:{kind:EntityKind;record?:AnyRecord;projects:Project[];transactions:Transaction[];monthlyLimit:number;initialProjectId?:string;onClose:()=>void;onSaved:()=>void|Promise<void>}){
  const pendingReferenceFocus=useRef(false),newReferenceLabelRef=useRef<HTMLInputElement|null>(null);
  const [form,setForm]=useState<FormValues>(()=>({...formDefaults(kind,record),...(kind==='task'&&!record&&initialProjectId?{projectId:initialProjectId}:{})})),[photos,setPhotos]=useState<string[]>(record&&'photos' in record?record.photos||[]:[]),[references,setReferences]=useState<ReferenceLink[]>(record&&'references' in record?record.references||[]:[]),[saving,setSaving]=useState(false),[processingPhotos,setProcessingPhotos]=useState(0),[error,setError]=useState('');
- useEffect(()=>{if(!pendingReferenceFocus.current)return;pendingReferenceFocus.current=false;const input=newReferenceLabelRef.current;if(!input)return;input.scrollIntoView({behavior:'smooth',block:'center'});window.setTimeout(()=>input.focus({preventScroll:true}),180)},[references.length]);
+ useEffect(()=>{if(!pendingReferenceFocus.current)return;pendingReferenceFocus.current=false;const input=newReferenceLabelRef.current;if(!input)return;
+  let active=true;const scrollToInput=()=>{if(active&&input.isConnected)input.scrollIntoView({behavior:'smooth',block:'center'});};
+  const viewport=window.visualViewport;viewport?.addEventListener('resize',scrollToInput);window.addEventListener('resize',scrollToInput);
+  input.focus({preventScroll:true});
+  const timers=[180,380,650,950].map(delay=>window.setTimeout(scrollToInput,delay));
+  return()=>{active=false;viewport?.removeEventListener('resize',scrollToInput);window.removeEventListener('resize',scrollToInput);timers.forEach(window.clearTimeout)};
+ },[references.length]);
  const addPhotos=(files:FileList|null)=>{if(!files)return;const selected=Array.from(files).filter(file=>file.type.startsWith('image/'));if(!selected.length)return;setError('');setProcessingPhotos(count=>count+selected.length);void Promise.allSettled(selected.map(file=>compressImage(file))).then(results=>{const images=results.filter((result):result is PromiseFulfilledResult<string>=>result.status==='fulfilled').map(result=>result.value);if(images.length)setPhotos(current=>[...current,...images]);const failed=results.length-images.length;if(failed)setError(failed===selected.length?'Не удалось обработать выбранные изображения.':`Не удалось обработать изображений: ${failed}.`)}).finally(()=>setProcessingPhotos(count=>Math.max(0,count-selected.length)))};
  const title=kind==='project'?'Проект':kind==='task'?'Задача':kind==='idea'?'Идея':kind==='waiting'?'Ожидание':'Финансовая операция';
  const set=(key:string,value:string)=>setForm(p=>({...p,[key]:value}));
