@@ -44,7 +44,7 @@ export function PersonalizationPage({config,onSave,logoConfig,onSaveLogo,showcas
   <p className="personalization-hint">Выбери изображение для значка приложения. Перемещай его в окне предпросмотра и настрой масштаб ползунками.</p>
   <div className="logo-preview-wrap">
    <div className="logo-preview-stage is-draggable" onPointerDown={beginLogoDrag} onPointerMove={moveLogoDrag} onPointerUp={endLogoDrag} onPointerCancel={endLogoDrag}>
-    {logoDraft.image&&<CropImage key={logoDraft.image} src={logoDraft.image} x={logoDraft.x} y={logoDraft.y} zoom={logoDraft.zoom}/ >}
+    {logoDraft.image&&<CropImage key={logoDraft.image} src={logoDraft.image} x={logoDraft.x} y={logoDraft.y} zoom={logoDraft.zoom}/> }
    </div>
    <span className="logo-preview-caption">Предпросмотр логотипа</span>
   </div>
