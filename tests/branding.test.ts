@@ -19,7 +19,7 @@ test('web and Android metadata use the official product name', () => {
   assert.ok(html.includes('<title>Hornys Azure Manager</title>'));
   assert.ok(capacitor.includes("appId: 'com.personal.projecthq'"));
   assert.equal(pkg.name, 'hornys-azure-manager');
-  assert.equal(pkg.version, '1.2.11');
+  assert.equal(pkg.version, '1.2.12');
 });
 
 test('the brand mascot is a square transparent PNG asset', () => {
@@ -56,8 +56,8 @@ test('Android launcher generation replaces template icons and respects adaptive 
   assert.ok(script.includes('Adaptive launcher XML missing from APK'));
   assert.ok(script.includes('foreground_occupancy < 0.60'));
   assert.ok(workflow.includes('npx --yes @capacitor/assets generate --android'));
-  assert.ok(workflow.includes('versionCode 119'));
-  assert.ok(workflow.includes('versionName "1.2.11"'));
+  assert.ok(workflow.includes('versionCode 120'));
+  assert.ok(workflow.includes('versionName "1.2.12"'));
   assert.ok(workflow.includes('python3 scripts/generate-android-icon.py --verify-apk'));
 });
 
