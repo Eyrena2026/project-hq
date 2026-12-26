@@ -49,7 +49,7 @@ function HeaderComposition({config,logoConfig,preview=false,dragHandlers}:{confi
    <div className="brand-mark" aria-label="Логотип приложения">
     {logoConfig.image?<CropImage key={logoConfig.image} src={logoConfig.image} x={logoConfig.x} y={logoConfig.y} zoom={logoConfig.zoom}/>:<span>♉</span>}
    </div>
-   <div className="brand-copy"><div className="brand-title">Hornys <span className="azure-script" aria-label="Azure"><span className="azure-script-word">A</span><svg className="azure-latin-z" viewBox="0 0 30 32" role="img" aria-label="z"><path d="M3 8 C9 3 20 3 26 8 C22 12 11 19 5 24 C12 22 21 22 27 25" /></svg><span className="azure-script-word">ure</span><span className="azure-heart" aria-hidden="true">♡</span></span> Manager</div></div>
+   <div className="brand-copy"><div className="brand-title">Hornys <span className="azure-script" aria-label="Azure"><span className="azure-script-word">A</span><svg className="azure-latin-z" viewBox="0 0 24 24" role="img" aria-label="z"><path d="M3 6 C8 2 17 2 21 6 L4 18 C10 16 17 16 22 19" /></svg><span className="azure-script-word">ure</span><span className="azure-heart" aria-hidden="true">♡</span></span> Manager</div></div>
   </div>
  </div>;
 }

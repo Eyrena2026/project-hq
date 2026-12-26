@@ -40,8 +40,8 @@ jobs:
         run: |
           grep -qE 'versionCode[[:space:]]+[0-9]+' android/app/build.gradle
           grep -qE 'versionName[[:space:]]+"[^"]+"' android/app/build.gradle
-          sed -i -E 's/versionCode[[:space:]]+[0-9]+/versionCode 126/' android/app/build.gradle
-          sed -i -E 's/versionName[[:space:]]+"[^"]+"/versionName "1.2.18"/' android/app/build.gradle
+          sed -i -E 's/versionCode[[:space:]]+[0-9]+/versionCode 127/' android/app/build.gradle
+          sed -i -E 's/versionName[[:space:]]+"[^"]+"/versionName "1.2.19"/' android/app/build.gradle
       - name: Sync Android project
         run: npx cap sync android
       - name: Replace Android launcher icons after Capacitor sync
