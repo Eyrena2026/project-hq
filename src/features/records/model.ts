@@ -4,7 +4,6 @@ import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction} fro
 export type FormValues=Record<string,string>;
 export const accountOptions:[string,string][]=[['free','Свободные средства'],['monthly','Месячный бюджет'],['collection','Бюджет коллекции']];
 export const statuses:Record<EntityKind,[string,string][]>={
-export const statuses:Record<EntityKind,[string,string][]>={
  project:[['planned','Запланирован'],['active','Активен'],['paused','На паузе'],['waiting','Ожидает'],['completed','Завершён']],
  task:[['todo','К выполнению'],['inProgress','В работе'],['waiting','Ожидает'],['deferred','Отложено'],['done','Выполнено']],
  idea:[['new','Новая'],['review','На рассмотрении'],['promising','Перспективная'],['converted','Преобразована'],['rejected','Отклонена']],
