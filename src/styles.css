@@ -864,4 +864,6 @@ button,input,textarea,select{color:inherit}
 .settings-section+.subtle-note{color:#45658f}
 
 /* Editorial section labels: larger, blue, gently italic, title-case. */
-.eyebrow{font-family:'Dancing Script',cursive;font-size:25px;font-weight:600;font-style:italic;line-height:1.15;letter-spacing:.2px;text-transform:none;color:#278db8;margin-bottom:5px}
+.eyebrow{font-family:'Dancing Script',cursive;font-size:29px;font-weight:700;font-style:normal;line-height:1.05;letter-spacing:-.5px;text-transform:none;color:#278db8;margin-bottom:8px;position:relative;width:max-content;max-width:100%;padding:0 22px 5px 0}
+.eyebrow::after{content:"";position:absolute;left:0;bottom:0;width:78%;height:3px;border-radius:100%;background:#58c7e8;transform:rotate(-3deg);opacity:.9}
+.eyebrow::before{content:"♡";position:absolute;right:0;bottom:-2px;color:#278db8;font-family:system-ui,sans-serif;font-size:15px;font-weight:500;line-height:1}
