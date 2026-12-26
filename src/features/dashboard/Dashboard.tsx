@@ -1,4 +1,4 @@
-import {CalendarDays,ChevronRight,Clock3,Plus,Wallet} from 'lucide-react';
+import {ChevronRight,Plus,Wallet} from 'lucide-react';
 import {AzureCollectionIcon,AzureFinancesIcon,AzureIdeasIcon,AzureProjectsIcon,AzureTasksIcon,AzureWaitingIcon} from '../../components/AzureIcon';
 import {BudgetGauge,Empty,ShowcaseGallery} from '../../components/common';
 import {dateLabel,money} from '../../lib/format';
@@ -24,7 +24,7 @@ export function Dashboard({data,budgetLimits,financialCushion,openTasks,late,sho
   <BudgetGauge large title="Месячный бюджет" remaining={finance.monthly} limit={budgetLimits.monthly} detail={monthlyDetail}/>
   <div className="budget-small-grid">
    <div className="budget-gauge"><div className="budget-gauge-title">Общий остаток</div><div className="gauge-amount" style={{fontSize:22,margin:'24px 0 8px'}}>{money(finance.total)}</div><div className="gauge-detail">Финансовая подушка: {money(financialCushion)}</div></div>
-   <div className="collection-budget-gauge"><AzureCollectionIcon size={24}/><BudgetGauge title="Бюджет коллекции" remaining={finance.collection} limit={budgetLimits.collection} overage={Math.max(0,finance.collection-budgetLimits.collection)} detail={finance.collection>budgetLimits.collection?'Мррр-запас '+money(finance.collection-budgetLimits.collection):'В пределах лимита'}/></div>
+   <BudgetGauge icon={<AzureCollectionIcon size={24}/>} title="Бюджет коллекции" remaining={finance.collection} limit={budgetLimits.collection} overage={Math.max(0,finance.collection-budgetLimits.collection)} detail={finance.collection>budgetLimits.collection?'Мррр-запас '+money(finance.collection-budgetLimits.collection):'В пределах лимита'}/>
   </div>
  </section>
  <section className="quick-section"><div className="section-heading"><h2>Быстро добавить</h2><span>не потерять мысль</span></div><div className="quick-grid">{quick.map(q=>{const Icon=q.icon;return <button className="quick-action" key={q.kind} onClick={()=>onAdd(q.kind)}><Icon size={18}/><span>{q.label}</span></button>})}</div></section>
