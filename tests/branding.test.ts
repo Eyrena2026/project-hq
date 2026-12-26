@@ -6,13 +6,13 @@ const read = (path: string) => readFileSync(path, 'utf8');
 
 test('the app header keeps the brand name without duplicating the mascot', () => {
   const app = read('src/App.tsx');
-  assert.ok(header.includes('brand-title">Hornys <span className="azure-script" aria-label="Azure">'));
-  assert.ok(header.includes('className="azure-latin-z"'));
-  assert.ok(header.includes('aria-label="z"'));
   const common = read('src/components/common.tsx');
   const header = read('src/features/personalization/HeaderComposition.tsx');
   const secondaryPages = read('src/features/navigation/SecondaryPages.tsx');
   const css = read('src/styles.css');
+  assert.ok(header.includes('brand-title">Hornys <span className="azure-script" aria-label="Azure">'));
+  assert.ok(header.includes('className="azure-latin-z"'));
+  assert.ok(header.includes('aria-label="z"'));
   assert.ok(!css.includes('@import "@fontsource/allura/400.css";'));
   assert.ok(css.includes('@import "@fontsource/dancing-script/600.css";'));
   assert.ok(css.includes('.azure-script::after'));
