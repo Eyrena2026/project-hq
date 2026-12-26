@@ -1,11 +1,11 @@
-import {useEffect,useRef,useState,type ElementType,type KeyboardEvent as ReactKeyboardEvent,type ReactNode,type TouchEvent as ReactTouchEvent} from 'react';
+import {useEffect,useRef,useState,type KeyboardEvent as ReactKeyboardEvent,type ReactNode,type TouchEvent as ReactTouchEvent} from 'react';
 import {ChevronLeft,ChevronRight,Home,Image as ImageIcon,Search} from 'lucide-react';
 import {money} from '../lib/format';
 import type {ShowcaseImage} from '../types';
 
 export function Heading({title,description,eyebrow='Раздел',action}:{title:string;description?:string;eyebrow?:string;action?:ReactNode}){return <div className="section-heading page-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1>{description&&<p>{description}</p>}</div>{action}</div>}
 
-export function Stat({label,value,icon:Icon,tone='blue'}:{label:string;value:string|number;icon:ElementType<{size?:number}>;tone?:string}){return <div className="stat-card"><div className={'stat-icon '+tone}><Icon size={18}/></div><div className="stat-value">{value}</div><div className="stat-label">{label}</div></div>}
+export function Stat({label,value,icon:Icon,tone='blue'}:{label:string;value:string|number;icon:typeof Home;tone?:string}){return <div className="stat-card"><div className={'stat-icon '+tone}><Icon size={18}/></div><div className="stat-value">{value}</div><div className="stat-label">{label}</div></div>}
 
 export function Empty({title,description,action}:{title:string;description:string;action?:ReactNode}){return <div className="empty-state"><h3>{title}</h3><p>{description}</p>{action}</div>}
 
