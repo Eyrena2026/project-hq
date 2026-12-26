@@ -1001,3 +1001,48 @@ body{
 .badge.warning{background:#fff0d9;color:#805a24}
 .positive{color:#83dfc3}
 .form-error{color:#f0a0b4}
+
+
+/* Page heading hierarchy: the script label is decorative; the page title leads. */
+.section-heading.page-heading{
+ align-items:flex-start;
+ margin:24px 2px 16px;
+}
+.section-heading.page-heading .eyebrow{
+ font-size:19px;
+ line-height:1.1;
+ letter-spacing:0;
+ margin:0 0 8px;
+ padding:0 17px 4px 0;
+}
+.section-heading.page-heading .eyebrow::after{
+ left:4%;
+ bottom:0;
+ width:62%;
+ height:1px;
+ border:0;
+ border-radius:2px;
+ background:linear-gradient(90deg,#4ba6f8,#74b2eb);
+ transform:rotate(-2deg);
+ opacity:.9;
+}
+.section-heading.page-heading .eyebrow::before{
+ right:0;
+ bottom:-1px;
+ font-size:12px;
+}
+.section-heading.page-heading h1{
+ font-size:25px;
+ line-height:1.2;
+ font-weight:750;
+ letter-spacing:-.25px;
+}
+.section-heading.page-heading p{
+ margin-top:6px;
+ font-size:13px;
+ line-height:1.45;
+}
+@media(max-width:420px){
+ .section-heading.page-heading h1{font-size:25px}
+ .section-heading.page-heading .eyebrow{font-size:19px}
+}
