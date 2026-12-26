@@ -137,3 +137,25 @@ test('backup validation rejects malformed or oversized project showcase images',
     );
   }
 });
+test('backup validation preserves archived projects, entity links and soft-deleted records', () => {
+  const deletedAt = '2026-12-24T12:00:00.000Z';
+  const parsed = parseBackup(backup(2, {
+    projects: [{ id: 'project-1', title: 'Archived project', status: 'archived', deletedAt }],
+    tasks: [{ id: 'task-1', title: 'Linked task', status: 'todo', projectId: 'project-1' }],
+    ideas: [{ id: 'idea-1', title: 'Linked idea', status: 'new', projectId: 'project-1' }],
+    waiting: [{ id: 'waiting-1', title: 'Linked expectation', status: 'waiting', projectId: 'project-1' }],
+    transactions: [{
+      id: 'tx-linked', title: 'Linked expense', amount: 50, date: '2026-12-24',
+      type: 'expense', status: 'paid', account: 'monthly', currency: 'RUB',
+      projectId: 'project-1', deletedAt,
+    }],
+  }));
+
+  assert.equal(parsed.projects[0].status, 'archived');
+  assert.equal(parsed.projects[0].deletedAt, deletedAt);
+  assert.equal(parsed.tasks[0].projectId, 'project-1');
+  assert.equal(parsed.ideas[0].projectId, 'project-1');
+  assert.equal(parsed.waiting[0].projectId, 'project-1');
+  assert.equal(parsed.transactions[0].projectId, 'project-1');
+  assert.equal(parsed.transactions[0].deletedAt, deletedAt);
+});
