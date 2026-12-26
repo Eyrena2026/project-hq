@@ -1,8 +1,32 @@
+import type { FinanceSettings, Idea, Project, Task, Transaction, WaitingItem } from '../types';
+
 type BackupRow = Record<string, unknown>;
 
 function isObject(value: unknown): value is BackupRow {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
+
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((entry: unknown) => typeof entry === 'string');
+}
+
+const allowedEnums: Record<string, Record<string, readonly string[]>> = {
+  'проекты': {
+    status: ['idea', 'planned', 'active', 'paused', 'waiting', 'completed', 'archived'],
+    priority: ['low', 'normal', 'high', 'critical'],
+    progressMode: ['automatic', 'manual'],
+  },
+  'задачи': {
+    status: ['todo', 'inProgress', 'waiting', 'deferred', 'done'],
+    priority: ['low', 'normal', 'high', 'critical'],
+  },
+  'идеи': {
+    status: ['new', 'review', 'promising', 'converted', 'rejected'],
+  },
+  'ожидания': {
+    status: ['waiting', 'replied', 'remind', 'overdue', 'done', 'cancelled'],
+  },
+};
 
 function validateBackupRows(name: string, value: unknown, required: string[] = []): BackupRow[] {
   if (value === undefined) return [];
@@ -27,6 +51,11 @@ function validateBackupRows(name: string, value: unknown, required: string[] = [
         throw new Error(`Поле «${field}» в разделе «${name}» имеет неверный формат.`);
       }
     }
+    for (const [field, allowed] of Object.entries(allowedEnums[name] ?? {})) {
+      if (item[field] !== undefined && !allowed.includes(String(item[field]))) {
+        throw new Error(`Поле «${field}» в разделе «${name}» содержит неизвестное значение.`);
+      }
+    }
     if (item.deletedAt !== undefined && item.deletedAt !== null && typeof item.deletedAt !== 'string') {
       throw new Error(`Поле «deletedAt» в разделе «${name}» имеет неверный формат.`);
     }
@@ -36,10 +65,20 @@ function validateBackupRows(name: string, value: unknown, required: string[] = [
       }
     }
     for (const field of ['photos', 'tags', 'links']) {
-      if (item[field] !== undefined && (!Array.isArray(item[field]) || !(item[field] as unknown[]).every(entry => typeof entry === 'string'))) {
+      if (item[field] !== undefined && !isStringArray(item[field])) {
         throw new Error(`Список «${field}» в разделе «${name}» имеет неверный формат.`);
       }
     }
+    if (item.references !== undefined) {
+      if (!Array.isArray(item.references) || item.references.length > 100) throw new Error(`Список ссылок в разделе «${name}» имеет неверный формат или слишком велик.`);
+      const referenceIds = new Set<string>();
+      for (const reference of item.references) {
+        if (!isObject(reference) || typeof reference.id !== 'string' || !reference.id.trim() || typeof reference.label !== 'string' || typeof reference.url !== 'string' || !reference.url.trim() || reference.url.length > 2048 || reference.label.length > 160 || referenceIds.has(reference.id)) throw new Error(`Ссылка в разделе «${name}» имеет неверный формат.`);
+        referenceIds.add(reference.id); let parsed: URL; try { parsed = new URL(reference.url); } catch { throw new Error(`Адрес ссылки в разделе «${name}» имеет неверный формат.`); }
+        if (!['https:','http:','mailto:','tel:'].includes(parsed.protocol)) throw new Error(`Тип ссылки в разделе «${name}» не поддерживается.`);
+      }
+    }
+    if (item.photos !== undefined && (!isStringArray(item.photos) || item.photos.length > 100)) throw new Error(`Список «photos» в разделе «${name}» имеет неверный формат или слишком велик.`);
     if (item.showcaseImages !== undefined) {
       if (!Array.isArray(item.showcaseImages) || item.showcaseImages.length > 24) {
         throw new Error(`Витрина проекта в записи ${index + 1} имеет неверный формат или превышает лимит изображений.`);
@@ -60,12 +99,12 @@ function validateBackupRows(name: string, value: unknown, required: string[] = [
 }
 
 export interface ValidatedBackup {
-  projects: BackupRow[];
-  tasks: BackupRow[];
-  ideas: BackupRow[];
-  waiting: BackupRow[];
-  transactions: BackupRow[];
-  financeSettings: BackupRow[];
+  projects: Project[];
+  tasks: Task[];
+  ideas: Idea[];
+  waiting: WaitingItem[];
+  transactions: Transaction[];
+  financeSettings: FinanceSettings[];
 }
 
 /** Parse and validate the complete backup before any IndexedDB write begins. */
@@ -128,11 +167,19 @@ export function parseBackup(json: string): ValidatedBackup {
       }
     }
     for (const field of ['monthlyLimit', 'collectionLimit', 'financialCushion']) {
-      if ((settings[field] as number) < 0) {
+      const value = settings[field];
+      if (typeof value === 'number' && value < 0) {
         throw new Error(`Поле «${field}» в финансовых настройках ${index + 1} не может быть отрицательным.`);
       }
     }
   }
 
-  return { projects, tasks, ideas, waiting, transactions, financeSettings };
+  return {
+    projects: projects as unknown as Project[],
+    tasks: tasks as unknown as Task[],
+    ideas: ideas as unknown as Idea[],
+    waiting: waiting as unknown as WaitingItem[],
+    transactions: transactions as unknown as Transaction[],
+    financeSettings: financeSettings as unknown as FinanceSettings[],
+  };
 }

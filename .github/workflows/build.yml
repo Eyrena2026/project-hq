@@ -1,7 +1,7 @@
 name: Check Hornys Azure Manager
 on:
   push:
-    branches: [main]
+    branches: [main, architecture/audit-and-refactor-2026-12-26]
     paths:
       - 'src/**'
       - 'tests/**'
@@ -15,7 +15,7 @@ on:
       - 'vite.config.ts'
       - '.github/workflows/**'
   pull_request:
-    branches: [main]
+    branches: [main, architecture/audit-and-refactor-2026-12-26]
     paths:
       - 'src/**'
       - 'tests/**'
@@ -38,8 +38,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -54,7 +54,7 @@ jobs:
         run: npm audit --audit-level=high
       - name: Preserve dependency diagnostics
         if: always() && hashFiles('package-lock.json') != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: project-hq-dependency-diagnostics
           path: |

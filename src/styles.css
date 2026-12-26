@@ -807,3 +807,31 @@ button,input,textarea,select{color:inherit}
 .project-showcase-dialog-actions{position:sticky;bottom:calc(-18px - env(safe-area-inset-bottom));display:flex;justify-content:flex-end;gap:9px;margin:16px -18px calc(-18px - env(safe-area-inset-bottom));padding:12px 18px calc(18px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(27,32,48,.92),#1b2030 24%);border-top:1px solid rgba(148,163,211,.16)}
 .project-showcase-dialog-actions .primary-button,.project-showcase-dialog-actions .secondary-button{min-height:42px}
 @media(min-width:640px){.project-showcase-backdrop{align-items:center;padding:20px}.project-showcase-dialog{border-radius:24px;max-height: min(86dvh,820px)}.project-showcase-dialog .dialog-heading{border-radius:24px 24px 0 0}}
+
+
+/* Shared record references and contact links */
+.reference-editor{display:grid;gap:10px}.reference-editor-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}.reference-editor-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) auto;align-items:end;gap:8px;padding:10px;border:1px solid var(--line);border-radius:14px;background:#20273a}.reference-editor-row label{display:grid;gap:5px;min-width:0}.reference-editor-row label>span{font-size:10px;color:var(--muted)}.reference-editor-row input{margin:0!important;min-width:0;font-size:12px!important;padding:10px!important}.record-references{margin:20px 0 24px}.record-reference-list{display:grid;gap:8px}.record-reference-link{display:flex;align-items:center;gap:10px;padding:11px 12px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#242b40,#191e2d);color:var(--milk);text-decoration:none}.record-reference-link>span:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}.record-reference-link b,.record-reference-link small{overflow-wrap:anywhere}.record-reference-link b{font-size:12px}.record-reference-link small{font-size:10px;color:var(--muted)}.record-reference-icon{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:10px;background:#2b3a55;color:var(--blue)}
+@media(max-width:480px){.reference-editor-row{grid-template-columns:minmax(0,1fr) auto}.reference-editor-row label:first-child{grid-column:1/-1}.reference-editor-row label:nth-child(2){grid-column:1}.reference-editor-row .delete-mini{grid-column:2;grid-row:2}}
+
+/* Dedicated task detail page */
+.task-detail-card{padding:17px;margin:14px 0 22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#242b40,#191e2d)}
+.task-detail-meta{display:flex;gap:8px;flex-wrap:wrap}
+.task-detail-description{margin:15px 0 0;color:var(--muted);font-size:13px;line-height:1.6;white-space:pre-wrap}
+.task-detail-dates{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:12px}
+.task-related-project{display:flex;align-items:center;gap:9px;width:100%;margin-top:16px;padding:11px 12px;border:1px solid var(--line);border-radius:13px;background:#20273a;color:var(--blue);text-align:left;font:inherit;font-size:12px}
+.task-related-project span{flex:1;min-width:0}
+.task-detail-photos{margin:22px 0}
+.task-detail-photos .showcase-gallery{margin-top:12px}
+
+
+/* Predictable scrolling for long record forms and photo controls. */
+.record-dialog{display:flex;flex-direction:column;max-height:min(90dvh,900px);overflow:hidden;padding:0}
+.record-dialog .dialog-heading{position:relative;flex:none;margin:0;padding:18px 20px 14px}
+.record-dialog .form-grid{display:grid;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 20px 8px;scrollbar-gutter:stable}
+.record-dialog>.form-error{flex:none;margin:6px 20px 0}
+.record-dialog .dialog-actions{flex:none;margin:0;padding:13px 20px calc(16px + env(safe-area-inset-bottom));background:#1b2030;border-top:1px solid rgba(148,163,211,.16)}
+.task-photo-management-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:8px}
+.task-photo-management-card{display:grid;gap:7px;min-width:0;padding:7px;border:1px solid var(--line);border-radius:13px;background:#20273a}
+.task-photo-management-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px}
+.task-photo-management-card .secondary-button{width:100%;justify-content:center;min-height:34px;padding:7px;font-size:11px}
+@media(max-width:420px){.record-dialog .dialog-heading{padding:16px 16px 12px}.record-dialog .form-grid{padding:14px 16px 8px}.record-dialog>.form-error{margin-right:16px;margin-left:16px}.record-dialog .dialog-actions{padding-right:16px;padding-left:16px}}

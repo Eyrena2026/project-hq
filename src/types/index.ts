@@ -6,6 +6,8 @@ export type WaitingStatus = 'waiting' | 'replied' | 'remind' | 'overdue' | 'done
 export type TransactionType = 'plannedExpense' | 'expense' | 'income' | 'reserve' | 'refund' | 'transfer';
 export type TransactionStatus = 'planned' | 'paid' | 'cancelled';
 
+export interface ReferenceLink { id: string; label: string; url: string }
+
 export interface BaseRecord {
   id: string;
   createdAt: string;
@@ -24,10 +26,12 @@ export interface Project extends BaseRecord {
   manualProgress: number;
   cover?: string;
   showcaseImages?: { id: string; src: string; name: string }[];
+  references?: ReferenceLink[];
 }
 export interface Task extends BaseRecord {
   projectId?: string;
   photos?: string[];
+  references?: ReferenceLink[];
   title: string;
   description: string;
   status: TaskStatus;
@@ -45,6 +49,7 @@ export interface Idea extends BaseRecord {
   estimatedBudget?: number;
   projectId?: string;
   links: string[];
+  references?: ReferenceLink[];
 }
 export interface WaitingItem extends BaseRecord {
   projectId?: string;
@@ -56,6 +61,8 @@ export interface WaitingItem extends BaseRecord {
   expectedAt?: string;
   nextCheckAt?: string;
   notes: string;
+  photos?: string[];
+  references?: ReferenceLink[];
 }
 export interface Transaction extends BaseRecord {
   projectId?: string;
@@ -70,7 +77,17 @@ export interface Transaction extends BaseRecord {
   account?: 'free' | 'monthly' | 'collection';
   targetAccount?: 'free' | 'monthly' | 'collection';
 }
+export interface ShowcaseImage { id: string; src: string; name: string }
+
 export type EntityKind = 'project' | 'task' | 'idea' | 'waiting' | 'transaction';
+export interface EntityMap {
+  project: Project;
+  task: Task;
+  idea: Idea;
+  waiting: WaitingItem;
+  transaction: Transaction;
+}
+export type AnyRecord = EntityMap[EntityKind];
 
 
 export interface FinanceSettings {

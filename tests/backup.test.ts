@@ -95,6 +95,24 @@ test('backup validation rejects invalid financial settings before import', () =>
   assert.throws(() => parseBackup(backup('2' as unknown as number)), /Файл не похож/);
 });
 
+test('backup validation rejects unknown project, task, idea and waiting statuses and enum values', () => {
+  const invalidCases = [
+    { projects: [{ id: 'p-1', title: 'Project', status: 'mystery' }] },
+    { projects: [{ id: 'p-1', title: 'Project', status: 'active', priority: 'urgent' }] },
+    { projects: [{ id: 'p-1', title: 'Project', status: 'active', progressMode: 'automatic-ish' }] },
+    { tasks: [{ id: 't-1', title: 'Task', status: 'started' }] },
+    { ideas: [{ id: 'i-1', title: 'Idea', status: 'maybe' }] },
+    { waiting: [{ id: 'w-1', title: 'Waiting', status: 'unknown' }] },
+  ];
+
+  for (const data of invalidCases) {
+    assert.throws(
+      () => parseBackup(backup(2, data)),
+      /неизвестное значение/,
+    );
+  }
+});
+
 test('backup validation preserves valid project showcase images', () => {
   const images = [{ id: 'image-1', src: 'data:image/png;base64,AAAA', name: 'cover.png' }];
   const parsed = parseBackup(backup(2, {
@@ -117,5 +135,57 @@ test('backup validation rejects malformed or oversized project showcase images',
       })),
       /Витрина проекта|Изображение витрины проекта/,
     );
+  }
+});
+test('backup validation preserves archived projects, entity links and soft-deleted records', () => {
+  const deletedAt = '2026-12-24T12:00:00.000Z';
+  const parsed = parseBackup(backup(2, {
+    projects: [{ id: 'project-1', title: 'Archived project', status: 'archived', deletedAt }],
+    tasks: [{ id: 'task-1', title: 'Linked task', status: 'todo', projectId: 'project-1' }],
+    ideas: [{ id: 'idea-1', title: 'Linked idea', status: 'new', projectId: 'project-1' }],
+    waiting: [{ id: 'waiting-1', title: 'Linked expectation', status: 'waiting', projectId: 'project-1' }],
+    transactions: [{
+      id: 'tx-linked', title: 'Linked expense', amount: 50, date: '2026-12-24',
+      type: 'expense', status: 'paid', account: 'monthly', currency: 'RUB',
+      projectId: 'project-1', deletedAt,
+    }],
+  }));
+
+  assert.equal(parsed.projects[0].status, 'archived');
+  assert.equal(parsed.projects[0].deletedAt, deletedAt);
+  assert.equal(parsed.tasks[0].projectId, 'project-1');
+  assert.equal(parsed.ideas[0].projectId, 'project-1');
+  assert.equal(parsed.waiting[0].projectId, 'project-1');
+  assert.equal(parsed.transactions[0].projectId, 'project-1');
+  assert.equal(parsed.transactions[0].deletedAt, deletedAt);
+});
+
+
+test('backup validation preserves references and waiting photos', () => {
+  const references = [
+    { id: 'site', label: 'Сайт', url: 'https://example.com/item' },
+    { id: 'telegram', label: 'Telegram', url: 'https://t.me/example' },
+    { id: 'email', label: 'Почта', url: 'mailto:hello@example.com' },
+    { id: 'phone', label: 'Телефон', url: 'tel:+79990000000' },
+  ];
+  const parsed = parseBackup(backup(2, {
+    projects: [{ id: 'p1', title: 'Проект', status: 'active', references }],
+    tasks: [{ id: 't1', title: 'Задача', status: 'todo', references }],
+    ideas: [{ id: 'i1', title: 'Идея', status: 'new', references, links: ['https://legacy.example'] }],
+    waiting: [{ id: 'w1', title: 'Заказ', status: 'waiting', references, photos: ['data:image/jpeg;base64,AAAA'] }],
+  }));
+  assert.deepEqual(parsed.projects[0].references, references);
+  assert.deepEqual(parsed.tasks[0].references, references);
+  assert.deepEqual(parsed.ideas[0].references, references);
+  assert.deepEqual(parsed.ideas[0].links, ['https://legacy.example']);
+  assert.deepEqual(parsed.waiting[0].references, references);
+  assert.deepEqual(parsed.waiting[0].photos, ['data:image/jpeg;base64,AAAA']);
+});
+
+test('backup validation rejects unsafe record references', () => {
+  for (const url of ['javascript:alert(1)', '', 'file:///etc/passwd']) {
+    assert.throws(() => parseBackup(backup(2, {
+      waiting: [{ id: 'w1', title: 'Заказ', status: 'waiting', references: [{ id: 'x', label: 'Bad', url }] }],
+    })));
   }
 });
