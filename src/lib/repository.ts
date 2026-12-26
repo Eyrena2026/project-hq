@@ -1,7 +1,7 @@
 import { db } from '../db/database';
 import { parseBackup } from './backup-validation';
 import type { EntityTable } from 'dexie';
-import type { BaseRecord, EntityKind, EntityMap, FinanceSettings, Project, Task, Idea, WaitingItem, Transaction } from '../types';
+import type { BaseRecord, EntityKind, EntityMap, FinanceSettings } from '../types';
 
 type EntityTables = { [K in EntityKind]: EntityTable<EntityMap[K], 'id'> };
 const tables: EntityTables = {
@@ -41,7 +41,7 @@ export async function saveRecord<K extends EntityKind>(kind: K, data: Omit<Entit
 
 export async function softDelete<K extends EntityKind>(kind: K, id: string): Promise<void> {
   const table = tableFor(kind);
-  const row = await table.get(id);
+  const row = await table.where('id').equals(id).first();
   if (!row) return;
   const timestamp = now();
   await table.put({ ...row, deletedAt: timestamp, updatedAt: timestamp });
@@ -49,7 +49,7 @@ export async function softDelete<K extends EntityKind>(kind: K, id: string): Pro
 
 export async function restoreRecord<K extends EntityKind>(kind: K, id: string): Promise<void> {
   const table = tableFor(kind);
-  const row = await table.get(id);
+  const row = await table.where('id').equals(id).first();
   if (!row) return;
   await table.put({ ...row, deletedAt: null, updatedAt: now() });
 }
