@@ -41,6 +41,9 @@ test('Android launcher generation replaces template icons and respects adaptive 
   assert.ok(script.includes('existing_dirs[0] if existing_dirs else candidate_dirs[0]'));
   assert.ok(script.includes('for directory in candidate_dirs:'));
   assert.ok(script.includes('target_width = round(size * 0.66)'));
+  assert.ok(script.includes('image_mean_difference(actual, expected)'));
+  assert.ok(script.includes('mean pixel difference'));
+  assert.ok(script.includes('expected_legacy = make_legacy_tile(mascot).resize((192, 192), Image.Resampling.LANCZOS)'));
   assert.ok(script.includes('ic_launcher_round.png'));
   assert.ok(script.includes('def verify_apk(apk_path):'));
   assert.ok(workflow.includes('npx --yes @capacitor/assets generate --android'));
