@@ -1,7 +1,11 @@
 node_modules/
 dist/
 android/
+.gradle/
+*.apk
+*.aab
 *.log
+npm-debug.log*
 .DS_Store
 .env
 .env.*
