@@ -124,6 +124,39 @@ def remove_unused_launcher_resources(res_dir):
     print("Removed unused Capacitor launcher resources: " + (", ".join(removed) if removed else "none found"))
 
 
+
+def remove_splash_screen_icon():
+    """Keep Android's launch screen clean; the user chooses the in-app logo manually."""
+    res_dir = Path("android/app/src/main/res")
+    candidates = sorted(res_dir.glob("values*/styles.xml"))
+    style_pattern = re.compile(
+        r'(<style\\b[^>]*name=["\\']AppTheme\\.NoActionBarLaunch["\\'][^>]*>)([\\s\\S]*?)(</style>)'
+    )
+    icon_pattern = re.compile(
+        r'<item\\s+name=["\\']windowSplashScreenAnimatedIcon["\\']\\s*>[\\s\\S]*?</item>'
+    )
+    patched = []
+    for path in candidates:
+        content = path.read_text(encoding="utf-8")
+        match = style_pattern.search(content)
+        if not match:
+            continue
+        body = match.group(2)
+        transparent_item = '<item name="windowSplashScreenAnimatedIcon">@android:color/transparent</item>'
+        if icon_pattern.search(body):
+            body = icon_pattern.sub(transparent_item, body)
+        else:
+            body = body.rstrip() + "\\n        " + transparent_item + "\\n    "
+        content = content[:match.start(2)] + body + content[match.end(2):]
+        path.write_text(content, encoding="utf-8")
+        patched.append(str(path))
+    if not patched:
+        raise FileNotFoundError(
+            "Could not find AppTheme.NoActionBarLaunch in Android values*/styles.xml"
+        )
+    print("Removed Android splash-screen icon: " + ", ".join(patched))
+
+
 def generate_android_resources(mascot, tile):
     res_dir = Path("android/app/src/main/res")
     if not res_dir.exists():
@@ -195,6 +228,7 @@ def generate_android_resources(mascot, tile):
     manifest = manifest.replace(expected_round, 'android:roundIcon="@mipmap/azure_launcher_round"', 1)
     manifest_path.write_text(manifest, encoding="utf-8")
 
+    remove_splash_screen_icon()
     remove_unused_launcher_resources(res_dir)
     print(f"Manifest now uses @mipmap/azure_launcher and @mipmap/azure_launcher_round; adaptive XML in {adaptive_dir}")
 
