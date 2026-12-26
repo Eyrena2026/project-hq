@@ -1077,3 +1077,127 @@ body{
 }
 .settings-info span{color:#d4def5}
 .settings-info b{color:#fff;font-weight:750}
+
+
+/* Azure visual pass: unify indigo surfaces, remove legacy navy patches, and give controls consistent depth. */
+:root{
+ --azure-indigo:#4d558d;
+ --azure-indigo-mid:#5c8acf;
+ --azure-indigo-deep:#3a3f6f;
+ --azure-sky:#74b2eb;
+ --azure-ice:#a9d8f5;
+}
+.finance-summary,
+.brand-row,
+.bottom-nav{
+ border-color:rgba(169,216,245,.48);
+ background:
+  radial-gradient(ellipse at 18% 0%,rgba(169,216,245,.24),transparent 52%),
+  linear-gradient(145deg,#5c8acf 0%,#4d558d 54%,#3a3f6f 100%);
+ box-shadow:
+  0 12px 26px rgba(38,38,67,.18),
+  0 3px 8px rgba(72,105,178,.12),
+  inset 0 1px 0 rgba(255,255,255,.34),
+  inset 0 -2px 0 rgba(38,38,67,.12);
+}
+.azure-masthead{
+ border-color:rgba(169,216,245,.46);
+ background:linear-gradient(180deg,rgba(116,178,235,.16),rgba(77,85,141,.12));
+ box-shadow:0 12px 28px rgba(38,38,67,.12),inset 0 1px 0 rgba(255,255,255,.56);
+}
+.brand-row{
+ color:#fff;
+ border-top-color:rgba(255,255,255,.22);
+ backdrop-filter:blur(14px);
+}
+.azure-masthead .brand-title{color:#fff}
+.azure-masthead .brand-title span{color:#74d5f4}
+.azure-masthead .brand-subtitle{color:#e8efff}
+.finance-summary{
+ color:#dff6ff;
+}
+.finance-summary small{color:#bfeaff}
+.finance-summary b{color:#fff;text-shadow:0 1px 0 rgba(38,38,67,.12)}
+.bottom-nav{
+ background:
+  radial-gradient(ellipse at 50% 0%,rgba(169,216,245,.20),transparent 60%),
+  linear-gradient(145deg,#4d558d 0%,#3a3f6f 100%);
+}
+.nav-item{color:#e1e8fb}
+.nav-item.active{
+ color:#d9f5ff;
+ background:linear-gradient(145deg,rgba(116,178,235,.34),rgba(92,138,207,.20));
+ box-shadow:0 5px 13px rgba(38,38,67,.14),inset 0 1px 0 rgba(255,255,255,.34),inset 0 0 0 1px rgba(169,216,245,.32);
+}
+.primary-button,
+.settings-section .secondary-button{
+ border:1px solid rgba(255,255,255,.72);
+ background:
+  linear-gradient(180deg,rgba(255,255,255,.24),rgba(255,255,255,0) 42%),
+  linear-gradient(120deg,#8bc8ef 0%,#74b2eb 42%,#5c8acf 100%);
+ color:#202747;
+ box-shadow:
+  0 8px 18px rgba(72,105,178,.22),
+  0 2px 4px rgba(38,38,67,.08),
+  inset 0 1px 0 rgba(255,255,255,.82),
+  inset 0 -2px 0 rgba(58,63,111,.12);
+ text-shadow:0 1px 0 rgba(255,255,255,.20);
+}
+.secondary-button{
+ border:1px solid rgba(169,216,245,.50);
+ background:
+  linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,0) 48%),
+  linear-gradient(145deg,#5c8acf,#4d558d);
+ color:#fff;
+ box-shadow:0 6px 14px rgba(38,38,67,.13),inset 0 1px 0 rgba(255,255,255,.34),inset 0 -2px 0 rgba(38,38,67,.12);
+}
+.quick-action,
+.more-card,
+.entity-card,
+.record-card,
+.stat-card,
+.settings-card,
+.panel,
+.welcome-card,
+.task-detail-card,
+.project-detail-card,
+.budget-settings,
+.budget-gauge,
+.finance-summary{
+ box-shadow:
+  0 9px 20px rgba(38,38,67,.10),
+  0 2px 6px rgba(72,105,178,.06),
+  inset 0 1px 0 rgba(255,255,255,.78),
+  inset 0 -1px 0 rgba(181,190,231,.14);
+}
+.quick-action,
+.record-card,
+.stat-card,
+.settings-card,
+.panel,
+.welcome-card{
+ background:
+  linear-gradient(180deg,rgba(255,255,255,.82) 0%,rgba(255,255,255,0) 34%),
+  linear-gradient(145deg,#fff 0%,#f3f4fc 68%,#e8f3fc 100%);
+}
+.more-card,
+.entity-card,
+.task-detail-card,
+.project-detail-card,
+.budget-settings{
+ background:
+  radial-gradient(ellipse at 16% 0%,rgba(169,216,245,.22),transparent 48%),
+  linear-gradient(145deg,#5c8acf 0%,#4d558d 52%,#3a3f6f 100%);
+ border-color:rgba(169,216,245,.42);
+}
+.more-card b,.entity-card .entity-main-button,.entity-card .entity-copy b{color:#fff}
+.more-card small,.entity-card .entity-copy small,.entity-card .entity-meta{color:#e1e8fb}
+.record-icon,.settings-icon{
+ box-shadow:0 5px 12px rgba(72,105,178,.12),inset 0 1px 0 rgba(255,255,255,.88);
+}
+.settings-info{
+ background:
+  radial-gradient(ellipse at 14% 0%,rgba(169,216,245,.22),transparent 50%),
+  linear-gradient(145deg,#5c8acf 0%,#4d558d 52%,#3a3f6f 100%);
+ box-shadow:0 12px 25px rgba(38,38,67,.16),inset 0 1px 0 rgba(255,255,255,.30),inset 0 -2px 0 rgba(38,38,67,.12);
+}
