@@ -17,9 +17,9 @@ test('web and Android metadata use the official product name', () => {
   const capacitor = read('capacitor.config.ts');
   const pkg = JSON.parse(read('package.json'));
   assert.ok(html.includes('<title>Hornys Azure Manager</title>'));
-  assert.ok(capacitor.includes("appId: 'com.personal.projecthq'"));
+  assert.ok(capacitor.includes("appId: 'com.personal.hornysazuremanager'"));
   assert.equal(pkg.name, 'hornys-azure-manager');
-  assert.equal(pkg.version, '1.2.12');
+  assert.equal(pkg.version, '1.2.13');
 });
 
 test('the brand mascot is a square transparent PNG asset', () => {
@@ -50,14 +50,17 @@ test('Android launcher generation replaces template icons and respects adaptive 
   assert.ok(script.includes('expected_legacy = make_legacy_tile(mascot).resize((192, 192), Image.Resampling.LANCZOS)'));
   assert.ok(script.includes('ic_launcher_round.png'));
   assert.ok(script.includes('def verify_apk(apk_path):'));
-  assert.ok(script.includes('mipmap-anydpi-v26'));
-  assert.ok(script.includes('@mipmap/ic_launcher_foreground'));
-  assert.ok(script.includes('@mipmap/ic_launcher_background'));
-  assert.ok(script.includes('Adaptive launcher XML missing from APK'));
+  assert.ok(script.includes('def remove_unused_launcher_resources(res_dir):'));
+  assert.ok(script.includes('drawable-anydpi-v24'));
+  assert.ok(script.includes('def decode_binary_xml(data):'));
+  assert.ok(script.includes('def decode_resource_file_paths(data):'));
+  assert.ok(script.includes('def verify_manifest_icon_resources(apk):'));
+  assert.ok(script.includes('def verify_adaptive_layer_references(apk, resource_table):'));
+  assert.ok(script.includes('Unused Capacitor launcher template resources remain in APK'));
   assert.ok(script.includes('foreground_occupancy < 0.60'));
   assert.ok(workflow.includes('npx --yes @capacitor/assets generate --android'));
-  assert.ok(workflow.includes('versionCode 120'));
-  assert.ok(workflow.includes('versionName "1.2.12"'));
+  assert.ok(workflow.includes('versionCode 121'));
+  assert.ok(workflow.includes('versionName "1.2.13"'));
   assert.ok(workflow.includes('python3 scripts/generate-android-icon.py --verify-apk'));
 });
 
