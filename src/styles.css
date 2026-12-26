@@ -827,7 +827,7 @@ button,input,textarea,select{color:inherit}
 /* Predictable scrolling for long record forms and photo controls. */
 .record-dialog{display:flex;flex-direction:column;max-height:min(90dvh,900px);overflow:hidden;padding:0}
 .record-dialog .dialog-heading{position:relative;flex:none;margin:0;padding:18px 20px 14px}
-.record-dialog .form-grid{display:grid;flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 20px 8px;scrollbar-gutter:stable}
+.record-dialog .form-grid{display:grid;flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:16px 20px 8px;scrollbar-gutter:stable}
 .record-dialog>.form-error{flex:none;margin:6px 20px 0}
 .record-dialog .dialog-actions{flex:none;margin:0;padding:13px 20px calc(16px + env(safe-area-inset-bottom));background:#1b2030;border-top:1px solid rgba(148,163,211,.16)}
 .task-photo-management-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px;margin-top:8px}
