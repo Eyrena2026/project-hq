@@ -20,7 +20,7 @@ test('web and Android metadata use the official product name', () => {
   assert.ok(capacitor.includes("appId: 'com.personal.projecthq'"));
   assert.ok(capacitor.includes("appId: 'com.personal.projecthq'"));
   assert.equal(pkg.name, 'hornys-azure-manager');
-  assert.equal(pkg.version, '1.2.5');
+  assert.equal(pkg.version, '1.2.6');
 });
 
 test('the brand mascot is a transparent PNG asset', () => {
@@ -38,12 +38,12 @@ test('the Android launcher icon trims transparent padding and preserves alpha', 
   const script = read('scripts/generate-android-icon.py');
   const workflow = read('.github/workflows/android-apk.yml');
   assert.match(script, /getchannel\("A"\)/);
-  assert.match(script, /mask\.getbbox\(\)/);
+  assert.match(script, /side = min\(mascot\.width, mascot\.height, 100\)/);
   assert.match(script, /\(0, 0, 0, 0\)/);
   assert.match(script, /safe_size = 680/);
   assert.match(workflow, /@capacitor\/assets generate --android/);
-  assert.match(workflow, /versionCode 113/);
-  assert.match(workflow, /versionName "1.2.5"/);
+  assert.match(workflow, /versionCode 114/);
+  assert.match(workflow, /versionName "1.2.6"/);
 });
 
 test('dark system controls remain enabled', () => {
