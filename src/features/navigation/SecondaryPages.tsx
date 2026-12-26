@@ -1,4 +1,4 @@
-import {ArrowDownToLine,ArrowUpFromLine,ChevronRight,Image as ImageIcon,Trash2} from 'lucide-react';
+import {ArrowUpFromLine,ChevronRight,Image as ImageIcon} from 'lucide-react';
 import {AzureExportIcon,AzureFinancesIcon,AzureSettingsIcon,AzureTrashIcon,AzureWaitingIcon} from '../../components/AzureIcon';
 import {Empty,Heading} from '../../components/common';
 import packageInfo from '../../../package.json';
