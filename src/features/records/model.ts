@@ -2,10 +2,10 @@ import {todayDate} from '../../lib/format';
 import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction} from '../../types';
 
 export type FormValues=Record<string,string>;
-export const accountOptions:[string,string][]=[['free','Свободные средства'],['monthly','Месячный бюджет'],['collection','Бюджет коллекции']];;
-export const statuses:Record<EntityKind,[string,string][]>={;
-export const priorities:[string,string][]=[['low','Низкий'],['normal','Обычный'],['high','Высокий'],['critical','Критический']];;
-export const types:[string,string][]=[['plannedExpense','Плановый расход'],['expense','Расход'],['income','Доход'],['transfer','Перевод'],['refund','Возврат']];;
+export const accountOptions:[string,string][]=[['free','Свободные средства'],['monthly','Месячный бюджет'],['collection','Бюджет коллекции']];
+export const statuses:Record<EntityKind,[string,string][]>={
+export const priorities:[string,string][]=[['low','Низкий'],['normal','Обычный'],['high','Высокий'],['critical','Критический']];
+export const types:[string,string][]=[['plannedExpense','Плановый расход'],['expense','Расход'],['income','Доход'],['transfer','Перевод'],['refund','Возврат']];
 
 export function formDefaults(kind:EntityKind,record?:AnyRecord):FormValues{
  const project=record&&'progressMode' in record?record:undefined;
