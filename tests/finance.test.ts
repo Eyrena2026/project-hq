@@ -69,3 +69,34 @@ test('through timestamp excludes later operations on the same date', () => {
 
   assert.deepEqual(result, { total: 400, free: 400, monthly: 0, collection: 0 });
 });
+
+test('monthly rollover preserves the total when legacy data contains a monthly deficit', () => {
+  const result = financeTotals([
+    transaction({ id: 'income', amount: 1000, type: 'income', createdAt: '2026-01-01T09:00:00.000Z' }),
+    transaction({ id: 'transfer', amount: 500, type: 'transfer', account: 'free', targetAccount: 'monthly', createdAt: '2026-01-01T10:00:00.000Z' }),
+    transaction({ id: 'expense', amount: 700, type: 'expense', account: 'monthly', createdAt: '2026-01-01T11:00:00.000Z' }),
+  ], '2026-02', 300);
+
+  assert.deepEqual(result, { total: 300, free: 0, monthly: 300, collection: 0 });
+  assert.equal(result.free + result.monthly + result.collection, result.total);
+});
+
+test('planned and cancelled operations do not change actual account balances', () => {
+  const result = financeTotals([
+    transaction({ id: 'planned', amount: 900, type: 'plannedExpense', status: 'planned', account: 'free' }),
+    transaction({ id: 'cancelled', amount: 400, type: 'expense', status: 'cancelled', account: 'free' }),
+    transaction({ id: 'income', amount: 250, type: 'income', status: 'paid' }),
+  ], '2026-01');
+
+  assert.deepEqual(result, { total: 250, free: 250, monthly: 0, collection: 0 });
+});
+
+test('refunds return money to the selected account without changing transfers total', () => {
+  const result = financeTotals([
+    transaction({ id: 'income', amount: 800, type: 'income' }),
+    transaction({ id: 'move', amount: 300, type: 'transfer', account: 'free', targetAccount: 'collection' }),
+    transaction({ id: 'refund', amount: 75, type: 'refund', account: 'collection' }),
+  ], '2026-01');
+
+  assert.deepEqual(result, { total: 875, free: 500, monthly: 0, collection: 375 });
+});
