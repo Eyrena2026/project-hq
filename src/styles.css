@@ -378,7 +378,7 @@ button,input,textarea,select{color:inherit}
  box-shadow:0 8px 20px #b94ea51a,inset 0 1px #fff;
 }
 .budget-small-grid .budget-gauge:nth-child(2) .budget-gauge-title{color:#9b4a9c}
-.budget-small-grid .budget-small-grid .budget-gauge:nth-child(2) .gauge-amount{color:#643d72}
+.budget-small-grid .budget-gauge:nth-child(2) .gauge-amount{color:#643d72}
 .budget-small-grid .budget-gauge:nth-child(2) .gauge-amount span,
 .budget-small-grid .budget-gauge:nth-child(2) .gauge-detail{color:#946b9a}
 .budget-small-grid .budget-gauge:nth-child(2) .gauge-track{stroke:#ebd4e9}
