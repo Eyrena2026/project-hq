@@ -77,7 +77,7 @@
 
 .archive-item{display:flex;align-items:center;gap:12px;padding:12px}.archive-restore{white-space:nowrap;font-size:11px;padding:9px 12px}
 
-.project-detail-toolbar{display:flex;justify-content:space-between;gap:10px;margin:8px 0 20px}.project-detail-toolbar button{display:flex;align-items:center;gap:7px}.project-detail-card{padding:17px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#242b40,#191e2d);margin:14px 0 22px}.project-detail-card>p{color:var(--muted);font-size:13px;line-height:1.5;margin:14px 0}.project-detail-meta{display:flex;gap:8px;flex-wrap:wrap}.project-progress-label{display:flex;justify-content:space-between;margin-top:18px;font-size:12px;color:var(--muted)}.project-progress-label b{color:var(--milk)}.project-progress{height:8px;margin-top:8px}.project-dates{display:flex;gap:14px;flex-wrap:wrap;margin-top:13px;color:var(--muted);font-size:11px}.project-linked-task{display:flex;align-items:center;gap:12px;width:100%;padding:13px;border:1px solid var(--line);border-radius:15px;background:#20273a;color:var(--milk);text-align:left}.project-related-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.project-related-grid .settings-info{min-width:0}
+.project-detail-toolbar{display:flex;justify-content:space-between;gap:10px;margin:8px 0 20px}.project-detail-toolbar button{display:flex;align-items:center;gap:7px}.project-detail-card{padding:17px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#242b40,#191e2d);margin:14px 0 22px}.project-detail-card>p{color:var(--muted);font-size:13px;line-height:1.5;margin:14px 0}.project-detail-meta{display:flex;gap:8px;flex-wrap:wrap}.project-progress-label{display:flex;justify-content:space-between;margin-top:18px;font-size:12px;color:#d4d6ef}.project-progress-label b{color:#f7f7ff}.project-progress{height:8px;margin-top:8px}.project-dates{display:flex;gap:14px;flex-wrap:wrap;margin-top:13px;color:var(--muted);font-size:11px}.project-linked-task{display:flex;align-items:center;gap:12px;width:100%;padding:13px;border:1px solid var(--line);border-radius:15px;background:#20273a;color:var(--milk);text-align:left}.project-related-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}.project-related-grid .settings-info{min-width:0}
 
 /* Soft sky-blue budget gauges */
 :root{--blue:#a9cfff;--blue2:#c2dcff}
@@ -688,11 +688,11 @@ button,input,textarea,select{color:inherit}
 
 /* Clean Azure masthead: remove fur overlay and restore a fuller banner size */
 .azure-header-composition{aspect-ratio:2.35 / 1}
-.azure-header-composition .brand-row{height:36%;background:rgba(17,25,62,.84)}
+.azure-header-composition .brand-row{height:36%;background:rgba(17,25,62,.58)}
 .azure-header-composition .azure-fur-overlay{display:none}
 @media(max-width:420px){
  .azure-header-composition{aspect-ratio:2.35 / 1;border-radius:25px}
- .azure-header-composition .brand-row{height:36%;border-radius:0 0 23px 23px;background:rgba(17,25,62,.84)}
+ .azure-header-composition .brand-row{height:36%;border-radius:0 0 23px 23px;background:rgba(17,25,62,.58)}
 }
 
 /* Header now meets the Azure Edition welcome block without a dead gap */
@@ -839,3 +839,6 @@ button,input,textarea,select{color:inherit}
 .task-photo-management-card img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:9px}
 .task-photo-management-card .secondary-button{width:100%;justify-content:center;min-height:34px;padding:7px;font-size:11px}
 @media(max-width:420px){.record-dialog .dialog-heading{padding:16px 16px 12px}.record-dialog .form-grid{padding:14px 16px 8px}.record-dialog>.form-error{margin-right:16px;margin-left:16px}.record-dialog .dialog-actions{padding-right:16px;padding-bottom:16px;padding-left:16px}}
+
+/* Dashboard empty-state note remains readable on the light page surface. */
+.dashboard-empty-note{color:#5f617e!important}
