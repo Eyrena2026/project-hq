@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Hornys Azure Manager APK
 on:
   workflow_dispatch:
   pull_request:
@@ -35,8 +35,8 @@ jobs:
         run: |
           grep -qE 'versionCode[[:space:]]+[0-9]+' android/app/build.gradle
           grep -qE 'versionName[[:space:]]+"[^"]+"' android/app/build.gradle
-          sed -i -E 's/versionCode[[:space:]]+[0-9]+/versionCode 107/' android/app/build.gradle
-          sed -i -E 's/versionName[[:space:]]+"[^"]+"/versionName "1.1.6"/' android/app/build.gradle
+          sed -i -E 's/versionCode[[:space:]]+[0-9]+/versionCode 108/' android/app/build.gradle
+          sed -i -E 's/versionName[[:space:]]+"[^"]+"/versionName "1.2.0"/' android/app/build.gradle
       - name: Sync Android project
         run: npx cap sync android
       - name: Build debug APK
@@ -47,7 +47,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: project-hq-debug-apk
+          name: hornys-azure-manager-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 30

@@ -1,4 +1,4 @@
-name: Check Project HQ
+name: Check Hornys Azure Manager
 on:
   push:
     branches: [main]

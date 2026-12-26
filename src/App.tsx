@@ -49,7 +49,8 @@ function HeaderComposition({config,logoConfig,preview=false,dragHandlers}:{confi
    <div className="brand-mark" aria-label="Логотип приложения">
     {logoConfig.image?<CropImage key={logoConfig.image} src={logoConfig.image} x={logoConfig.x} y={logoConfig.y} zoom={logoConfig.zoom}/>:<span>♉</span>}
    </div>
-   <div className="brand-copy"><div className="brand-title">Project <span>HQ</span></div></div>
+   <div className="brand-copy"><div className="brand-title">Hornys <span>Azure</span> Manager</div></div>
+   <img className="brand-mascot" src="/hornys-mascot.png" alt="Маскот Hornys Azure Manager — бычок с голубыми рогами" width={240} height={174} draggable={false}/>
   </div>
  </div>;
 }
@@ -79,7 +80,7 @@ function App(){
   const openProject=(project:Project)=>{setSelectedProjectId(project.id);setPage('projectDetail')};
  const afterSave=async()=>{setDialog(null);await refresh();setToast('Сохранено')};
  const remove=async(kind:EntityKind,id:string)=>{if(!window.confirm('Переместить запись в корзину?'))return;await softDelete(kind,id);await refresh();setToast('Перемещено в корзину')}; const restore=async(kind:EntityKind,id:string)=>{await restoreRecord(kind,id);await refresh();setToast('Запись восстановлена')};
- const exportData=async()=>{const json=await exportBackup();const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='project-hq-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);setToast('Резервная копия создана')};
+ const exportData=async()=>{const json=await exportBackup();const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));const a=document.createElement('a');a.href=url;a.download='hornys-azure-manager-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();window.setTimeout(()=>URL.revokeObjectURL(url),1000);setToast('Резервная копия создана')};
  const importData=async(file?:File)=>{if(!file)return;try{await importBackup(await file.text());await refresh();setToast('Данные из копии импортированы')}catch(e){setToast(e instanceof Error?e.message:'Не удалось импортировать копию')}};
  const openTasks=data.tasks.filter(t=>t.status!=='done').length;
  const late=data.waiting.filter(w=>w.status!=='done'&&w.status!=='cancelled'&&isPast(w.nextCheckAt)).length;
@@ -105,7 +106,7 @@ function App(){
 }
 function sortByDueDate<T extends {dueDate?:string;status?:string}>(records:T[]){return [...records].sort((a,b)=>{const aDone=a.status==='done'||a.status==='completed'||a.status==='archived';const bDone=b.status==='done'||b.status==='completed'||b.status==='archived';if(aDone!==bDone)return Number(aDone)-Number(bDone);const aDate=a.dueDate||'9999-12-31';const bDate=b.dueDate||'9999-12-31';return aDate.localeCompare(bDate)});}
 function pluralRu(n:number,one:string,few:string,many:string){const n10=n%10,n100=n%100;return n100>=11&&n100<=14?many:n10===1?one:n10>=2&&n10<=4?few:many;}
-function Heading({title,description,eyebrow='PROJECT HQ',action}:{title:string;description?:string;eyebrow?:string;action?:ReactNode}){return <div className="section-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1>{description&&<p>{description}</p>}</div>{action}</div>}
+function Heading({title,description,eyebrow='HORNYS AZURE MANAGER',action}:{title:string;description?:string;eyebrow?:string;action?:ReactNode}){return <div className="section-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1>{description&&<p>{description}</p>}</div>{action}</div>}
 function Stat({label,value,icon:Icon,tone='blue'}:{label:string;value:string|number;icon:typeof Home;tone?:string}){return <div className="stat-card"><div className={'stat-icon '+tone}><Icon size={18}/></div><div className="stat-value">{value}</div><div className="stat-label">{label}</div></div>}
 function Empty({title,description,action}:{title:string;description:string;action?:ReactNode}){return <div className="empty-state"><h3>{title}</h3><p>{description}</p>{action}</div>}
 function BudgetGauge({title,remaining,limit,large=false,detail,overage=0}:{title:string;remaining:number;limit:number;large?:boolean;detail?:string;overage?:number}){
@@ -243,7 +244,7 @@ function PersonalizationPage({config,onSave,logoConfig,onSaveLogo,showcaseImages
  </section>
  <section className="personalization-section logo-personalization">
   <div className="personalization-label"><ImageIcon size={18}/><b>Логотип приложения</b></div>
-  <p className="personalization-hint">Выбери миниатюру для значка слева от названия Project HQ. Перетаскивай изображение в предпросмотре или настрой область и масштаб ползунками.</p>
+  <p className="personalization-hint">Выбери миниатюру для значка слева от названия Hornys Azure Manager. Перетаскивай изображение в предпросмотре или настрой область и масштаб ползунками.</p>
   <div className="logo-preview-wrap">
    <div className="logo-preview-stage is-draggable" onPointerDown={beginLogoDrag} onPointerMove={moveLogoDrag} onPointerUp={endLogoDrag} onPointerCancel={endLogoDrag}>
     {logoDraft.image?<CropImage key={logoDraft.image} src={logoDraft.image} x={logoDraft.x} y={logoDraft.y} zoom={logoDraft.zoom}/>:<span>♉</span>}
