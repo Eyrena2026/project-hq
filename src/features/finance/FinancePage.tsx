@@ -1,5 +1,5 @@
 import {ArrowDownToLine,CalendarDays,Plus,Trash2,Wallet} from 'lucide-react';
-import {AzureCollectionIcon,AzureFinancesIcon} from '../../components/AzureIcon';
+import {AzureFinancesIcon} from '../../components/AzureIcon';
 import {Empty,Heading,Stat} from '../../components/common';
 import {dateLabel,money} from '../../lib/format';
 import {financeTotals} from '../../lib/finance';
