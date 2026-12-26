@@ -159,7 +159,7 @@ button,input,textarea,select{color:inherit}
  box-shadow:0 12px 30px #34387812,inset 0 1px #fff;
 }
 .welcome-copy h1{color:#282848}
-.welcome-copy p{color:#777895}
+.welcome-copy p{color:#5f617e}
 .eyebrow{color:#087dbd}
 .stats-grid{gap:11px}
 .stat-card,.panel{
@@ -170,10 +170,10 @@ button,input,textarea,select{color:inherit}
  box-shadow:0 8px 22px #34387812,inset 0 1px #fff;
 }
 .stat-card strong{color:#282848}
-.stat-card span{color:#777895}
+.stat-card span{color:#5f617e}
 .stat-icon{color:#168fc8}
 .section-heading h1,.section-heading h2{color:#282848}
-.section-heading p{color:#777895}
+.section-heading p{color:#5f617e}
 .section-heading>button,.section-heading button{color:#087dbd}
 .quick-action{
  border:1px solid #b9dff0;
@@ -233,7 +233,7 @@ button,input,textarea,select{color:inherit}
  box-shadow:0 6px 17px #34387810;
 }
 .settings-icon{background:linear-gradient(145deg,#e1f7ff,#e0e3ff);color:#087dbd}
-.settings-copy small{color:#777895}
+.settings-copy small{color:#5f617e}
 .settings-info{
  border:1px solid #343878;
  border-radius:19px 15px 20px 16px;
@@ -265,7 +265,7 @@ button,input,textarea,select{color:inherit}
  outline-offset:1px;
  border-color:#58c8f0;
 }
-.search-box{background:#fff;border:1px solid #d8d8f0;color:#777895}
+.search-box{background:#fff;border:1px solid #d8d8f0;color:#5f617e}
 .search-box input{background:transparent;border:0;color:#282848}
 .primary-button{
  border:1px solid #8bd8f5;
@@ -301,7 +301,7 @@ button,input,textarea,select{color:inherit}
 .empty-state{
  border-color:#b9c8e8;
  background:linear-gradient(145deg,#fff,#f0f2ff);
- color:#777895;
+ color:#5f617e;
 }
 .empty-state h3,.empty-state h2{color:#282848}
 .toast{
@@ -334,7 +334,7 @@ button,input,textarea,select{color:inherit}
 .gauge-progress.over{stroke:#8888c8;filter:drop-shadow(0 0 3px #8888c855)}
 .gauge-percent{fill:#282848}
 .gauge-amount{color:#282848}
-.gauge-amount span,.gauge-detail{color:#777895}
+.gauge-amount span,.gauge-detail{color:#5f617e}
 .budget-settings{
  border:1px solid #454b82;
  border-radius:19px 15px 20px 16px;
@@ -502,7 +502,7 @@ button,input,textarea,select{color:inherit}
 .header-preview-art.is-draggable:active{cursor:grabbing}
 .header-preview-art img{pointer-events:none;user-select:none}
 .header-preview-empty{display:flex;align-items:center;justify-content:center;width:100%;height:100%;color:rgba(232,235,255,.66);font-size:11px;letter-spacing:.2px;background:linear-gradient(180deg,rgba(17,21,47,.05),rgba(17,21,47,.13))}
-.personalization-hint{margin:-4px 0 0;color:#777895;font-size:11px;line-height:1.45}
+.personalization-hint{margin:-4px 0 0;color:#5f617e;font-size:11px;line-height:1.45}
 @media(max-width:420px){
  .azure-masthead{background:rgba(17,21,47,.14)}
  .brand-row{background:rgba(17,21,47,.40)}
@@ -692,7 +692,7 @@ button,input,textarea,select{color:inherit}
 .azure-header-composition .azure-fur-overlay{display:none}
 @media(max-width:420px){
  .azure-header-composition{aspect-ratio:2.35 / 1;border-radius:25px}
- .azure-header-composition .brand-row{height:36%;border-radius:0 0 23px 23px;background:rgba(17,25,62,.58)}
+ .azure-header-composition .brand-row{height:36%;border-radius:0 0 23px 23px;background:rgba(17,25,62,.84)}
 }
 
 /* Header now meets the Azure Edition welcome block without a dead gap */
@@ -731,7 +731,7 @@ button,input,textarea,select{color:inherit}
 .showcase-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px 12px}
 .showcase-heading .eyebrow{margin-bottom:4px;letter-spacing:1.5px}
 .showcase-heading h2{margin:0;color:#282848;font-size:20px;line-height:1.15}
-.showcase-heading p{margin:5px 0 0;color:#777895;font-size:11px;line-height:1.35}
+.showcase-heading p{margin:5px 0 0;color:#5f617e;font-size:11px;line-height:1.35}
 .showcase-stage{position:relative;flex:1;min-height:0;margin:0 9px 9px;overflow:hidden;border:1px solid rgba(160,177,220,.58);border-radius:20px 16px 22px 17px;background:radial-gradient(ellipse at 50% 0%,rgba(117,162,210,.18),transparent 68%),linear-gradient(145deg,#e8edf8,#dfe8f3 55%,#e8efff);touch-action:pan-y;outline:none}
 .showcase-stage:focus-visible{outline:3px solid #59bde7;outline-offset:-3px}
 .showcase-image{position:absolute;inset:0;display:block;width:100%;height:100%;padding:0;object-fit:contain;object-position:center;user-select:none;-webkit-user-drag:none}
@@ -744,7 +744,7 @@ button,input,textarea,select{color:inherit}
 .showcase-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;min-height:215px;padding:22px 20px;text-align:center}
 .showcase-empty-icon{display:grid;place-items:center;width:60px;height:60px;margin-bottom:12px;border:1px solid #a9dff5;border-radius:19px;background:linear-gradient(145deg,#fff,#dff5ff);color:#168fc8;box-shadow:0 7px 18px #315a9a12}
 .showcase-empty h3{margin:0 0 7px;color:#282848;font-size:18px}
-.showcase-empty p{max-width:330px;margin:0 0 15px;color:#777895;font-size:12px;line-height:1.5}
+.showcase-empty p{max-width:330px;margin:0 0 15px;color:#5f617e;font-size:12px;line-height:1.5}
 .showcase-empty .primary-button{display:inline-flex;align-items:center;gap:7px}
 .showcase-gallery-toolbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
 .showcase-gallery-toolbar>span{color:#5b5e83;font-size:12px}
@@ -761,7 +761,7 @@ button,input,textarea,select{color:inherit}
 .photo-remove-button{margin-left:auto;border-color:#ead3e6;color:#a04d84;background:#fff6fc;font-size:10px}
 .showcase-management-empty{display:grid;justify-items:center;gap:8px;padding:24px 14px;border:1px dashed #a9cce3;border-radius:16px;color:#168fc8;text-align:center}
 .showcase-management-empty b{color:#34365f;font-size:13px}
-.showcase-management-empty span{max-width:300px;color:#777895;font-size:11px;line-height:1.4}
+.showcase-management-empty span{max-width:300px;color:#5f617e;font-size:11px;line-height:1.4}
 @media(max-width:420px){
  .showcase-gallery{border-radius:24px 19px 25px 18px}
  .showcase-heading{padding:14px 13px 11px}
@@ -784,7 +784,7 @@ button,input,textarea,select{color:inherit}
 .logo-preview-stage.is-draggable{cursor:grab}
 .logo-preview-stage.is-draggable:active{cursor:grabbing}
 .logo-preview-stage .crop-image{display:block;pointer-events:none;user-select:none}
-.logo-preview-caption{color:#777895;font-size:11px}
+.logo-preview-caption{color:#5f617e;font-size:11px}
 
 /* Keep the Hornys Azure Manager name and mascot while retaining the previous Azure Edition UI theme. */
 
