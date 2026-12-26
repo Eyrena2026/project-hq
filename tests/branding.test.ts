@@ -38,7 +38,7 @@ test('the Android launcher icon trims transparent padding and preserves alpha', 
   const script = read('scripts/generate-android-icon.py');
   const workflow = read('.github/workflows/android-apk.yml');
   assert.match(script, /getchannel\("A"\)/);
-  assert.match(script, /alpha\.getbbox\(\)/);
+  assert.match(script, /alpha\.point/);
   assert.match(script, /\(0, 0, 0, 0\)/);
   assert.match(script, /safe_size = 680/);
   assert.match(workflow, /@capacitor\/assets generate --android/);
