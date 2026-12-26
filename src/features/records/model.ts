@@ -4,6 +4,13 @@ import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction} fro
 export type FormValues=Record<string,string>;
 export const accountOptions:[string,string][]=[['free','Свободные средства'],['monthly','Месячный бюджет'],['collection','Бюджет коллекции']];
 export const statuses:Record<EntityKind,[string,string][]>={
+export const statuses:Record<EntityKind,[string,string][]>={
+ project:[['planned','Запланирован'],['active','Активен'],['paused','На паузе'],['waiting','Ожидает'],['completed','Завершён']],
+ task:[['todo','К выполнению'],['inProgress','В работе'],['waiting','Ожидает'],['deferred','Отложено'],['done','Выполнено']],
+ idea:[['new','Новая'],['review','На рассмотрении'],['promising','Перспективная'],['converted','Преобразована'],['rejected','Отклонена']],
+ waiting:[['waiting','Ожидание'],['replied','Получен ответ'],['remind','Напомнить'],['overdue','Просрочено'],['done','Завершено'],['cancelled','Отменено']],
+ transaction:[['planned','Запланировано'],['paid','Оплачено'],['cancelled','Отменено']]
+};
 export const priorities:[string,string][]=[['low','Низкий'],['normal','Обычный'],['high','Высокий'],['critical','Критический']];
 export const types:[string,string][]=[['plannedExpense','Плановый расход'],['expense','Расход'],['income','Доход'],['transfer','Перевод'],['refund','Возврат']];
 
