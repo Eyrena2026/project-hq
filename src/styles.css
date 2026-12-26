@@ -818,6 +818,7 @@ button,input,textarea,select{color:inherit}
 
 /* Dedicated task detail page */
 .task-detail-card{padding:17px;margin:14px 0 22px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(145deg,#242b40,#191e2d)}
+.task-detail-card-compact{padding:11px 14px;margin:14px 0 18px}
 .task-detail-meta{display:flex;gap:8px;flex-wrap:wrap}
 .task-detail-description{margin:15px 0 0;color:var(--muted);font-size:13px;line-height:1.6;white-space:pre-wrap}
 .task-detail-dates{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;color:var(--muted);font-size:12px}
