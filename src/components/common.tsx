@@ -23,7 +23,7 @@ export function BudgetGauge({title,remaining,limit,large=false,detail,overage=0}
  </div>;
 }
 
-export function ShowcaseGallery({images,title='Витрина',description='Арты, коллекция и то, что хочется сохранить рядом.',emptyTitle='Твоя витрина пока пуста',emptyDescription='Добавь любимые арты, фотографии коллекции или изображения, которые хочется держать на виду.'}:{images:ShowcaseImage[];title?:string;description?:string;emptyTitle?:string;emptyDescription?:string}){
+export function ShowcaseGallery({images,title='Витрина',description='Изображения, которые хочется держать на виду.',emptyTitle='Витрина пока пуста',emptyDescription='Добавь арты, фотографии коллекции и другие изображения.'}:{images:ShowcaseImage[];title?:string;description?:string;emptyTitle?:string;emptyDescription?:string}){
  const [activeIndex,setActiveIndex]=useState(0);
  const touchStart=useRef<number|null>(null);
  useEffect(()=>{setActiveIndex(current=>Math.min(current,Math.max(0,images.length-1)))},[images.length]);
