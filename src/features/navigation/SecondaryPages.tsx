@@ -1,11 +1,12 @@
-import {ArrowDownToLine,ArrowUpFromLine,ChevronRight,Clock3,Image as ImageIcon,Settings,Trash2,Wallet} from 'lucide-react';
+import {ArrowDownToLine,ArrowUpFromLine,ChevronRight,Image as ImageIcon,Trash2} from 'lucide-react';
+import {AzureFinancesIcon,AzureSettingsIcon,AzureWaitingIcon} from '../../components/AzureIcon';
 import {Empty,Heading} from '../../components/common';
 import packageInfo from '../../../package.json';
 import {recordLabels as words} from '../../domain/labels';
 import type {AnyRecord,EntityKind,Project} from '../../types';
 
 export function MorePage({onFinance,onSettings,onTrash,onWaiting,onExport}:{onFinance:()=>void;onSettings:()=>void;onTrash:()=>void;onWaiting:()=>void;onExport:()=>void}){
- return <><Heading eyebrow="Инструменты" title="Центр управления" description="Ожидания, финансы, данные и обслуживание приложения."/><div className="more-grid"><button className="more-card" onClick={onWaiting}><Clock3/><b>Ожидание</b><small>Ответы, заказы и внешние зависимости</small><ChevronRight/></button><button className="more-card" onClick={onFinance}><Wallet/><b>Финансы</b><small>План, расходы и доходы</small><ChevronRight/></button><button className="more-card" onClick={onTrash}><Trash2/><b>Корзина</b><small>Удалённые записи и их восстановление</small><ChevronRight/></button><button className="more-card" onClick={onSettings}><Settings/><b>Настройки</b><small>Резервные копии и хранение</small><ChevronRight/></button><button className="more-card" onClick={onExport}><ArrowDownToLine/><b>Экспорт данных</b><small>Создать резервную копию JSON</small><ChevronRight/></button></div></>;
+ return <><Heading eyebrow="Инструменты" title="Центр управления" description="Ожидания, финансы, данные и обслуживание приложения."/><div className="more-grid"><button className="more-card" onClick={onWaiting}><AzureWaitingIcon size={28}/><b>Ожидание</b><small>Ответы, заказы и внешние зависимости</small><ChevronRight/></button><button className="more-card" onClick={onFinance}><AzureFinancesIcon size={28}/><b>Финансы</b><small>План, расходы и доходы</small><ChevronRight/></button><button className="more-card" onClick={onTrash}><Trash2/><b>Корзина</b><small>Удалённые записи и их восстановление</small><ChevronRight/></button><button className="more-card" onClick={onSettings}><AzureSettingsIcon size={28}/><b>Настройки</b><small>Резервные копии и хранение</small><ChevronRight/></button><button className="more-card" onClick={onExport}><ArrowDownToLine/><b>Экспорт данных</b><small>Создать резервную копию JSON</small><ChevronRight/></button></div></>;
 }
 
 export function ArchivePage({projects,onOpenProject}:{projects:Project[];onOpenProject:(project:Project)=>void}){
