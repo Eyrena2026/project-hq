@@ -18,9 +18,9 @@ test('web and Android metadata use the official product name', () => {
   const pkg = JSON.parse(read('package.json'));
   assert.match(html, /<title>Hornys Azure Manager<\/title>/);
   assert.match(capacitor, /appName: 'Hornys Azure Manager'/);
-  assert.match(capacitor, /appId: 'com\.personal\.projecthq'/);
+  assert.match(capacitor, /appId: 'com\\.personal\\.projecthq'/);
   assert.equal(pkg.name, 'hornys-azure-manager');
-  assert.equal(pkg.version, '1.2.2');
+  assert.equal(pkg.version, '1.2.3');
 });
 
 test('the brand mascot is a transparent PNG asset', () => {
@@ -34,12 +34,16 @@ test('the brand mascot is a transparent PNG asset', () => {
   assert.notEqual(png.indexOf(Buffer.from('tRNS')), -1);
 });
 
-test('the Android launcher icon is generated from the mascot asset', () => {
+test('the Android launcher icon trims transparent padding and preserves alpha', () => {
   const script = read('scripts/generate-android-icon.py');
   const workflow = read('.github/workflows/android-apk.yml');
-  assert.match(script, /public\/hornys-mascot\.png/);
-  assert.match(script, /assets\/icon\.png/);
+  assert.match(script, /getchannel\("A"\)/);
+  assert.match(script, /alpha\.getbbox\(\)/);
+  assert.match(script, /\(0, 0, 0, 0\)/);
+  assert.match(script, /safe_size = 680/);
   assert.match(workflow, /@capacitor\/assets generate --android/);
+  assert.match(workflow, /versionCode 111/);
+  assert.match(workflow, /versionName "1.2.3"/);
 });
 
 test('dark system controls remain enabled', () => {
