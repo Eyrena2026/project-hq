@@ -40,17 +40,19 @@ jobs:
         run: |
           grep -qE 'versionCode[[:space:]]+[0-9]+' android/app/build.gradle
           grep -qE 'versionName[[:space:]]+"[^"]+"' android/app/build.gradle
-          sed -i -E 's/versionCode[[:space:]]+[0-9]+/versionCode 116/' android/app/build.gradle
-          sed -i -E 's/versionName[[:space:]]+"[^"]+"/versionName "1.2.8"/' android/app/build.gradle
+          sed -i -E 's/versionCode[[:space:]]+[0-9]+/versionCode 117/' android/app/build.gradle
+          sed -i -E 's/versionName[[:space:]]+"[^"]+"/versionName "1.2.9"/' android/app/build.gradle
       - name: Sync Android project
         run: npx cap sync android
-      - name: Apply full-size adaptive launcher foreground
+      - name: Replace Android launcher icons after Capacitor sync
         run: python3 scripts/generate-android-icon.py --android-resources
       - name: Build debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
+      - name: Verify launcher icons inside the APK
+        run: python3 scripts/generate-android-icon.py --verify-apk android/app/build/outputs/apk/debug/app-debug.apk
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
