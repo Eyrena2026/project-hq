@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useState} from 'react';
+import {useCallback,useEffect,useRef,useState} from 'react';
 import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecord,softDelete,getFinanceSettings,saveFinanceSettings,getAppSetting,saveAppSetting,now} from '../lib/repository';
 import {isPast} from '../lib/format';
 import {financeTotals} from '../lib/finance';
@@ -28,6 +28,7 @@ function normalizeShowcaseImages(value:unknown):ShowcaseImage[]{
 
 export function useAppController(){
  const [page,setPage]=useState<AppPage>('home');
+ const hasLoadedData=useRef(false);
  const [data,setData]=useState({projects:[] as Project[],tasks:[] as Task[],ideas:[] as Idea[],waiting:[] as WaitingItem[],transactions:[] as Transaction[],deleted:[] as {kind:EntityKind;record:AnyRecord}[]});
  const [loading,setLoading]=useState(true),[search,setSearch]=useState(''),[dialog,setDialog]=useState<{kind:EntityKind;record?:AnyRecord}|null>(null),[toast,setToast]=useState(''),[selectedProjectId,setSelectedProjectId]=useState<string|null>(null);
  const [budgetLimits,setBudgetLimits]=useState(()=>{try{return normalizeBudgetLimits(JSON.parse(localStorage.getItem('project-hq-budget-limits')||'{}'))}catch{return normalizeBudgetLimits(null)}});
@@ -50,6 +51,7 @@ export function useAppController(){
 
    const [headerResult,logoResult,showcaseResult]=results;
    let hadError=false;
+   let hadReadError=false;
 
    if(headerResult.status==='fulfilled'){
     if(headerResult.value!==undefined)setHeaderConfig(normalizeHeaderConfig(headerResult.value));
@@ -66,6 +68,7 @@ export function useAppController(){
     }
    }else{
     hadError=true;
+    hadReadError=true;
     console.warn('Unable to load header configuration',headerResult.reason);
    }
 
@@ -73,6 +76,7 @@ export function useAppController(){
     if(logoResult.value!==undefined)setLogoConfig(normalizeLogoConfig(logoResult.value));
    }else{
     hadError=true;
+    hadReadError=true;
     console.warn('Unable to load logo configuration',logoResult.reason);
    }
 
@@ -80,11 +84,12 @@ export function useAppController(){
     if(showcaseResult.value!==undefined)setShowcaseImages(normalizeShowcaseImages(showcaseResult.value));
    }else{
     hadError=true;
+    hadReadError=true;
     console.warn('Unable to load showcase images',showcaseResult.reason);
    }
 
    if(active){
-    setPersonalizationLoaded(true);
+    if(!hadReadError)setPersonalizationLoaded(true);
     if(hadError)setToast('Не удалось полностью загрузить настройки оформления');
    }
   })().catch(error=>{
@@ -118,7 +123,7 @@ export function useAppController(){
    setFinanceSettingsLoaded(true);
   }).catch(error=>{
    console.warn('Unable to load finance settings',error);
-   if(active){setFinanceSettingsLoaded(true);setToast('Не удалось загрузить финансовые настройки')}
+   if(active)setToast('Не удалось загрузить финансовые настройки')
   });
   return()=>{active=false};
  },[]);
@@ -154,9 +159,10 @@ export function useAppController(){
     ])
    ]);
    setData({projects,tasks,ideas,waiting,transactions,deleted:deletedGroups.flat()});
+   hasLoadedData.current=true;
    setLoading(false);
   }catch(error){
-   setLoading(false);
+   if(hasLoadedData.current)setLoading(false);
    setToast(errorMessage(error,'Не удалось загрузить данные'));
    throw error;
   }
