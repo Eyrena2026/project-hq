@@ -27,6 +27,23 @@ function normalizeShowcaseImages(value:unknown):ShowcaseImage[]{
  return result;
 }
 
+function normalizePerformers(value:unknown):Performer[]{
+ if(!Array.isArray(value))return [];
+ const result:Performer[]=[];let totalPhotoChars=0;
+ for(const item of value){
+  if(result.length>=30)break;
+  if(!item||typeof item!=='object')continue;
+  const row=item as Record<string,unknown>;
+  if(typeof row.id!=='string'||!row.id.trim()||typeof row.name!=='string'||!row.name.trim()||typeof row.role!=='string'||typeof row.url!=='string')continue;
+  if(row.name.length>80||row.role.length>120||row.url.length>2048)continue;
+  if(row.url){try{const url=new URL(row.url);if(!['https:','http:'].includes(url.protocol))continue}catch{continue}}
+  let photo:string|undefined;
+  if(typeof row.photo==='string'&&row.photo.length<=8_000_000&&totalPhotoChars+row.photo.length<=32_000_000){photo=row.photo;totalPhotoChars+=photo.length}
+  result.push({id:row.id,name:row.name.trim(),role:row.role.trim(),url:row.url,photo});
+ }
+ return result;
+}
+
 export function useAppController(){
  const [page,setPage]=useState<AppPage>('home');
  const hasLoadedData=useRef(false);
@@ -37,7 +54,7 @@ export function useAppController(){
  const [financeSettingsLoaded,setFinanceSettingsLoaded]=useState(false);
  const [headerConfig,setHeaderConfig]=useState(defaultHeaderConfig);
  const [logoConfig,setLogoConfig]=useState(defaultLogoConfig);
- const [showcaseImages,setShowcaseImages]=useState<ShowcaseImage[]>([]);
+ const [showcaseImages,setShowcaseImages]=useState<ShowcaseImage[]>([]);\n const [performers,setPerformers]=useState<Performer[]>([]);\n const [performersLoaded,setPerformersLoaded]=useState(false);
  const [personalizationLoaded,setPersonalizationLoaded]=useState(false);
 
  useEffect(()=>{
@@ -68,7 +85,7 @@ export function useAppController(){
    ]);
    if(!active)return;
 
-   const [headerResult,logoResult,showcaseResult]=results;
+   const [headerResult,logoResult,showcaseResult,performersResult]=results;
    let hadError=false;
    let hadReadError=false;
 
@@ -107,6 +124,15 @@ export function useAppController(){
     console.warn('Unable to load showcase images',showcaseResult.reason);
    }
 
+   if(performersResult.status==='fulfilled'){
+    if(performersResult.value!==undefined)setPerformers(normalizePerformers(performersResult.value));
+    if(active)setPerformersLoaded(true);
+   }else{
+    hadError=true;
+    hadReadError=true;
+    console.warn('Unable to load performer contacts',performersResult.reason);
+   }
+
    if(active){
     if(!hadReadError)setPersonalizationLoaded(true);
     if(hadError)setToast('Не удалось полностью загрузить настройки оформления');
@@ -129,6 +155,10 @@ export function useAppController(){
  const saveShowcaseImages=async(value:ShowcaseImage[])=>{
   try{await saveAppSetting('showcase-images',value);setShowcaseImages(value);setToast('Витрина сохранена')}
   catch(error){setToast(errorMessage(error,'Не удалось сохранить витрину'));throw error}
+ };
+ const savePerformers=async(value:Performer[])=>{
+  try{await saveAppSetting('performers',value);setPerformers(value);setToast('Список исполнителей сохранён')}
+  catch(error){setToast(errorMessage(error,'Не удалось сохранить исполнителей'));throw error}
  };
 
  useEffect(()=>{
@@ -243,12 +273,12 @@ export function useAppController(){
     setBudgetLimits(normalizeBudgetLimits({monthly:importedFinanceSettings.monthlyLimit,collection:importedFinanceSettings.collectionLimit}));
     setFinancialCushion(normalizeFinancialCushion(importedFinanceSettings.financialCushion));
    }
-   const [importedHeader,importedLogo,importedShowcase]=await Promise.all([
-    getAppSetting('header-config'),getAppSetting('logo-config'),getAppSetting('showcase-images')
+   const [importedHeader,importedLogo,importedShowcase,importedPerformers]=await Promise.all([
+    getAppSetting('header-config'),getAppSetting('logo-config'),getAppSetting('showcase-images'),getAppSetting('performers')
    ]);
    if(importedHeader!==undefined)setHeaderConfig(normalizeHeaderConfig(importedHeader));
    if(importedLogo!==undefined)setLogoConfig(normalizeLogoConfig(importedLogo));
-   if(importedShowcase!==undefined)setShowcaseImages(normalizeShowcaseImages(importedShowcase));
+   if(importedShowcase!==undefined)setShowcaseImages(normalizeShowcaseImages(importedShowcase));\n   if(importedPerformers!==undefined)setPerformers(normalizePerformers(importedPerformers));
   }catch(error){setToast(errorMessage(error,'Не удалось импортировать копию'));return}
   setToast('Данные из копии импортированы');
   try{await refresh()}catch{/* the import succeeded; refresh reports its own failure */}
@@ -256,5 +286,5 @@ export function useAppController(){
  const openTasks=data.tasks.filter(t=>t.status!=='done').length;
  const late=data.waiting.filter(w=>w.status!=='done'&&w.status!=='cancelled'&&isPast(w.nextCheckAt)).length;
  const kind=pageKinds[page];
- return {page,setPage,data,loading,loadError,refresh,search,setSearch,dialog,setDialog,toast,selectedProjectId,selectedTaskId,selectedIdeaId,selectedWaitingId,taskReturnPage,detailReturnPage,budgetLimits,setBudgetLimits,financialCushion,setFinancialCushion,headerConfig,logoConfig,showcaseImages,personalizationLoaded,saveHeaderConfig,saveLogoConfig,saveShowcaseImages,add,edit,openProject,afterSave,saveProjectShowcase,remove,restore,exportData,importData,openTasks,late,kind,openTask,openIdea,openWaiting};
+ return {page,setPage,data,loading,loadError,refresh,search,setSearch,dialog,setDialog,toast,selectedProjectId,selectedTaskId,selectedIdeaId,selectedWaitingId,taskReturnPage,detailReturnPage,budgetLimits,setBudgetLimits,financialCushion,setFinancialCushion,headerConfig,logoConfig,showcaseImages,performers,performersLoaded,personalizationLoaded,saveHeaderConfig,saveLogoConfig,saveShowcaseImages,savePerformers,add,edit,openProject,afterSave,saveProjectShowcase,remove,restore,exportData,importData,openTasks,late,kind,openTask,openIdea,openWaiting};
 }
