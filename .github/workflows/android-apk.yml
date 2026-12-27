@@ -54,6 +54,8 @@ jobs:
         run: npm run build
       - name: Add Android platform
         run: npx cap add android
+      - name: Install native Android backup export plugin
+        run: python3 scripts/install-android-backup-export.py
       - name: Generate Android launcher icon from Azure mascot
         run: |
           python3 -m pip install --user Pillow==13.0.0

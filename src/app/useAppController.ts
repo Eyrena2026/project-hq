@@ -1,4 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
+import {saveBackupFile} from '../lib/backup-export';
 import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecord,softDelete,getFinanceSettings,saveFinanceSettings,getAppSetting,saveAppSetting,now} from '../lib/repository';
 import {isPast} from '../lib/format';
 import {financeTotals} from '../lib/finance';
@@ -208,12 +209,13 @@ export function useAppController(){
  const exportData=async()=>{
   try{
    const json=await exportBackup();
-   const url=URL.createObjectURL(new Blob([json],{type:'application/json'}));
-   const a=document.createElement('a');
-   a.href=url;a.download='hornys-azure-manager-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
-   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
-   setToast('Резервная копия создана');
-  }catch(error){setToast(errorMessage(error,'Не удалось создать резервную копию'))}
+   const filename='hornys-azure-manager-backup-'+new Date().toISOString().slice(0,10)+'.json';
+   const result=await saveBackupFile(json,filename);
+   setToast(result.native?'Резервная копия сохранена':'Скачивание запрошено — проверь загрузки');
+  }catch(error){
+   const message=errorMessage(error,'Не удалось создать резервную копию');
+   setToast(message==='Сохранение отменено'?'Сохранение отменено':message);
+  }
  };
  const importData=async(file?:File)=>{
   if(!file)return;
