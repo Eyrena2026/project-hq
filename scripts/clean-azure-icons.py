@@ -28,9 +28,9 @@ ERASE_RECTS = {
         (48, 9, 221, 16), # long detached horizontal line above the lid and horns
     ),
     "azure-waiting.png": (
-        (66, 9, 98, 22),   # detached mark above the left horn
-        (123, 9, 157, 22), # detached mark above the right horn
-        (95, 10, 101, 15), # isolated remnant between the two horn marks
+        # Narrow pixel-local cleanup: preserve the horn tips and top rim.
+        (82, 13, 90, 19),   # isolated remnant above the left horn
+        (137, 13, 145, 19), # isolated remnant above the right horn
     ),
     "azure-ideas.png": (
         (50, 234, 96, 248),   # left detached stroke under the cloud base
