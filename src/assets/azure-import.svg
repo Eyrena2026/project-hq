@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+ <linearGradient id="box" x1="28" y1="54" x2="101" y2="112" gradientUnits="userSpaceOnUse"><stop stop-color="#F5FCFF"/><stop offset=".48" stop-color="#A9DDF5"/><stop offset="1" stop-color="#5D9AD7"/></linearGradient>
+ <linearGradient id="blue" x1="53" y1="15" x2="75" y2="70" gradientUnits="userSpaceOnUse"><stop stop-color="#D8FFFF"/><stop offset=".45" stop-color="#55D6F7"/><stop offset="1" stop-color="#287CCB"/></linearGradient>
+ <linearGradient id="horn" x1="25" y1="6" x2="44" y2="32" gradientUnits="userSpaceOnUse"><stop stop-color="#F0FFFF"/><stop offset=".5" stop-color="#66E1FF"/><stop offset="1" stop-color="#2876C5"/></linearGradient>
+</defs>
+<ellipse cx="64" cy="113" rx="43" ry="7" fill="#4778B4" opacity=".2"/>
+<path d="M27 30 15 11q-3-5 3-5 17 1 25 19M101 30l12-19q3-5-3-5-17 1-25 19" fill="url(#horn)" stroke="#276EAE" stroke-width="3" stroke-linejoin="round"/>
+<path d="M35 26q-5-5-9-10M93 26q5-5 9-10" fill="none" stroke="#F1FFFF" stroke-width="3" stroke-linecap="round"/>
+<path d="M23 55 64 34l41 21v49q0 8-9 8H32q-9 0-9-8z" fill="url(#box)" stroke="#F6FFFF" stroke-width="4" stroke-linejoin="round"/>
+<path d="m23 55 41 22 41-22M64 77v35" fill="none" stroke="#398BC5" stroke-width="4" stroke-linejoin="round"/>
+<path d="M64 69V17m-18 18 18-18 18 18" fill="none" stroke="#246FAE" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M64 69V17m-18 18 18-18 18 18" fill="none" stroke="url(#blue)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="m16 78 3-7 3 7 7 3-7 3-3 7-3-7-7-3zM103 34l3-7 3 7 7 3-7 3-3 7-3-7-7-3z" fill="#FFF" stroke="#62C9EE" stroke-width="2"/>
+</svg>
