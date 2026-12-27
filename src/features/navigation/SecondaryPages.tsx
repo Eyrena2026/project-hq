@@ -6,7 +6,7 @@ import {recordLabels as words} from '../../domain/labels';
 import type {AnyRecord,EntityKind,Project} from '../../types';
 
 export function MorePage({onSettings,onTrash}:{onSettings:()=>void;onTrash:()=>void}){
- return <><Heading eyebrow="Инструменты" title="Центр управления" description="Данные и обслуживание приложения."/><div className="more-grid"><button className="more-card" onClick={onTrash}><AzureIcon name="trash" size={30}/><b>Корзина</b><small>Удалённые записи и их восстановление</small><ChevronRight/></button><button className="more-card" onClick={onSettings}><AzureIcon name="settings" size={30}/><b>Настройки</b><small>Резервные копии и хранение</small><ChevronRight/></button></div></>;
+ return <><Heading eyebrow="Инструменты" title="Центр управления" description="Данные и обслуживание приложения."/><div className="more-grid"><button className="more-card" onClick={onTrash}><AzureIcon name="trash" size={48}/><b>Корзина</b><small>Удалённые записи и их восстановление</small><ChevronRight/></button><button className="more-card" onClick={onSettings}><AzureIcon name="settings" size={48}/><b>Настройки</b><small>Резервные копии и хранение</small><ChevronRight/></button></div></>;
 }
 
 export function ArchivePage({projects,onOpenProject}:{projects:Project[];onOpenProject:(project:Project)=>void}){
