@@ -7,7 +7,7 @@ import {normalizeBudgetLimits,normalizeFinancialCushion} from '../lib/finance-se
 import {readLegacyHeaderConfig,defaultHeaderConfig,defaultLogoConfig,normalizeHeaderConfig,normalizeLogoConfig} from '../features/personalization/model';
 import {MAX_SHOWCASE_IMAGES} from '../lib/image-limits';
 import {pageKinds,type AppPage} from './navigation';
-import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction,FinanceSettings,ShowcaseImage} from '../types';
+import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction,FinanceSettings,ShowcaseImage,Performer} from '../types';
 
 const errorMessage=(error:unknown,fallback:string)=>error instanceof Error?error.message:fallback;
 
