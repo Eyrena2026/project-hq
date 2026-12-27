@@ -3,11 +3,12 @@ import coreAtlas from '../assets/azure-core.webp';
 import workAtlas from '../assets/azure-work.webp';
 import libraryAtlas from '../assets/azure-library.webp';
 import systemAtlas from '../assets/azure-system.webp';
+import homeCentered from '../assets/azure-home-centered.webp';
 
 export type AzureIconName='home'|'projects'|'tasks'|'ideas'|'waiting'|'finances'|'collection'|'archive'|'trash'|'settings'|'export';
 type IconCell={image:string;x:0|1;y:0|1};
 const cells:Record<AzureIconName,IconCell>={
- home:{image:coreAtlas,x:0,y:0},
+ home:{image:homeCentered,x:0,y:0},
  projects:{image:coreAtlas,x:1,y:0},
  tasks:{image:coreAtlas,x:0,y:1},
  ideas:{image:workAtlas,x:0,y:0},
@@ -25,9 +26,9 @@ export function AzureIcon({name,size=24,className,style}:{name:AzureIconName;siz
  const cell=cells[name];
  return <span className={['azure-icon',className].filter(Boolean).join(' ')} role="img" aria-label={labels[name]} style={{
   display:'inline-block',width:size,height:size,flex:'0 0 auto',
-  transform:name==='home'?'scale(1.28)':undefined,transformOrigin:'center',
+  transformOrigin:'center',
   backgroundImage:`url(${cell.image})`,backgroundRepeat:'no-repeat',
-  backgroundSize:'200% 200%',backgroundPosition:`${cell.x*100}% ${cell.y*100}%`,
+  backgroundSize:name==='home'?'100% 100%':'200% 200%',backgroundPosition:name==='home'?'center':`${cell.x*100}% ${cell.y*100}%`,
   ...style
  }}/>;
 }
