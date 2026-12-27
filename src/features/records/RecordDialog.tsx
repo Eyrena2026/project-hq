@@ -27,7 +27,7 @@ export function RecordDialog({kind,record,projects,transactions,monthlyLimit,ini
  const common=record?{id:record.id,createdAt:record.createdAt,deletedAt:record.deletedAt}:{};
  const createdAt=common.createdAt||now();
  if(kind==='project'){
-  await saveRecord('project',{...common,createdAt,title:form.title.trim(),description:form.description,category:form.category,status:form.status as Project['status'],priority:form.priority as Project['priority'],startDate:form.startDate||undefined,dueDate:form.dueDate||undefined,progressMode:'automatic',manualProgress:0,references:savedReferences});
+  await saveRecord('project',{...common,createdAt,title:form.title.trim(),folder:form.folder as Project['folder'],description:form.description,category:form.category,status:form.status as Project['status'],priority:form.priority as Project['priority'],startDate:form.startDate||undefined,dueDate:form.dueDate||undefined,progressMode:'automatic',manualProgress:0,references:savedReferences});
  }else if(kind==='task'){
   const payload={...common,createdAt,title:form.title.trim(),description:form.description,projectId:form.projectId||undefined,status:form.status as Task['status'],priority:form.priority as Task['priority'],dueDate:form.dueDate||undefined,tags:record&&'tags' in record?record.tags:[],photos,references:savedReferences,completedAt:form.status==='done'?now():undefined};
   await saveRecord('task',payload);
