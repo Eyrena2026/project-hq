@@ -18,7 +18,7 @@ export function Dashboard({data,budgetLimits,financialCushion,openTasks,late,sho
  const monthlyDetail='Свободно '+money(finance.free)+' · общий остаток '+money(finance.total);
  const stats:{label:string;value:number;icon:AzureIconName;page:DashboardPage}[]=[{label:'Активные проекты',value:data.projects.filter(p=>p.status==='active').length,icon:'projects',page:'projects' as const},{label:'Открытые задачи',value:openTasks,icon:'tasks',page:'tasks' as const},{label:'Проверить ожидания',value:late,icon:'waiting',page:'waiting' as const},{label:'Идеи',value:data.ideas.length,icon:'ideas',page:'ideas' as const}];
  return <><ShowcaseGallery images={showcaseImages}/>
- <div className="stats-grid">{stats.map(s=>{return <button className="stat-card" key={s.page} onClick={()=>onNavigate(s.page)}><AzureIcon name={s.icon} size={28}/><div><strong>{s.value}</strong><span>{s.label}</span></div></button>})}</div>
+ <div className="stats-grid">{stats.map(s=>{return <button className="stat-card" key={s.page} onClick={()=>onNavigate(s.page)}><AzureIcon name={s.icon} size={42}/><div><strong>{s.value}</strong><span>{s.label}</span></div></button>})}</div>
  <section className="budget-section">
   <div className="section-heading"><h2>Бюджет</h2><button onClick={()=>onNavigate('finance')}>Настроить <ChevronRight size={15}/></button></div>
   <BudgetGauge large title="Месячный бюджет" remaining={finance.monthly} limit={budgetLimits.monthly} detail={monthlyDetail}/>
