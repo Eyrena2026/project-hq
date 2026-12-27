@@ -223,6 +223,12 @@ export function useAppController(){
     setBudgetLimits(normalizeBudgetLimits({monthly:importedFinanceSettings.monthlyLimit,collection:importedFinanceSettings.collectionLimit}));
     setFinancialCushion(normalizeFinancialCushion(importedFinanceSettings.financialCushion));
    }
+   const [importedHeader,importedLogo,importedShowcase]=await Promise.all([
+    getAppSetting('header-config'),getAppSetting('logo-config'),getAppSetting('showcase-images')
+   ]);
+   if(importedHeader!==undefined)setHeaderConfig(normalizeHeaderConfig(importedHeader));
+   if(importedLogo!==undefined)setLogoConfig(normalizeLogoConfig(importedLogo));
+   if(importedShowcase!==undefined)setShowcaseImages(normalizeShowcaseImages(importedShowcase));
   }catch(error){setToast(errorMessage(error,'Не удалось импортировать копию'));return}
   setToast('Данные из копии импортированы');
   try{await refresh()}catch{/* the import succeeded; refresh reports its own failure */}
