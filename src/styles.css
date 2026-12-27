@@ -1279,3 +1279,39 @@ body{
 .performer-dialog .upload-image-button{padding:10px 12px;font-size:12px}
 .performer-dialog .secondary-button{padding:9px 12px;font-size:12px}
 @media(max-width:420px){.performer-dialog-backdrop{padding:10px}.performer-dialog{padding:18px;border-radius:22px}}
+
+
+/* Compact monthly task calendar */
+.task-calendar{margin:14px 0 18px;padding:15px;border:1px solid #d8e3f2;border-radius:22px 17px 23px 18px;background:linear-gradient(145deg,#fff 0%,#f1f3ff 70%,#e8f7ff 100%);box-shadow:0 9px 22px #34387812,inset 0 1px #fff}
+.task-calendar-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:13px}
+.task-calendar-heading>div:first-child{display:flex;align-items:center;gap:9px;min-width:0}
+.task-calendar-icon{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:12px;background:linear-gradient(145deg,#e0f6ff,#e4e7ff);color:#168fc8}
+.task-calendar-heading h2{margin:0;color:#282848;font-size:15px}
+.task-calendar-heading small{display:block;margin-top:3px;color:#6b708d;font-size:10px}
+.task-calendar-nav{display:flex;align-items:center;gap:5px;color:#343878}
+.task-calendar-nav b{min-width:105px;text-align:center;text-transform:capitalize;font-size:11px}
+.task-calendar-nav button{display:grid;place-items:center;width:28px;height:28px;border:1px solid #d5def0;border-radius:9px;background:#fff;color:#397fae}
+.task-calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.task-calendar-weekdays{margin-bottom:5px}
+.task-calendar-weekdays span{padding:5px 0;text-align:center;color:#7b809b;font-size:10px;font-weight:700}
+.task-calendar-blank{min-height:42px}
+.task-calendar-day{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:0;min-height:42px;padding:4px 2px;border:1px solid transparent;border-radius:12px;background:rgba(255,255,255,.72);color:#363956;font-size:12px}
+.task-calendar-day.is-today{border:1.5px solid #159bd1;background:linear-gradient(145deg,#dff6ff,#e6f1ff);color:#087dbd;font-weight:850;box-shadow:inset 0 0 0 1px #fff}
+.task-calendar-day.is-selected{outline:2px solid #9f9bdc;outline-offset:1px}
+.task-calendar-day.has-tasks{background:#f3f0ff}
+.task-calendar-day.is-today.has-tasks{background:linear-gradient(145deg,#dff6ff,#e9e8ff)}
+.task-calendar-dots{display:flex;justify-content:center;gap:2px;height:5px}
+.task-dot{display:block;width:5px;height:5px;border-radius:50%;background:#7772bd}
+.task-dot-inProgress{background:#138fc5}.task-dot-todo{background:#8c7bc9}.task-dot-waiting{background:#d29a50}.task-dot-deferred{background:#9ba1b4}.task-dot-done{background:#75b79e}
+.task-calendar-legend{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;color:#737893;font-size:10px}
+.task-calendar-legend span{display:flex;align-items:center;gap:5px}
+.task-calendar-legend i{display:block;width:7px;height:7px;border-radius:50%;background:#8c7bc9}
+.task-calendar-legend .today-legend{width:9px;height:9px;border:2px solid #159bd1;background:#e2f5ff}
+.task-calendar-legend small{margin-left:auto;font-size:9px;color:#888ca4}
+.task-calendar-day-list{display:grid;gap:6px;margin-top:12px;padding-top:11px;border-top:1px solid #dfe3f1}
+.task-calendar-day-title{margin-bottom:2px;color:#4a4e73;font-size:11px;font-weight:800;text-transform:capitalize}
+.task-calendar-day-list button{display:flex;align-items:center;gap:8px;min-width:0;padding:9px 10px;border:1px solid #e0e3f1;border-radius:12px;background:#fff;color:#303453;text-align:left;font-size:11px}
+.task-calendar-day-list button span:nth-child(2){flex:1;min-width:0;overflow-wrap:anywhere}
+.task-calendar-task-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#8c7bc9}
+.task-calendar-day-list button>svg{color:#8290b2}
+@media(max-width:380px){.task-calendar{padding:12px}.task-calendar-grid{gap:3px}.task-calendar-day{min-height:38px}.task-calendar-blank{min-height:38px}.task-calendar-nav b{min-width:88px;font-size:10px}.task-calendar-legend small{width:100%;margin-left:0}}
