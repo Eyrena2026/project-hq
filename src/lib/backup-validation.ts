@@ -138,6 +138,9 @@ export function parseBackup(json: string): ValidatedBackup {
   }
 
   const data = root.data;
+  if (root.version === 3 && !Array.isArray(data.appSettings)) {
+    throw new Error('В резервной копии v3 отсутствует раздел «настройки приложения».');
+  }
   const projects = validateBackupRows('проекты', data.projects, ['title', 'status']);
   const tasks = validateBackupRows('задачи', data.tasks, ['title', 'status']);
   const ideas = validateBackupRows('идеи', data.ideas, ['title', 'status']);
