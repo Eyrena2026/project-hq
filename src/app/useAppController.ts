@@ -278,7 +278,8 @@ export function useAppController(){
    ]);
    if(importedHeader!==undefined)setHeaderConfig(normalizeHeaderConfig(importedHeader));
    if(importedLogo!==undefined)setLogoConfig(normalizeLogoConfig(importedLogo));
-   if(importedShowcase!==undefined)setShowcaseImages(normalizeShowcaseImages(importedShowcase));\n   if(importedPerformers!==undefined)setPerformers(normalizePerformers(importedPerformers));
+   if(importedShowcase!==undefined)setShowcaseImages(normalizeShowcaseImages(importedShowcase));
+   if(importedPerformers!==undefined)setPerformers(normalizePerformers(importedPerformers));
   }catch(error){setToast(errorMessage(error,'Не удалось импортировать копию'));return}
   setToast('Данные из копии импортированы');
   try{await refresh()}catch{/* the import succeeded; refresh reports its own failure */}
