@@ -81,7 +81,8 @@ export function useAppController(){
    const results=await Promise.allSettled([
     getAppSetting('header-config'),
     getAppSetting('logo-config'),
-    getAppSetting('showcase-images')
+    getAppSetting('showcase-images'),
+    getAppSetting('performers')
    ]);
    if(!active)return;
 
@@ -279,7 +280,7 @@ export function useAppController(){
    if(importedHeader!==undefined)setHeaderConfig(normalizeHeaderConfig(importedHeader));
    if(importedLogo!==undefined)setLogoConfig(normalizeLogoConfig(importedLogo));
    if(importedShowcase!==undefined)setShowcaseImages(normalizeShowcaseImages(importedShowcase));
-   if(importedPerformers!==undefined)setPerformers(normalizePerformers(importedPerformers));
+   if(importedPerformers!==undefined)setPerformers(normalizePerformers(importedPerformers));\n   setPerformersLoaded(true);
   }catch(error){setToast(errorMessage(error,'Не удалось импортировать копию'));return}
   setToast('Данные из копии импортированы');
   try{await refresh()}catch{/* the import succeeded; refresh reports its own failure */}
