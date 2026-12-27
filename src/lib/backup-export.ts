@@ -1,8 +1,10 @@
 import {Capacitor,registerPlugin} from '@capacitor/core';
 
 type NativeBackupExportResult={uri:string;fileName:string;bytes:number;sha256:string};
+type NativeBackupExportStatus={status:string;fileName:string;bytes:number;message:string;crash:string};
 type NativeBackupExportPlugin={
  saveBackup(options:{filename:string;content:string}):Promise<NativeBackupExportResult>;
+ getLastExportStatus():Promise<NativeBackupExportStatus>;
 };
 
 const NativeBackupExport=registerPlugin<NativeBackupExportPlugin>('BackupExport');
@@ -34,4 +36,9 @@ export async function saveBackupFile(content:string,filename:string):Promise<{na
   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
  }
  return {native:false,bytes:new Blob([content]).size};
+}
+
+export async function readLastBackupExportStatus():Promise<NativeBackupExportStatus|null>{
+ if(Capacitor.getPlatform()!=='android')return null;
+ try{return await NativeBackupExport.getLastExportStatus()}catch{return null}
 }
