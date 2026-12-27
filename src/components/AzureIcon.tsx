@@ -25,6 +25,7 @@ export function AzureIcon({name,size=24,className,style}:{name:AzureIconName;siz
  const cell=cells[name];
  return <span className={['azure-icon',className].filter(Boolean).join(' ')} role="img" aria-label={labels[name]} style={{
   display:'inline-block',width:size,height:size,flex:'0 0 auto',
+  transform:name==='home'?'scale(1.28)':undefined,transformOrigin:'center',
   backgroundImage:`url(${cell.image})`,backgroundRepeat:'no-repeat',
   backgroundSize:'200% 200%',backgroundPosition:`${cell.x*100}% ${cell.y*100}%`,
   ...style
