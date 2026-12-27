@@ -182,15 +182,17 @@ public class BackupExportPlugin extends Plugin {
     }
 
     private File takePendingFile() {
-        String name = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .getString(PENDING_FILE, null);
-        clearPendingFile();
+        android.content.SharedPreferences preferences = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String name = preferences.getString(PENDING_FILE, null);
+        preferences.edit().remove(PENDING_FILE).commit();
         return name == null ? null : new File(getContext().getCacheDir(), name);
     }
 
     private void clearPendingFile() {
-        getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-            .edit().remove(PENDING_FILE).commit();
+        android.content.SharedPreferences preferences = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String name = preferences.getString(PENDING_FILE, null);
+        preferences.edit().remove(PENDING_FILE).commit();
+        if (name != null) new File(getContext().getCacheDir(), name).delete();
     }
 
     private static String sha256(File file) throws Exception {
