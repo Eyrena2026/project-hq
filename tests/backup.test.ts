@@ -189,3 +189,28 @@ test('backup validation rejects unsafe record references', () => {
     })));
   }
 });
+
+
+test('backup validation accepts v3 app settings and keeps legacy versions compatible', () => {
+  const settings = [
+    { id: 'header-config', value: JSON.stringify({ image: 'data:image/png;base64,AAAA', zoom: 1.5, x: 40, y: 60 }) },
+    { id: 'logo-config', value: JSON.stringify({ image: '', zoom: 1, x: 50, y: 50 }) },
+    { id: 'showcase-images', value: JSON.stringify([{ id: 'cover', src: 'data:image/png;base64,AAAA', name: 'cover.png' }]) },
+  ];
+  const parsed = parseBackup(backup(3, { appSettings: settings }));
+  assert.deepEqual(parsed.appSettings, settings);
+  assert.deepEqual(parseBackup(backup(1, { projects: [] })).appSettings, []);
+  assert.deepEqual(parseBackup(backup(2, { financeSettings: [validFinanceSettings] })).appSettings, []);
+});
+
+test('backup validation rejects malformed, duplicate and invalid JSON app settings', () => {
+  for (const appSettings of [
+    {},
+    [{ id: '', value: '{}' }],
+    [{ id: 'header-config', value: '{}' }, { id: 'header-config', value: '{}' }],
+    [{ id: 'header-config', value: '{broken' }],
+    [{ id: 'header-config', value: 123 }],
+  ]) {
+    assert.throws(() => parseBackup(backup(3, { appSettings })), /настройк|раздел/);
+  }
+});
