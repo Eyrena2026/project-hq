@@ -1,5 +1,5 @@
 import {useEffect,useRef,useState,type KeyboardEvent as ReactKeyboardEvent,type ReactNode,type TouchEvent as ReactTouchEvent} from 'react';
-import {ChevronLeft,ChevronRight,Home,Image as ImageIcon,Search} from 'lucide-react';
+import {ChevronLeft,ChevronRight,Image as ImageIcon,Search} from 'lucide-react';
 import {money} from '../lib/format';
 import type {ShowcaseImage} from '../types';
 
