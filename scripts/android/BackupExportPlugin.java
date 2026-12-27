@@ -4,7 +4,6 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import android.provider.DocumentsContract;
 
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSObject;
@@ -23,7 +22,6 @@ import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.security.MessageDigest;
-import java.util.UUID;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -168,7 +166,7 @@ public class BackupExportPlugin extends Plugin {
 
             JSObject response = new JSObject();
             response.put("uri", destination.toString());
-            response.put("fileName", tempFile.getName());
+            response.put("fileName", call.getString("filename"));
             response.put("bytes", verifiedBytes);
             response.put("sha256", verifiedHash);
             call.resolve(response);
