@@ -1,12 +1,10 @@
 package com.personal.hornysazuremanager;
 
 import android.app.Activity;
+import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
-import java.io.ByteArrayInputStream;
-import java.io.InputStream;
-import java.io.OutputStream;
-import java.nio.charset.StandardCharsets;
+import android.provider.DocumentsContract;
 
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSObject;
@@ -16,46 +14,94 @@ import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
 
+import org.json.JSONObject;
+import org.json.JSONTokener;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.security.MessageDigest;
+import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+
 @CapacitorPlugin(name = "BackupExport")
 public class BackupExportPlugin extends Plugin {
-    // Keep the payload independently of PluginCall while Android's document picker
-    // temporarily takes the activity to the background.
-    private byte[] pendingBackupBytes;
-    private String pendingFilename;
+    private static final String PREFS = "backup_export_state";
+    private static final String PENDING_FILE = "pending_file";
+    private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
 
     @PluginMethod
     public void saveBackup(PluginCall call) {
         String filename = call.getString("filename");
         String content = call.getString("content");
-        if (filename == null || filename.trim().isEmpty() || content == null || content.isEmpty()) {
+        if (filename == null || filename.trim().isEmpty() || content == null || content.trim().isEmpty()) {
             call.reject("Не удалось подготовить резервную копию: данные пусты");
             return;
         }
 
-        byte[] payload = content.getBytes(StandardCharsets.UTF_8);
+        final byte[] payload;
+        try {
+            Object parsed = new JSONTokener(content).nextValue();
+            if (!(parsed instanceof JSONObject)) {
+                call.reject("Не удалось подготовить резервную копию: корень JSON должен быть объектом");
+                return;
+            }
+            JSONObject backup = (JSONObject) parsed;
+            if (!"project-hq-backup".equals(backup.optString("format")) ||
+                (backup.optInt("version") < 1 || backup.optInt("version") > 3) ||
+                !(backup.opt("data") instanceof JSONObject)) {
+                call.reject("Не удалось подготовить резервную копию: неверный формат данных");
+                return;
+            }
+            payload = content.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+        } catch (Exception error) {
+            call.reject("Не удалось подготовить резервную копию: JSON повреждён", error);
+            return;
+        }
+
         if (payload.length == 0) {
             call.reject("Резервная копия пуста");
             return;
         }
 
-        pendingBackupBytes = payload;
-        pendingFilename = filename;
+        File tempFile = null;
+        try {
+            // Remove an abandoned temporary export from a previously interrupted attempt.
+            clearPendingFile();
+            tempFile = File.createTempFile("project-hq-backup-", ".json", getContext().getCacheDir());
+            try (FileOutputStream output = new FileOutputStream(tempFile)) {
+                output.write(payload);
+                output.flush();
+                output.getFD().sync();
+            }
+            boolean saved = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+                .edit().putString(PENDING_FILE, tempFile.getName()).commit();
+            if (!saved) throw new IllegalStateException("Не удалось сохранить состояние резервного копирования");
 
-        Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
-        intent.addCategory(Intent.CATEGORY_OPENABLE);
-        intent.setType("application/json");
-        intent.putExtra(Intent.EXTRA_TITLE, filename);
-        startActivityForResult(call, intent, "saveBackupResult");
+            Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+            intent.addCategory(Intent.CATEGORY_OPENABLE);
+            intent.setType("application/json");
+            intent.putExtra(Intent.EXTRA_TITLE, filename);
+            startActivityForResult(call, intent, "saveBackupResult");
+        } catch (Exception error) {
+            if (tempFile != null) tempFile.delete();
+            clearPendingFile();
+            call.reject("Не удалось открыть сохранение резервной копии: " + error.getMessage(), error);
+        }
     }
 
     @ActivityCallback
     private void saveBackupResult(PluginCall call, ActivityResult result) {
+        File tempFile = takePendingFile();
         if (call == null) {
-            clearPendingBackup();
+            if (tempFile != null) tempFile.delete();
             return;
         }
         if (result.getResultCode() != Activity.RESULT_OK) {
-            clearPendingBackup();
+            if (tempFile != null) tempFile.delete();
             call.reject("Сохранение отменено");
             return;
         }
@@ -63,58 +109,101 @@ public class BackupExportPlugin extends Plugin {
         Intent data = result.getData();
         Uri destination = data == null ? null : data.getData();
         if (destination == null) {
-            clearPendingBackup();
+            if (tempFile != null) tempFile.delete();
             call.reject("Android не вернул место сохранения файла");
             return;
         }
-
-        byte[] payload = pendingBackupBytes;
-        String filename = pendingFilename;
-        clearPendingBackup();
-        if (payload == null || payload.length == 0) {
-            call.reject("Не удалось сохранить резервную копию: содержимое потеряно при открытии окна сохранения");
+        if (tempFile == null || !tempFile.isFile() || tempFile.length() == 0) {
+            if (tempFile != null) tempFile.delete();
+            call.reject("Временная резервная копия не найдена или пуста. Повтори экспорт.");
             return;
         }
 
+        ioExecutor.execute(() -> copyAndVerify(call, destination, tempFile));
+    }
+
+    private void copyAndVerify(PluginCall call, Uri destination, File tempFile) {
         try {
-            try (OutputStream output = getContext().getContentResolver().openOutputStream(destination, "wt")) {
-                if (output == null) {
-                    call.reject("Не удалось открыть файл для записи");
-                    return;
+            long sourceBytes = tempFile.length();
+            String sourceHash = sha256(tempFile);
+            long copiedBytes = 0;
+            MessageDigest copiedDigest = MessageDigest.getInstance("SHA-256");
+
+            // Use the provider's default write mode. Some SAF providers do not
+            // implement the optional "wt" mode consistently.
+            try (InputStream input = new FileInputStream(tempFile);
+                 OutputStream output = getContext().getContentResolver().openOutputStream(destination)) {
+                if (output == null) throw new IllegalStateException("Android не открыл файл для записи");
+                byte[] buffer = new byte[64 * 1024];
+                int count;
+                while ((count = input.read(buffer)) != -1) {
+                    output.write(buffer, 0, count);
+                    copiedDigest.update(buffer, 0, count);
+                    copiedBytes += count;
                 }
-                output.write(payload);
                 output.flush();
             }
 
-            // Verify what the selected document provider actually stored before
-            // reporting success to JavaScript.
-            long writtenBytes = 0;
-            try (InputStream input = getContext().getContentResolver().openInputStream(destination)) {
-                if (input == null) {
-                    call.reject("Не удалось проверить сохранённую резервную копию");
-                    return;
-                }
-                byte[] buffer = new byte[8192];
-                int count;
-                while ((count = input.read(buffer)) != -1) writtenBytes += count;
+            String copiedHash = toHex(copiedDigest.digest());
+            if (copiedBytes != sourceBytes || !sourceHash.equals(copiedHash)) {
+                throw new IllegalStateException("При записи изменилось содержимое резервной копии");
             }
-            if (writtenBytes != payload.length) {
-                call.reject("Файл записан не полностью: " + writtenBytes + " из " + payload.length + " байт");
-                return;
+
+            long verifiedBytes = 0;
+            MessageDigest verifiedDigest = MessageDigest.getInstance("SHA-256");
+            try (InputStream input = getContext().getContentResolver().openInputStream(destination)) {
+                if (input == null) throw new IllegalStateException("Не удалось повторно открыть сохранённый файл для проверки");
+                byte[] buffer = new byte[64 * 1024];
+                int count;
+                while ((count = input.read(buffer)) != -1) {
+                    verifiedDigest.update(buffer, 0, count);
+                    verifiedBytes += count;
+                }
+            }
+
+            String verifiedHash = toHex(verifiedDigest.digest());
+            if (verifiedBytes != sourceBytes || !sourceHash.equals(verifiedHash)) {
+                throw new IllegalStateException("Проверка сохранённого файла не пройдена: размер или SHA-256 не совпадает");
             }
 
             JSObject response = new JSObject();
             response.put("uri", destination.toString());
-            response.put("fileName", filename);
-            response.put("bytes", writtenBytes);
+            response.put("fileName", tempFile.getName());
+            response.put("bytes", verifiedBytes);
+            response.put("sha256", verifiedHash);
             call.resolve(response);
         } catch (Exception error) {
-            call.reject("Не удалось записать резервную копию: " + error.getMessage(), error);
+            call.reject("Не удалось сохранить резервную копию: " + error.getMessage(), error);
+        } finally {
+            tempFile.delete();
         }
     }
 
-    private void clearPendingBackup() {
-        pendingBackupBytes = null;
-        pendingFilename = null;
+    private File takePendingFile() {
+        String name = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(PENDING_FILE, null);
+        clearPendingFile();
+        return name == null ? null : new File(getContext().getCacheDir(), name);
+    }
+
+    private void clearPendingFile() {
+        getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .edit().remove(PENDING_FILE).commit();
+    }
+
+    private static String sha256(File file) throws Exception {
+        MessageDigest digest = MessageDigest.getInstance("SHA-256");
+        try (InputStream input = new FileInputStream(file)) {
+            byte[] buffer = new byte[64 * 1024];
+            int count;
+            while ((count = input.read(buffer)) != -1) digest.update(buffer, 0, count);
+        }
+        return toHex(digest.digest());
+    }
+
+    private static String toHex(byte[] bytes) {
+        StringBuilder result = new StringBuilder(bytes.length * 2);
+        for (byte value : bytes) result.append(String.format("%02x", value & 0xff));
+        return result.toString();
     }
 }
