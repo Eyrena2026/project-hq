@@ -199,6 +199,7 @@ test('backup validation accepts v3 app settings and keeps legacy versions compat
   ];
   const parsed = parseBackup(backup(3, { appSettings: settings }));
   assert.deepEqual(parsed.appSettings, settings);
+  assert.throws(() => parseBackup(backup(3, { projects: [] })), /отсутствует раздел/);
   assert.deepEqual(parseBackup(backup(1, { projects: [] })).appSettings, []);
   assert.deepEqual(parseBackup(backup(2, { financeSettings: [validFinanceSettings] })).appSettings, []);
 });
