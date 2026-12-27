@@ -57,7 +57,7 @@ function sortTasks(records:AnyRecord[]){
  });
 }
 
-export function RecordList({kind,title,description,records,search,setSearch,onAdd,onEdit,onDelete,projects=[],onOpen}:{kind:EntityKind;title:string;description:string;records:AnyRecord[];search:string;setSearch:(s:string)=>void;onAdd:()=>void;onEdit:(r:AnyRecord)=>void;onDelete:(id:string)=>void;projects?:Project[];onOpen?:(r:AnyRecord)=>void}){
+export function RecordList({kind,title,description,records,search,setSearch,onAdd,onEdit,onDelete,projects=[],onOpen,showAdd=true}:{kind:EntityKind;title:string;description:string;records:AnyRecord[];search:string;setSearch:(s:string)=>void;onAdd:()=>void;onEdit:(r:AnyRecord)=>void;onDelete:(id:string)=>void;projects?:Project[];onOpen?:(r:AnyRecord)=>void;showAdd?:boolean}){
  const matching=records.filter(record=>getRecordSearchText(record).includes(search.toLowerCase()));
  const filtered=kind==='task'?sortTasks(matching):sortByDueDate(matching);
  const renderRecord=(record:AnyRecord)=>{
@@ -67,5 +67,5 @@ export function RecordList({kind,title,description,records,search,setSearch,onAd
  };
  const taskSections=kind==='task'?taskGroups.map(group=>({...group,records:filtered.filter(record=>record.status===group.status)})).filter(group=>group.records.length>0):[];
  const sectionSubtitle=kind==='project'?'Направления':kind==='task'?'Планирование':kind==='idea'?'Банк идей':kind==='waiting'?'Контроль ожиданий':'Финансы';
- return <><Heading eyebrow={title} title={sectionSubtitle} description={description}/><div className="page-toolbar"><SearchField value={search} onChange={setSearch}/><button className="primary-button" onClick={onAdd}><Plus size={17}/>Добавить</button></div>{filtered.length?(kind==='task'?<div className="task-status-sections">{taskSections.map(group=><section className={'task-status-section task-status-'+group.status} key={group.status}><div className="task-status-heading"><h2>{group.title}</h2><span>{group.records.length}</span></div><div className="entity-list">{group.records.map(renderRecord)}</div></section>)}</div>:<div className="entity-list">{filtered.map(renderRecord)}</div>):<Empty title={search?'Ничего не найдено':'Здесь пока пусто'} description={search?'Попробуй другой запрос.':'Добавь первую запись, чтобы начать.'}/>}</>;
+ return <><Heading eyebrow={title} title={sectionSubtitle} description={description}/><div className="page-toolbar"><SearchField value={search} onChange={setSearch}/>{showAdd&&<button className="primary-button" onClick={onAdd}><Plus size={17}/>Добавить</button>}</div>{filtered.length?(kind==='task'?<div className="task-status-sections">{taskSections.map(group=><section className={'task-status-section task-status-'+group.status} key={group.status}><div className="task-status-heading"><h2>{group.title}</h2><span>{group.records.length}</span></div><div className="entity-list">{group.records.map(renderRecord)}</div></section>)}</div>:<div className="entity-list">{filtered.map(renderRecord)}</div>):<Empty title={search?'Ничего не найдено':'Здесь пока пусто'} description={search?'Попробуй другой запрос.':'Добавь первую запись, чтобы начать.'}/>}</>;
 }
