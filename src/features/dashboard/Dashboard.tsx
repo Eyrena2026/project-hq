@@ -1,4 +1,4 @@
-import {CalendarDays,ChevronRight,Plus} from 'lucide-react';
+import {CalendarDays,ChevronRight} from 'lucide-react';
 import {AzureIcon, type AzureIconName} from '../../components/AzureIcon';
 import {BudgetGauge,Empty,ShowcaseGallery} from '../../components/common';
 import {dateLabel,money} from '../../lib/format';
