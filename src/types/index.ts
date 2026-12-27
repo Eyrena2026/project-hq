@@ -113,4 +113,7 @@ export interface Performer {
   role: string;
   url: string;
   photo?: string;
+  photoX?: number;
+  photoY?: number;
+  photoZoom?: number;
 }
