@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+<defs>
+ <linearGradient id="frame" x1="18" y1="18" x2="108" y2="112" gradientUnits="userSpaceOnUse"><stop stop-color="#F8FDFF"/><stop offset=".52" stop-color="#DDF4FF"/><stop offset="1" stop-color="#A9D7F5"/></linearGradient>
+ <linearGradient id="blue" x1="36" y1="24" x2="92" y2="100" gradientUnits="userSpaceOnUse"><stop stop-color="#8CEBFF"/><stop offset=".5" stop-color="#35BCEB"/><stop offset="1" stop-color="#2876C8"/></linearGradient>
+ <linearGradient id="horn" x1="30" y1="8" x2="48" y2="35" gradientUnits="userSpaceOnUse"><stop stop-color="#E9FFFF"/><stop offset=".42" stop-color="#67DDFB"/><stop offset="1" stop-color="#267CCB"/></linearGradient>
+ <filter id="shadow" x="8" y="12" width="116" height="116" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse"><feGaussianBlur stdDeviation="4"/></filter>
+</defs>
+<ellipse cx="65" cy="111" rx="42" ry="8" fill="#5B8FCA" opacity=".22" filter="url(#shadow)"/>
+<path d="M29 28 17 10q-3-5 3-5 17 1 25 19M99 28l12-18q3-5-3-5-17 1-25 19" fill="url(#horn)" stroke="#246FAE" stroke-width="3" stroke-linejoin="round"/>
+<path d="M35 27q-5-5-9-10M93 27q5-5 9-10" fill="none" stroke="#E9FFFF" stroke-width="3" stroke-linecap="round"/>
+<rect x="19" y="27" width="90" height="82" rx="19" fill="#527EBB" opacity=".2"/>
+<rect x="17" y="23" width="94" height="84" rx="18" fill="url(#frame)" stroke="#F9FFFF" stroke-width="3"/>
+<rect x="28" y="35" width="72" height="60" rx="10" fill="#F8FDFF" stroke="#73C8EA" stroke-width="3"/>
+<circle cx="48" cy="53" r="7" fill="#45B9E6"/>
+<path d="m34 86 19-19 12 11 9-10 15 18" fill="#A6DDF2" stroke="#2789C4" stroke-width="4" stroke-linejoin="round"/>
+<path d="m83 31 3-8 3 8 8 3-8 3-3 8-3-8-8-3z" fill="#FFF" stroke="#62C9EE" stroke-width="2"/>
+<path d="m19 56 2-5 2 5 5 2-5 2-2 5-2-5-5-2z" fill="#FFF" stroke="#62C9EE" stroke-width="1.5"/>
+</svg>
