@@ -33,7 +33,7 @@ export function AzureIcon({name,size=24,className,style}:{name:AzureIconName;siz
   display:'inline-block',width:size,height:size,flex:'0 0 auto',
   transformOrigin:'center',
   backgroundImage:`url(${cell.image})`,backgroundRepeat:'no-repeat',
-  backgroundSize:name==='home'||cell.single?'100% 100%':'200% 200%',backgroundPosition:name==='home'||cell.single?'center':`${cell.x*100}% ${cell.y*100}%`
+  backgroundSize:name==='home'||cell.single?'100% 100%':'200% 200%',backgroundPosition:name==='home'||cell.single?'center':`${cell.x*100}% ${cell.y*100}%`,
   ...style
  }}/>;
 }
