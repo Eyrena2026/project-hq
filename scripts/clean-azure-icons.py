@@ -1,80 +1,73 @@
 #!/usr/bin/env python3
-"""Remove detached crop debris without trimming approved Azure artwork.
+"""Remove only the known detached fragments from Azure illustration PNGs.
 
-Keep all substantial disconnected artwork (including sparkles and decorative
-accents). Remove only tiny detached specks and extremely thin detached crop
-lines. Never crop by fixed rows: the full icon canvas is preserved.
+These masks are deliberately asset-specific and pixel-local. The icon canvas,
+main silhouette, connected artwork, highlights, sparkles and shadows are not
+reconstructed or cropped. Each rectangle targets a detached remnant identified
+against the original 256x256 source artwork.
 """
 from pathlib import Path
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = (
-    "azure-finances.png",
-    "azure-management.png",
-    "azure-trash.png",
-    "azure-waiting.png",
-    "azure-ideas.png",
-    "azure-projects.png",
-)
 
-def components(mask, width, height):
-    seen = bytearray(width * height)
-    found = []
-    for start in range(width * height):
-        if not mask[start] or seen[start]:
-            continue
-        stack = [start]
-        seen[start] = 1
-        pixels = []
-        min_x = max_x = start % width
-        min_y = max_y = start // width
-        while stack:
-            pos = stack.pop()
-            pixels.append(pos)
-            x, y = pos % width, pos // width
-            min_x, max_x = min(min_x, x), max(max_x, x)
-            min_y, max_y = min(min_y, y), max(max_y, y)
-            for nxt in (pos - 1 if x else -1, pos + 1 if x + 1 < width else -1,
-                        pos - width if y else -1, pos + width if y + 1 < height else -1):
-                if nxt >= 0 and mask[nxt] and not seen[nxt]:
-                    seen[nxt] = 1
-                    stack.append(nxt)
-        found.append((pixels, max_x-min_x+1, max_y-min_y+1))
-    return found
+# Rectangles use (left, top, right, bottom), with right/bottom exclusive.
+# Keep these small and specific: do not replace them with global component
+# filtering, bounding-box cropping, or "largest component" extraction.
+ERASE_RECTS = {
+    "azure-finances.png": (
+        (88, 7, 128, 22),   # detached mark above the clipboard between the horns
+        (142, 7, 159, 18),  # tiny detached stroke above the right horn
+        (152, 8, 159, 15),  # remaining isolated pixel cluster above that horn
+    ),
+    "azure-management.png": (
+        (60, 238, 98, 248),   # left detached underline below the gear
+        (157, 238, 193, 248), # right detached underline below the gear
+    ),
+    "azure-trash.png": (
+        (48, 9, 221, 16), # long detached horizontal line above the lid and horns
+    ),
+    "azure-waiting.png": (
+        (66, 9, 98, 22),   # detached mark above the left horn
+        (123, 9, 157, 22), # detached mark above the right horn
+        (95, 10, 101, 15), # isolated remnant between the two horn marks
+    ),
+    "azure-ideas.png": (
+        (50, 234, 96, 248),   # left detached stroke under the cloud base
+        (150, 234, 190, 248), # right detached stroke under the cloud base
+    ),
+    "azure-projects.png": (
+        (76, 220, 104, 230),  # left pair of detached underline fragments
+        (148, 220, 175, 230), # right pair of detached underline fragments
+    ),
+}
 
-def clean(path):
+def clean(path: Path, rectangles: tuple[tuple[int, int, int, int], ...]) -> None:
     image = Image.open(path).convert("RGBA")
     width, height = image.size
-    alpha = image.getchannel("A").load()
-    mask = bytearray(width * height)
-    for y in range(height):
-        for x in range(width):
-            if alpha[x, y] > 0:
-                mask[y * width + x] = 1
-
-    found = components(mask, width, height)
-    largest = max((len(pixels) for pixels, _, _ in found), default=0)
-    keep = bytearray(width * height)
-    min_area = max(48, int(largest * 0.0015))
-    removed = 0
-    for pixels, box_w, box_h in found:
-        area = len(pixels)
-        thin_detached_line = min(box_w, box_h) <= 3 and max(box_w, box_h) >= 18
-        if area < min_area or thin_detached_line:
-            removed += 1
-            continue
-        for pos in pixels:
-            keep[pos] = 1
+    if (width, height) != (256, 256):
+        raise ValueError(f"Unexpected icon canvas for {path.name}: {width}x{height}")
 
     pixels = image.load()
-    for y in range(height):
-        for x in range(width):
-            if not keep[y * width + x]:
-                pixels[x, y] = (0, 0, 0, 0)
+    removed = 0
+    for left, top, right, bottom in rectangles:
+        if not (0 <= left < right <= width and 0 <= top < bottom <= height):
+            raise ValueError(f"Invalid cleanup mask for {path.name}: {(left, top, right, bottom)}")
+        for y in range(top, bottom):
+            for x in range(left, right):
+                r, g, b, alpha = pixels[x, y]
+                if alpha:
+                    pixels[x, y] = (0, 0, 0, 0)
+                    removed += 1
+
+    if removed == 0:
+        raise ValueError(f"Cleanup masks did not intersect {path.name}; source may have changed")
+    if removed > 1200:
+        raise ValueError(f"Cleanup removed too much artwork from {path.name}: {removed} pixels")
+
     image.save(path, format="PNG", optimize=True)
-    print(f"Sanitized {path.relative_to(ROOT)}; retained {len(found)-removed}/{len(found)} components")
+    print(f"Cleaned {path.relative_to(ROOT)}: removed {removed} targeted pixels")
 
 if __name__ == "__main__":
-    for filename in FILES:
-        clean(ROOT / "src" / "assets" / filename)
+    for filename, rectangles in ERASE_RECTS.items():
+        clean(ROOT / "src" / "assets" / filename, rectangles)
