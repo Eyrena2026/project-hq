@@ -1215,8 +1215,3 @@ body{
 }
 .record-dialog .dialog-heading .eyebrow::before{right:0;bottom:-1px;font-size:12px}
 
-
-/* The header title stands on its own; the application logo is configured separately. */
-.azure-header-composition .brand-row{justify-content:center;gap:0}
-.azure-header-composition .brand-copy{flex:0 1 auto;min-width:0;text-align:center}
-.azure-header-composition .brand-title{width:max-content;max-width:100%;margin-inline:auto}
