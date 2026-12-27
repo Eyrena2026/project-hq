@@ -6,7 +6,7 @@ import {financeTotals} from '../../lib/finance';
 import {recordLabels as words} from '../../domain/labels';
 import {sortByDueDate} from '../../domain/records';
 import {PerformersPanel} from './PerformersPanel';
-import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction,ShowcaseImage} from '../../types';
+import type {AnyRecord,Project,Task,Idea,WaitingItem,Transaction,ShowcaseImage,Performer} from '../../types';
 
 type DashboardPage='projects'|'tasks'|'waiting'|'ideas'|'finance';
 
