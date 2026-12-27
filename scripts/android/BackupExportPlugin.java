@@ -42,10 +42,9 @@ public class BackupExportPlugin extends Plugin {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     @PluginMethod
-    public void saveBackup(PluginCall call) {
-        String filename = call.getString("filename");
+    public void prepareBackup(PluginCall call) {
         String content = call.getString("content");
-        if (filename == null || filename.trim().isEmpty() || content == null || content.trim().isEmpty()) {
+        if (content == null || content.trim().isEmpty()) {
             call.reject("Не удалось подготовить резервную копию: данные пусты");
             return;
         }
@@ -77,7 +76,6 @@ public class BackupExportPlugin extends Plugin {
 
         File tempFile = null;
         try {
-            // Remove an abandoned temporary export from a previously interrupted attempt.
             clearPendingFile();
             tempFile = File.createTempFile("project-hq-backup-", ".json", getContext().getCacheDir());
             try (FileOutputStream output = new FileOutputStream(tempFile)) {
@@ -86,16 +84,56 @@ public class BackupExportPlugin extends Plugin {
                 output.getFD().sync();
             }
             boolean saved = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit().putString(PENDING_FILE, tempFile.getName()).putString(PENDING_FILENAME, filename).putString(LAST_STATUS, "pending").putString(LAST_FILENAME, filename).remove(LAST_MESSAGE).remove(LAST_BYTES).commit();
-            if (!saved) throw new IllegalStateException("Не удалось сохранить состояние резервного копирования");
+                .edit().putString(PENDING_FILE, tempFile.getName())
+                .putString(LAST_STATUS, "prepared")
+                .putLong(LAST_BYTES, payload.length)
+                .remove(LAST_MESSAGE).commit();
+            if (!saved) throw new IllegalStateException("Не удалось сохранить подготовленную резервную копию");
 
+            JSObject response = new JSObject();
+            response.put("bytes", payload.length);
+            call.resolve(response);
+        } catch (Exception error) {
+            if (tempFile != null) tempFile.delete();
+            clearPendingFile();
+            call.reject("Не удалось подготовить резервную копию: " + error.getMessage(), error);
+        }
+    }
+
+    @PluginMethod
+    public void saveBackup(PluginCall call) {
+        String filename = call.getString("filename");
+        if (filename == null || filename.trim().isEmpty()) {
+            call.reject("Не задано имя файла резервной копии");
+            return;
+        }
+        android.content.SharedPreferences preferences = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        String pendingName = preferences.getString(PENDING_FILE, null);
+        File tempFile = pendingName == null ? null : new File(getContext().getCacheDir(), pendingName);
+        if (tempFile == null || !tempFile.isFile() || tempFile.length() == 0) {
+            call.reject("Подготовленная резервная копия не найдена. Повтори экспорт.");
+            return;
+        }
+
+        boolean saved = preferences.edit()
+            .putString(PENDING_FILENAME, filename)
+            .putString(LAST_STATUS, "pending")
+            .putString(LAST_FILENAME, filename)
+            .remove(LAST_MESSAGE).commit();
+        if (!saved) {
+            call.reject("Не удалось сохранить состояние резервного копирования");
+            return;
+        }
+
+        try {
             Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
             intent.addCategory(Intent.CATEGORY_OPENABLE);
             intent.setType("application/json");
             intent.putExtra(Intent.EXTRA_TITLE, filename);
+            // This PluginCall contains only the filename. The large JSON payload was
+            // written by prepareBackup in a separate, already completed bridge call.
             startActivityForResult(call, intent, "saveBackupResult");
         } catch (Exception error) {
-            if (tempFile != null) tempFile.delete();
             clearPendingFile();
             call.reject("Не удалось открыть сохранение резервной копии: " + error.getMessage(), error);
         }
