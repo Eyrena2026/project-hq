@@ -54,7 +54,9 @@ export function useAppController(){
  const [financeSettingsLoaded,setFinanceSettingsLoaded]=useState(false);
  const [headerConfig,setHeaderConfig]=useState(defaultHeaderConfig);
  const [logoConfig,setLogoConfig]=useState(defaultLogoConfig);
- const [showcaseImages,setShowcaseImages]=useState<ShowcaseImage[]>([]);\n const [performers,setPerformers]=useState<Performer[]>([]);\n const [performersLoaded,setPerformersLoaded]=useState(false);
+ const [showcaseImages,setShowcaseImages]=useState<ShowcaseImage[]>([]);
+ const [performers,setPerformers]=useState<Performer[]>([]);
+ const [performersLoaded,setPerformersLoaded]=useState(false);
  const [personalizationLoaded,setPersonalizationLoaded]=useState(false);
 
  useEffect(()=>{
