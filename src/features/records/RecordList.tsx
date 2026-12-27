@@ -4,7 +4,8 @@ import {Empty,Heading,SearchField} from '../../components/common';
 import {dateLabel,money} from '../../lib/format';
 import {sortByDueDate} from '../../domain/records';
 import {recordLabels as words} from '../../domain/labels';
-import type {AnyRecord,EntityKind,Project} from '../../types';
+import {TaskCalendar} from './TaskCalendar';
+import type {AnyRecord,EntityKind,Project,Task} from '../../types';
 
 function getRecordSearchText(record:AnyRecord):string{
  const values=[record.title];
@@ -57,7 +58,7 @@ function sortTasks(records:AnyRecord[]){
  });
 }
 
-export function RecordList({kind,title,description,records,search,setSearch,onAdd,onEdit,onDelete,projects=[],onOpen,showAdd=true}:{kind:EntityKind;title:string;description:string;records:AnyRecord[];search:string;setSearch:(s:string)=>void;onAdd:()=>void;onEdit:(r:AnyRecord)=>void;onDelete:(id:string)=>void;projects?:Project[];onOpen?:(r:AnyRecord)=>void;showAdd?:boolean}){
+export function RecordList({kind,title,description,records,search,setSearch,onAdd,onEdit,onDelete,projects=[],onOpen,showAdd=true,taskCalendarTasks,onOpenTask}:{kind:EntityKind;title:string;description:string;records:AnyRecord[];search:string;setSearch:(s:string)=>void;onAdd:()=>void;onEdit:(r:AnyRecord)=>void;onDelete:(id:string)=>void;projects?:Project[];onOpen?:(r:AnyRecord)=>void;showAdd?:boolean;taskCalendarTasks?:Task[];onOpenTask?:(task:Task)=>void}){
  const matching=records.filter(record=>getRecordSearchText(record).includes(search.toLowerCase()));
  const filtered=kind==='task'?sortTasks(matching):sortByDueDate(matching);
  const renderRecord=(record:AnyRecord)=>{
