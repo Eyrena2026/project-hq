@@ -98,6 +98,23 @@ function validateBackupRows(name: string, value: unknown, required: string[] = [
   });
 }
 
+export interface AppSettingBackupRow { id: string; value: string }
+
+function validateAppSettings(value: unknown): AppSettingBackupRow[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) throw new Error('Раздел «настройки приложения» в резервной копии повреждён.');
+  const ids = new Set<string>();
+  return value.map((item, index) => {
+    if (!isObject(item) || typeof item.id !== 'string' || !item.id.trim() || item.id.length > 128 || typeof item.value !== 'string' || item.value.length > 64_000_000) {
+      throw new Error(`Настройка приложения ${index + 1} имеет неверный формат.`);
+    }
+    if (ids.has(item.id)) throw new Error(`Идентификатор настройки «${item.id}» повторяется в резервной копии.`);
+    ids.add(item.id);
+    try { JSON.parse(item.value) as unknown; } catch { throw new Error(`Значение настройки «${item.id}» содержит повреждённый JSON.`); }
+    return { id: item.id, value: item.value };
+  });
+}
+
 export interface ValidatedBackup {
   projects: Project[];
   tasks: Task[];
@@ -105,6 +122,7 @@ export interface ValidatedBackup {
   waiting: WaitingItem[];
   transactions: Transaction[];
   financeSettings: FinanceSettings[];
+  appSettings: AppSettingBackupRow[];
 }
 
 /** Parse and validate the complete backup before any IndexedDB write begins. */
@@ -115,7 +133,7 @@ export function parseBackup(json: string): ValidatedBackup {
   } catch {
     throw new Error('Не удалось прочитать JSON-файл резервной копии.');
   }
-  if (!isObject(root) || root.format !== 'project-hq-backup' || (root.version !== 1 && root.version !== 2) || !isObject(root.data)) {
+  if (!isObject(root) || root.format !== 'project-hq-backup' || (root.version !== 1 && root.version !== 2 && root.version !== 3) || !isObject(root.data)) {
     throw new Error('Файл не похож на резервную копию Project HQ.');
   }
 
@@ -152,6 +170,7 @@ export function parseBackup(json: string): ValidatedBackup {
   }
 
   const financeSettings = validateBackupRows('настройки финансов', data.financeSettings);
+  const appSettings = validateAppSettings(data.appSettings);
   for (const [index, settings] of financeSettings.entries()) {
     if (settings.id !== 'main') {
       throw new Error(`Финансовые настройки ${index + 1} имеют неизвестный идентификатор.`);
@@ -181,5 +200,6 @@ export function parseBackup(json: string): ValidatedBackup {
     waiting: waiting as unknown as WaitingItem[],
     transactions: transactions as unknown as Transaction[],
     financeSettings: financeSettings as unknown as FinanceSettings[],
+    appSettings,
   };
 }
