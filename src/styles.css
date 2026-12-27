@@ -1418,3 +1418,14 @@ body{
 .performer-photo-controls .secondary-button{justify-self:start}
 .performer-image-note{display:none}
 @media(min-width:520px){.performer-photo-editor{grid-template-columns:minmax(0,1.4fr) minmax(160px,.6fr);align-items:start}.performer-photo-preview{height:auto;aspect-ratio:16/9}}
+
+/* Portrait performer carousel: two vertical cards visible on a phone-width screen. */
+.performers-strip{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:2px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.performer-card{box-sizing:border-box;flex:0 0 calc((100% - 12px)/2);min-width:0;max-width:calc((100% - 12px)/2);scroll-snap-align:start;scroll-snap-stop:always}
+.performer-illustration{aspect-ratio:3/4;width:100%;height:auto;min-height:0;border-radius:15px}
+.performer-photo-preview{aspect-ratio:3/4;width:100%;height:auto;min-height:190px;max-height:300px;border-radius:18px}
+.performer-photo-editor{grid-template-columns:minmax(0,1fr);gap:12px}
+.performer-photo-controls{display:grid;grid-template-columns:1fr;gap:9px}
+.performer-copy{min-height:42px}
+.performer-card-actions{justify-content:space-between}
+@media(min-width:520px){.performer-card{flex-basis:190px;max-width:190px}.performer-photo-editor{grid-template-columns:minmax(0,1.2fr) minmax(160px,.8fr)}.performer-photo-preview{height:auto;min-height:0;aspect-ratio:3/4}}
