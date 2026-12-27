@@ -19,11 +19,11 @@ import {ArchivePage,MorePage,SettingsPage,TrashPage} from './features/navigation
 function App(){
  const [projectFolder,setProjectFolder]=useState<'shopping'|'creative'|'comfort'|null>(null);
  const [ideaFolder,setIdeaFolder]=useState<'shopping'|'creative'|'comfort'|null>(null);
- const {page,setPage,data,loading,loadError,refresh,search,setSearch,dialog,setDialog,toast,selectedProjectId,selectedTaskId,selectedIdeaId,selectedWaitingId,taskReturnPage,detailReturnPage,budgetLimits,setBudgetLimits,financialCushion,setFinancialCushion,headerConfig,logoConfig,showcaseImages,personalizationLoaded,saveHeaderConfig,saveLogoConfig,saveShowcaseImages,add,edit,openProject,afterSave,saveProjectShowcase,remove,restore,exportData,importData,openTasks,late,openTask,openIdea,openWaiting}=useAppController();
+ const {page,setPage,data,loading,loadError,refresh,search,setSearch,dialog,setDialog,toast,selectedProjectId,selectedTaskId,selectedIdeaId,selectedWaitingId,taskReturnPage,detailReturnPage,budgetLimits,setBudgetLimits,financialCushion,setFinancialCushion,headerConfig,logoConfig,showcaseImages,performers,performersLoaded,personalizationLoaded,saveHeaderConfig,saveLogoConfig,saveShowcaseImages,savePerformers,add,edit,openProject,afterSave,saveProjectShowcase,remove,restore,exportData,importData,openTasks,late,openTask,openIdea,openWaiting}=useAppController();
  return <div className="app-shell">
   <header className="topbar azure-masthead"><HeaderComposition config={headerConfig} logoConfig={logoConfig}/></header>
   <main className="main-content">{loading?<div className="loading-state">Поднимаю наши проекты…</div>:loadError?<div className="loading-state"><p>Не удалось загрузить данные: {loadError}</p><button type="button" className="secondary-button" onClick={()=>{void refresh().catch(()=>{})}}>Повторить загрузку</button></div>:<>
-   {page==='home'&&<Dashboard data={data} budgetLimits={budgetLimits} financialCushion={financialCushion} openTasks={openTasks} late={late} showcaseImages={showcaseImages} onNavigate={setPage} onAdd={add} onEdit={edit} onOpenProject={openProject}/>}
+   {page==='home'&&<Dashboard data={data} budgetLimits={budgetLimits} financialCushion={financialCushion} openTasks={openTasks} late={late} showcaseImages={showcaseImages} performers={performers} performersLoaded={performersLoaded} onSavePerformers={savePerformers} onNavigate={setPage} onEdit={edit} onOpenProject={openProject}/>}
    {page==='projects'&&<>
     {!projectFolder?<>
      <div className="section-heading page-heading"><div><div className="eyebrow">Проекты</div><h1>Направления</h1><p>Выбери папку, чтобы открыть её проекты.</p></div></div>
