@@ -50,6 +50,10 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: Clean detached fragments from Azure navigation icons
+        run: |
+          python3 -m pip install --user Pillow==13.0.0
+          python3 scripts/clean-azure-icons.py
       - name: Build web app
         run: npm run build
       - name: Add Android platform
