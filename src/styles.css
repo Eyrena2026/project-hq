@@ -1215,3 +1215,10 @@ body{
 }
 .record-dialog .dialog-heading .eyebrow::before{right:0;bottom:-1px;font-size:12px}
 
+/* Refine masthead proportions without changing its overall footprint. */
+.azure-header-composition .brand-row{height:21.6%}
+.azure-header-composition .brand-copy{transform:translateX(1.5%)}
+@media(max-width:420px){
+ .azure-header-composition .brand-row{height:21.6%}
+ .azure-header-composition .brand-copy{transform:translateX(1.5%)}
+}
