@@ -211,7 +211,7 @@ export function useAppController(){
    const json=await exportBackup();
    const filename='hornys-azure-manager-backup-'+new Date().toISOString().slice(0,10)+'.json';
    const result=await saveBackupFile(json,filename);
-   setToast(result.native?'Резервная копия сохранена':'Скачивание запрошено — проверь загрузки');
+   setToast(result.native?`Резервная копия проверена: ${result.bytes} байт`:'Скачивание запрошено — проверь загрузки');
   }catch(error){
    const message=errorMessage(error,'Не удалось создать резервную копию');
    setToast(message==='Сохранение отменено'?'Сохранение отменено':message);
