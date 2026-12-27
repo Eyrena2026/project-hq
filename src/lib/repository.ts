@@ -66,7 +66,7 @@ export async function exportBackup(): Promise<string> {
 
 export async function importBackup(json: string): Promise<FinanceSettings | undefined> {
   const { projects, tasks, ideas, waiting, transactions, financeSettings, appSettings } = parseBackup(json);
-  await db.transaction('rw', [db.projects, db.tasks, db.ideas, db.waiting, db.transactions, db.financeSettings], async () => {
+  await db.transaction('rw', [db.projects, db.tasks, db.ideas, db.waiting, db.transactions, db.financeSettings, db.appSettings], async () => {
     await Promise.all([
       db.projects.bulkPut(projects), db.tasks.bulkPut(tasks), db.ideas.bulkPut(ideas),
       db.waiting.bulkPut(waiting), db.transactions.bulkPut(transactions),
