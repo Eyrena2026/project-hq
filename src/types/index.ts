@@ -14,7 +14,9 @@ export interface BaseRecord {
   updatedAt: string;
   deletedAt?: string | null;
 }
+export type ProjectFolder = 'shopping' | 'creative' | 'comfort';
 export interface Project extends BaseRecord {
+  folder?: ProjectFolder;
   title: string;
   description: string;
   category: string;
