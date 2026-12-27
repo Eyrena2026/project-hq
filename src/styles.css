@@ -1315,3 +1315,26 @@ body{
 .task-calendar-task-dot{width:7px;height:7px;flex:none;border-radius:50%;background:#8c7bc9}
 .task-calendar-day-list button>svg{color:#8290b2}
 @media(max-width:380px){.task-calendar{padding:12px}.task-calendar-grid{gap:3px}.task-calendar-day{min-height:38px}.task-calendar-blank{min-height:38px}.task-calendar-nav b{min-width:88px;font-size:10px}.task-calendar-legend small{width:100%;margin-left:0}}
+
+
+/* Dashboard stat cards: keep every tile the same size even when labels wrap. */
+.stats-grid{
+ grid-auto-rows:minmax(116px,1fr);
+ align-items:stretch;
+}
+.stats-grid>.stat-card{
+ box-sizing:border-box;
+ width:100%;
+ min-width:0;
+ min-height:116px;
+ height:100%;
+}
+.stats-grid>.stat-card>div{
+ min-width:0;
+ flex:1 1 0;
+}
+.stats-grid>.stat-card span{
+ display:block;
+ line-height:1.3;
+ overflow-wrap:anywhere;
+}
