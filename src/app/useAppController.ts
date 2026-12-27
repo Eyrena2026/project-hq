@@ -1,5 +1,5 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
-import {saveBackupFile} from '../lib/backup-export';
+import {saveBackupFile,readLastBackupExportStatus} from '../lib/backup-export';
 import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecord,softDelete,getFinanceSettings,saveFinanceSettings,getAppSetting,saveAppSetting,now} from '../lib/repository';
 import {isPast} from '../lib/format';
 import {financeTotals} from '../lib/finance';
@@ -39,6 +39,24 @@ export function useAppController(){
  const [logoConfig,setLogoConfig]=useState(defaultLogoConfig);
  const [showcaseImages,setShowcaseImages]=useState<ShowcaseImage[]>([]);
  const [personalizationLoaded,setPersonalizationLoaded]=useState(false);
+
+ useEffect(()=>{
+  let active=true;
+  void readLastBackupExportStatus().then(status=>{
+   if(!active||!status)return;
+   if(status.status==='app_crash'){
+    const detail=status.crash||status.message||'Причина не сохранена';
+    setToast('Сбой при экспорте: '+detail.slice(0,220));
+   }else if(status.status==='pending'||status.status==='picker_result_received'||status.status==='copy_queued'||status.status==='opening_document'||status.status==='writing_document'||status.status==='verifying_document'){
+    setToast('Экспорт прервался на этапе: '+(status.message||status.status));
+   }else if(status.status==='success'){
+    setToast('Последний экспорт проверен: '+status.bytes+' байт');
+   }else if(status.status==='error'){
+    setToast('Ошибка экспорта: '+(status.message||'причина не указана'));
+   }
+  });
+  return()=>{active=false};
+ },[]);
 
  useEffect(()=>{
   let active=true;
