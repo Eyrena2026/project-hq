@@ -27,11 +27,7 @@ ERASE_RECTS = {
     "azure-trash.png": (
         (48, 9, 221, 16), # long detached horizontal line above the lid and horns
     ),
-    "azure-waiting.png": (
-        # Narrow pixel-local cleanup: preserve the horn tips and top rim.
-        (82, 13, 90, 19),   # isolated remnant above the left horn
-        (137, 13, 145, 19), # isolated remnant above the right horn
-    ),
+    "azure-waiting.png": (),
     "azure-ideas.png": (
         (50, 234, 96, 248),   # left detached stroke under the cloud base
         (150, 234, 190, 248), # right detached stroke under the cloud base
@@ -64,6 +60,18 @@ def clean(path: Path, rectangles: tuple[tuple[int, int, int, int], ...]) -> None
         raise ValueError(f"Cleanup masks did not intersect {path.name}; source may have changed")
     if removed > 1200:
         raise ValueError(f"Cleanup removed too much artwork from {path.name}: {removed} pixels")
+
+    # The waiting icon has two dark detached strokes just above the horn tips.
+    # Remove only navy pixels in a narrow top band, preserving anti-aliased
+    # cyan/white horn edges even if they approach the mask boundary.
+    if path.name == "azure-waiting.png":
+        for left, top, right, bottom in ((60, 5, 100, 13), (123, 5, 164, 13)):
+            for y in range(top, bottom):
+                for x in range(left, right):
+                    r, g, b, alpha = pixels[x, y]
+                    if alpha and r < 90 and g < 105 and b < 155:
+                        pixels[x, y] = (0, 0, 0, 0)
+                        removed += 1
 
     image.save(path, format="PNG", optimize=True)
     print(f"Cleaned {path.relative_to(ROOT)}: removed {removed} targeted pixels")
