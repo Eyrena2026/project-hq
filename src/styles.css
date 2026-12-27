@@ -1384,3 +1384,22 @@ body{
 .stats-grid>.stat-card>div{min-width:0;flex:1 1 0}
 .bottom-nav .nav-item>.azure-icon{width:36px!important;height:36px!important;flex:0 0 36px!important;object-fit:contain}
 .bottom-nav .nav-item{gap:5px;font-size:11px}
+
+/* Performer contacts now follow the showcase: illustration first, contact details second. */
+.performers-strip{align-items:stretch;gap:12px;padding:3px 2px 12px}
+.performer-card{display:flex;flex-direction:column;align-items:stretch;gap:8px;flex:0 0 min(286px,82vw);min-height:0;padding:10px;border-radius:20px 16px 21px 17px}
+.performer-edit{display:flex;flex-direction:column;align-items:stretch;gap:9px;width:100%;min-height:0}
+.performer-illustration{display:grid;place-items:center;width:100%;height:158px;overflow:hidden;border:1px solid rgba(116,178,235,.3);border-radius:14px;background:radial-gradient(ellipse at 50% 0%,rgba(169,216,245,.24),transparent 70%),linear-gradient(145deg,#e9effa,#dce9f7 65%,#e9e8f7)}
+.performer-illustration>img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;transform:none!important}
+.performer-illustration .performer-avatar-fallback{width:100%;height:100%;border:0;border-radius:0;background:transparent}
+.performer-copy{display:grid;gap:3px;padding:1px 3px 2px;min-height:36px}
+.performer-copy b{font-size:14px;line-height:1.25}
+.performer-copy small{font-size:11px;line-height:1.35}
+.performer-card-actions{position:static;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:5px 2px 0;border-top:1px solid rgba(92,138,207,.16)}
+.performer-card-actions a,.performer-card-actions button{min-height:28px;padding:4px 7px;font-size:11px}
+.performer-photo-editor{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:8px 0 18px}
+.performer-photo-preview{width:100%;height:clamp(170px,48vw,230px);border-radius:17px;background:radial-gradient(ellipse at 50% 0%,rgba(169,216,245,.2),transparent 70%),linear-gradient(145deg,#e9effa,#dce9f7 65%,#e9e8f7)}
+.performer-photo-preview img{width:100%;height:100%;object-fit:contain;object-position:center;transform:none!important}
+.performer-photo-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.performer-image-note{flex:1 0 100%;color:#b9c9e8;font-size:11px;line-height:1.4}
+@media(min-width:520px){.performer-photo-editor{grid-template-columns:minmax(0,1.35fr) minmax(130px,.65fr);align-items:start}.performer-photo-preview{height:190px}}
