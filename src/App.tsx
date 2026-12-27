@@ -32,6 +32,7 @@ function App(){
      </div>
     </>:<>
      <button type="button" className="project-folder-back secondary-button" onClick={()=>{setProjectFolder(null);setSearch('')}}><ChevronLeft size={17}/> Все папки</button>
+     <ListPage kind="project" title="Проекты" description={projectFolder==='shopping'?'Покупки, заказы и коллекция.':projectFolder==='creative'?'Арты, авторские проекты и творческие планы.':'Дом, быт и улучшение повседневности.'} records={data.projects.filter(p=>p.folder===projectFolder&&p.status!=='completed'&&p.status!=='archived')} search={search} setSearch={setSearch} onAdd={()=>add('project')} onEdit={r=>edit('project',r)} onOpen={r=>{if('folder' in r)openProject(r as typeof data.projects[number])}} onDelete={id=>remove('project',id)} projects={data.projects}/>
     </>}
    </>}
    {page==='projectDetail'&&data.projects.find(p=>p.id===selectedProjectId)&&<ProjectDetail project={data.projects.find(p=>p.id===selectedProjectId)!} tasks={data.tasks.filter(t=>t.projectId===selectedProjectId)} ideas={data.ideas.filter(i=>i.projectId===selectedProjectId)} waiting={data.waiting.filter(w=>w.projectId===selectedProjectId)} transactions={data.transactions.filter(t=>t.projectId===selectedProjectId)} onBack={()=>setPage('projects')} onEdit={()=>{const p=data.projects.find(p=>p.id===selectedProjectId);if(p)edit('project',p)}} onEditTask={openTask} onEditIdea={openIdea} onAddTask={()=>add('task')} onSaveShowcase={images=>saveProjectShowcase(selectedProjectId!,images)}/>}
@@ -47,6 +48,7 @@ function App(){
      </div>
     </>:<>
      <button type="button" className="project-folder-back secondary-button" onClick={()=>{setIdeaFolder(null);setSearch('')}}><ChevronLeft size={17}/> Все папки</button>
+     <ListPage kind="idea" title="Идеи" description={ideaFolder==='shopping'?'Покупки, заказы и предметы для коллекции.':ideaFolder==='creative'?'Арты, авторские задумки и творческие планы.':'Дом, быт и идеи для повседневной жизни.'} records={data.ideas.filter(i=>i.folder===ideaFolder)} search={search} setSearch={setSearch} onAdd={()=>add('idea')} onEdit={r=>edit('idea',r)} onOpen={r=>{if('folder' in r)openIdea(r as typeof data.ideas[number])}} onDelete={id=>remove('idea',id)} projects={data.projects}/>
     </>}
    </>}
    {page==='waiting'&&<ListPage kind="waiting" title="Ожидание" description="Заказы, ответы и внешние зависимости." records={data.waiting} search={search} setSearch={setSearch} onAdd={()=>add('waiting')} onEdit={r=>edit('waiting',r)} onOpen={r=>{if('responsible' in r)openWaiting(r)}} onDelete={id=>remove('waiting',id)}/>}
