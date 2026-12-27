@@ -3,7 +3,8 @@ import {Capacitor,registerPlugin} from '@capacitor/core';
 type NativeBackupExportResult={uri:string;fileName:string;bytes:number;sha256:string};
 type NativeBackupExportStatus={status:string;fileName:string;bytes:number;message:string;crash:string};
 type NativeBackupExportPlugin={
- saveBackup(options:{filename:string;content:string}):Promise<NativeBackupExportResult>;
+ prepareBackup(options:{content:string}):Promise<{bytes:number}>;
+ saveBackup(options:{filename:string}):Promise<NativeBackupExportResult>;
  getLastExportStatus():Promise<NativeBackupExportStatus>;
 };
 
@@ -17,7 +18,9 @@ export async function saveBackupFile(content:string,filename:string):Promise<{na
   throw new Error('Сформированные данные не являются резервной копией Project HQ');
  }
  if(Capacitor.getPlatform()==='android'){
-  const result=await NativeBackupExport.saveBackup({filename,content});
+  const prepared=await NativeBackupExport.prepareBackup({content});
+  if(!Number.isFinite(prepared.bytes)||prepared.bytes<=0)throw new Error('Android не подтвердил подготовку резервной копии');
+  const result=await NativeBackupExport.saveBackup({filename});
   if(!result.uri||!Number.isFinite(result.bytes)||result.bytes<=0||!/^[a-f0-9]{64}$/i.test(result.sha256)){
    throw new Error('Android не подтвердил целостность сохранённой резервной копии');
   }
