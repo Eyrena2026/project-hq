@@ -36,7 +36,7 @@ export function PerformersPanel({performers,loaded,onSave}:{performers:Performer
   <div className="section-heading"><div><h2>Исполнители</h2><span>Люди и полезные контакты</span></div><button type="button" className="performers-add" onClick={beginAdd} disabled={!loaded||busy}><Plus size={16}/> Добавить</button></div>
   {!loaded?<div className="performers-empty">Загружаю контакты…</div>:items.length?<div className="performers-strip">{items.map(item=><article className="performer-card" key={item.id}>
    <button type="button" className="performer-edit" onClick={()=>beginEdit(item)} aria-label={'Изменить '+item.name}>
-    <span className="performer-illustration">{item.photo?<CropImage src={item.photo} x={item.photoX??50} y={item.photoY??50} zoom={item.photoZoom??1} viewportAspect={16/9}/>:<span className="performer-avatar-fallback"><Users size={28}/></span>}</span>
+    <span className="performer-illustration">{item.photo?<CropImage src={item.photo} x={item.photoX??50} y={item.photoY??50} zoom={item.photoZoom??1} viewportAspect={3/4}/>:<span className="performer-avatar-fallback"><Users size={28}/></span>}</span>
     <span className="performer-copy"><b>{item.name}</b>{item.role&&<small>{item.role}</small>}</span>
    </button>
    <div className="performer-card-actions">{item.url?<a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={'Открыть ссылку '+item.name}><ExternalLink size={15}/></a>:<span/>}<button type="button" onClick={()=>beginEdit(item)} aria-label="Редактировать"><span>Изменить</span></button><button type="button" onClick={()=>void remove(item.id)} disabled={busy} aria-label="Удалить"><Trash2 size={14}/></button></div>
