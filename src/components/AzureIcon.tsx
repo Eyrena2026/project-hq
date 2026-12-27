@@ -29,11 +29,15 @@ const labels:Record<AzureIconName,string>={home:'Главная',projects:'Пр�
 
 export function AzureIcon({name,size=24,className,style}:{name:AzureIconName;size?:number;className?:string;style?:CSSProperties}){
  const cell=cells[name];
- return <span className={['azure-icon',className].filter(Boolean).join(' ')} role="img" aria-label={labels[name]} style={{
+ const sharedClass=['azure-icon',className].filter(Boolean).join(' ');
+ if(cell.single){
+  return <img className={sharedClass} src={cell.image} alt={labels[name]} width={size} height={size} style={{display:'block',width:size,height:size,flex:'0 0 auto',objectFit:'contain',...style}}/>;
+ }
+ return <span className={sharedClass} role="img" aria-label={labels[name]} style={{
   display:'inline-block',width:size,height:size,flex:'0 0 auto',
   transformOrigin:'center',
   backgroundImage:`url(${cell.image})`,backgroundRepeat:'no-repeat',
-  backgroundSize:name==='home'||cell.single?'100% 100%':'200% 200%',backgroundPosition:name==='home'||cell.single?'center':`${cell.x*100}% ${cell.y*100}%`,
+  backgroundSize:name==='home'?'100% 100%':'200% 200%',backgroundPosition:name==='home'?'center':`${cell.x*100}% ${cell.y*100}%`,
   ...style
  }}/>;
 }
