@@ -26,7 +26,7 @@ function App(){
    {page==='home'&&<Dashboard data={data} budgetLimits={budgetLimits} financialCushion={financialCushion} openTasks={openTasks} late={late} showcaseImages={showcaseImages} onNavigate={setPage} onAdd={add} onEdit={edit} onOpenProject={openProject}/>}
    {page==='projects'&&<>
     {!projectFolder?<>
-     <div className="section-heading page-heading"><div><div className="eyebrow">ПРОЕКТЫ</div><h1>Направления</h1><p>Выбери папку, чтобы открыть её проекты.</p></div></div>
+     <div className="section-heading page-heading"><div><div className="eyebrow">Проекты</div><h1>Направления</h1><p>Выбери папку, чтобы открыть её проекты.</p></div></div>
      <div className="project-folder-grid">
       {([{id:'shopping',title:'Покупки',description:'Покупки, заказы и коллекция.'},{id:'creative',title:'Творчество',description:'Арты, авторские проекты и идеи.'},{id:'comfort',title:'Комфорт',description:'Дом, быт и улучшение повседневности.'}] as const).map(folder=><button type="button" className="project-folder-card" key={folder.id} onClick={()=>{setProjectFolder(folder.id);setSearch('')}}><span className="project-folder-icon"><CategoryIcon name={folder.id} width={38} height={38}/></span><span className="project-folder-copy"><b>{folder.title}</b><small>{folder.description}</small><strong>{data.projects.filter(p=>p.folder===folder.id&&p.status!=='completed'&&p.status!=='archived').length} проектов</strong></span></button>)}
      </div>
@@ -41,7 +41,7 @@ function App(){
    {page==='tasks'&&<ListPage kind="task" title="Задачи" description="Конкретные действия и ближайшие шаги." records={data.tasks} search={search} setSearch={setSearch} onAdd={()=>add('task')} onEdit={r=>edit('task',r)} onOpen={r=>{if('tags' in r)openTask(r)}} onDelete={id=>remove('task',id)} projects={data.projects}/>}
    {page==='ideas'&&<>
     {!ideaFolder?<>
-     <div className="section-heading page-heading"><div><div className="eyebrow">ИДЕИ</div><h1>Направления</h1><p>Выбери папку, чтобы открыть идеи.</p></div></div>
+     <div className="section-heading page-heading"><div><div className="eyebrow">Идеи</div><h1>Направления</h1><p>Выбери папку, чтобы открыть идеи.</p></div></div>
      <div className="project-folder-grid">
       {([{id:'shopping',title:'Покупки',description:'Покупки, заказы и предметы для коллекции.'},{id:'creative',title:'Творчество',description:'Арты, авторские задумки и творческие планы.'},{id:'comfort',title:'Комфорт',description:'Дом, быт и идеи для повседневной жизни.'}] as const).map(folder=><button type="button" className="project-folder-card" key={folder.id} onClick={()=>{setIdeaFolder(folder.id);setSearch('')}}><span className="project-folder-icon"><CategoryIcon name={folder.id} width={38} height={38}/></span><span className="project-folder-copy"><b>{folder.title}</b><small>{folder.description}</small><strong>{data.ideas.filter(i=>i.folder===folder.id).length} идей</strong></span></button>)}
      </div>
