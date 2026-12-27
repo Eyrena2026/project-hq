@@ -6,6 +6,8 @@ import android.content.Intent;
 import android.os.Handler;
 import android.os.Looper;
 import android.net.Uri;
+import android.os.ParcelFileDescriptor;
+import android.provider.DocumentsContract;
 
 import androidx.activity.result.ActivityResult;
 import com.getcapacitor.JSObject;
@@ -124,36 +126,45 @@ public class BackupExportPlugin extends Plugin {
     }
 
     private void copyAndVerify(PluginCall call, Uri destination, File tempFile) {
+        String stage = "подготовка";
+        boolean destinationVerified = false;
         try {
             long sourceBytes = tempFile.length();
+            if (sourceBytes <= 0) throw new IllegalStateException("временный JSON пуст");
             String sourceHash = sha256(tempFile);
             long copiedBytes = 0;
             MessageDigest copiedDigest = MessageDigest.getInstance("SHA-256");
 
-            // Use the provider's default write mode. Some SAF providers do not
-            // implement the optional "wt" mode consistently.
-            try (InputStream input = new FileInputStream(tempFile);
-                 OutputStream output = getContext().getContentResolver().openOutputStream(destination)) {
-                if (output == null) throw new IllegalStateException("Android не открыл файл для записи");
-                byte[] buffer = new byte[64 * 1024];
-                int count;
-                while ((count = input.read(buffer)) != -1) {
-                    output.write(buffer, 0, count);
-                    copiedDigest.update(buffer, 0, count);
-                    copiedBytes += count;
+            stage = "открытие документа Android";
+            try (ParcelFileDescriptor descriptor = getContext().getContentResolver().openFileDescriptor(destination, "w")) {
+                if (descriptor == null) throw new IllegalStateException("ContentProvider не открыл дескриптор записи");
+                stage = "запись в документ Android";
+                try (InputStream input = new FileInputStream(tempFile);
+                     FileOutputStream output = new FileOutputStream(descriptor.getFileDescriptor())) {
+                    byte[] buffer = new byte[64 * 1024];
+                    int count;
+                    while ((count = input.read(buffer)) != -1) {
+                        output.write(buffer, 0, count);
+                        copiedDigest.update(buffer, 0, count);
+                        copiedBytes += count;
+                    }
+                    output.flush();
+                    // Some document providers expose a pipe rather than a seekable file.
+                    // In that case fsync is unsupported, but closing the stream still completes the write.
+                    try { output.getFD().sync(); } catch (java.io.SyncFailedException ignored) { }
                 }
-                output.flush();
             }
 
             String copiedHash = toHex(copiedDigest.digest());
             if (copiedBytes != sourceBytes || !sourceHash.equals(copiedHash)) {
-                throw new IllegalStateException("При записи изменилось содержимое резервной копии");
+                throw new IllegalStateException("число записанных байтов или SHA-256 не совпадает с исходником");
             }
 
+            stage = "повторное чтение сохранённого документа";
             long verifiedBytes = 0;
             MessageDigest verifiedDigest = MessageDigest.getInstance("SHA-256");
             try (InputStream input = getContext().getContentResolver().openInputStream(destination)) {
-                if (input == null) throw new IllegalStateException("Не удалось повторно открыть сохранённый файл для проверки");
+                if (input == null) throw new IllegalStateException("ContentProvider не разрешил повторное чтение документа");
                 byte[] buffer = new byte[64 * 1024];
                 int count;
                 while ((count = input.read(buffer)) != -1) {
@@ -164,8 +175,10 @@ public class BackupExportPlugin extends Plugin {
 
             String verifiedHash = toHex(verifiedDigest.digest());
             if (verifiedBytes != sourceBytes || !sourceHash.equals(verifiedHash)) {
-                throw new IllegalStateException("Проверка сохранённого файла не пройдена: размер или SHA-256 не совпадает");
+                throw new IllegalStateException("проверка файла не пройдена: ожидалось " + sourceBytes +
+                    " байт, прочитано " + verifiedBytes + "; SHA-256 не совпадает");
             }
+            destinationVerified = true;
 
             JSObject response = new JSObject();
             response.put("uri", destination.toString());
@@ -174,8 +187,12 @@ public class BackupExportPlugin extends Plugin {
             response.put("sha256", verifiedHash);
             mainHandler.post(() -> call.resolve(response));
         } catch (Exception error) {
-            String message = "Не удалось сохранить резервную копию: " + error.getMessage();
-            mainHandler.post(() -> call.reject(message, error));
+            if (!destinationVerified) {
+                try { DocumentsContract.deleteDocument(getContext().getContentResolver(), destination); }
+                catch (Exception ignored) { }
+            }
+            String message = "Этап: " + stage + ". " + (error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage());
+            mainHandler.post(() -> call.reject("Не удалось сохранить резервную копию. " + message, error));
         } finally {
             tempFile.delete();
         }
