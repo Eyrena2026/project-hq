@@ -33,6 +33,11 @@ import java.util.concurrent.Executors;
 public class BackupExportPlugin extends Plugin {
     private static final String PREFS = "backup_export_state";
     private static final String PENDING_FILE = "pending_file";
+    private static final String PENDING_FILENAME = "pending_filename";
+    private static final String LAST_STATUS = "last_status";
+    private static final String LAST_FILENAME = "last_filename";
+    private static final String LAST_BYTES = "last_bytes";
+    private static final String LAST_MESSAGE = "last_message";
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
@@ -81,7 +86,7 @@ public class BackupExportPlugin extends Plugin {
                 output.getFD().sync();
             }
             boolean saved = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-                .edit().putString(PENDING_FILE, tempFile.getName()).commit();
+                .edit().putString(PENDING_FILE, tempFile.getName()).putString(PENDING_FILENAME, filename).putString(LAST_STATUS, "pending").putString(LAST_FILENAME, filename).remove(LAST_MESSAGE).remove(LAST_BYTES).commit();
             if (!saved) throw new IllegalStateException("Не удалось сохранить состояние резервного копирования");
 
             Intent intent = new Intent(Intent.ACTION_CREATE_DOCUMENT);
@@ -99,13 +104,12 @@ public class BackupExportPlugin extends Plugin {
     @ActivityCallback
     private void saveBackupResult(PluginCall call, ActivityResult result) {
         File tempFile = takePendingFile();
-        if (call == null) {
-            if (tempFile != null) tempFile.delete();
-            return;
-        }
+        String filename = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            .getString(PENDING_FILENAME, "hornys-azure-manager-backup.json");
         if (result.getResultCode() != Activity.RESULT_OK) {
             if (tempFile != null) tempFile.delete();
-            call.reject("Сохранение отменено");
+            recordExportStatus("cancelled", filename, 0, "Сохранение отменено");
+            if (call != null) call.reject("Сохранение отменено");
             return;
         }
 
@@ -113,19 +117,22 @@ public class BackupExportPlugin extends Plugin {
         Uri destination = data == null ? null : data.getData();
         if (destination == null) {
             if (tempFile != null) tempFile.delete();
-            call.reject("Android не вернул место сохранения файла");
+            recordExportStatus("error", filename, 0, "Android не вернул место сохранения файла");
+            if (call != null) call.reject("Android не вернул место сохранения файла");
             return;
         }
         if (tempFile == null || !tempFile.isFile() || tempFile.length() == 0) {
             if (tempFile != null) tempFile.delete();
-            call.reject("Временная резервная копия не найдена или пуста. Повтори экспорт.");
+            recordExportStatus("error", filename, 0, "Временная резервная копия не найдена или пуста. Повтори экспорт.");
+            if (call != null) call.reject("Временная резервная копия не найдена или пуста. Повтори экспорт.");
             return;
         }
 
-        ioExecutor.execute(() -> copyAndVerify(call, destination, tempFile));
+        final String selectedFilename = filename;
+        ioExecutor.execute(() -> copyAndVerify(call, destination, tempFile, selectedFilename));
     }
 
-    private void copyAndVerify(PluginCall call, Uri destination, File tempFile) {
+    private void copyAndVerify(PluginCall call, Uri destination, File tempFile, String filename) {
         String stage = "подготовка";
         boolean destinationVerified = false;
         try {
@@ -182,25 +189,48 @@ public class BackupExportPlugin extends Plugin {
 
             JSObject response = new JSObject();
             response.put("uri", destination.toString());
-            response.put("fileName", call.getString("filename"));
+            response.put("fileName", filename);
             response.put("bytes", verifiedBytes);
             response.put("sha256", verifiedHash);
-            mainHandler.post(() -> call.resolve(response));
+            recordExportStatus("success", filename, verifiedBytes, "Резервная копия сохранена и проверена");
+            if (call != null) mainHandler.post(() -> call.resolve(response));
         } catch (Exception error) {
             if (!destinationVerified) {
                 try { DocumentsContract.deleteDocument(getContext().getContentResolver(), destination); }
                 catch (Exception ignored) { }
             }
             String message = "Этап: " + stage + ". " + (error.getMessage() == null ? error.getClass().getSimpleName() : error.getMessage());
-            mainHandler.post(() -> call.reject("Не удалось сохранить резервную копию. " + message, error));
+            recordExportStatus("error", filename, 0, message);
+            if (call != null) mainHandler.post(() -> call.reject("Не удалось сохранить резервную копию. " + message, error));
         } finally {
             tempFile.delete();
         }
     }
 
+    @PluginMethod
+    public void getLastExportStatus(PluginCall call) {
+        android.content.SharedPreferences preferences = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
+        JSObject result = new JSObject();
+        result.put("status", preferences.getString(LAST_STATUS, "none"));
+        result.put("fileName", preferences.getString(LAST_FILENAME, ""));
+        result.put("bytes", preferences.getLong(LAST_BYTES, 0));
+        result.put("message", preferences.getString(LAST_MESSAGE, ""));
+        call.resolve(result);
+    }
+
+    private void recordExportStatus(String status, String filename, long bytes, String message) {
+        getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
+            .putString(LAST_STATUS, status)
+            .putString(LAST_FILENAME, filename == null ? "" : filename)
+            .putLong(LAST_BYTES, bytes)
+            .putString(LAST_MESSAGE, message == null ? "" : message)
+            .commit();
+    }
+
     private File takePendingFile() {
         android.content.SharedPreferences preferences = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         String name = preferences.getString(PENDING_FILE, null);
+        String filename = preferences.getString(PENDING_FILENAME, null);
         preferences.edit().remove(PENDING_FILE).commit();
         return name == null ? null : new File(getContext().getCacheDir(), name);
     }
@@ -208,7 +238,7 @@ public class BackupExportPlugin extends Plugin {
     private void clearPendingFile() {
         android.content.SharedPreferences preferences = getContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         String name = preferences.getString(PENDING_FILE, null);
-        preferences.edit().remove(PENDING_FILE).commit();
+        preferences.edit().remove(PENDING_FILE).remove(PENDING_FILENAME).commit();
         if (name != null) new File(getContext().getCacheDir(), name).delete();
     }
 
