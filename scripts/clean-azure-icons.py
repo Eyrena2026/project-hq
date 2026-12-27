@@ -56,15 +56,38 @@ def clean(path: Path, rectangles: tuple[tuple[int, int, int, int], ...]) -> None
                     pixels[x, y] = (0, 0, 0, 0)
                     removed += 1
 
-    # The waiting icon has two detached navy strokes immediately above
-    # the horn tips. Remove only dark pixels in those narrow regions; leave
-    # the cyan/white anti-aliased horn edges and all connected artwork intact.
+    # The waiting artwork contains two tiny detached navy dashes above
+    # the horn tips. Locate those as isolated dark connected components in
+    # the small top margin instead of erasing a rectangle: this preserves
+    # anti-aliased horn edges and avoids clipping the actual illustration.
     if path.name == "azure-waiting.png":
-        for left, top, right, bottom in ((60, 5, 100, 13), (123, 5, 164, 13)):
-            for y in range(top, bottom):
-                for x in range(left, right):
-                    r, g, b, alpha = pixels[x, y]
-                    if alpha and r < 90 and g < 105 and b < 155:
+        visited: set[tuple[int, int]] = set()
+        for start_y in range(0, 64):
+            for start_x in range(48, 208):
+                if (start_x, start_y) in visited:
+                    continue
+                r, g, b, alpha = pixels[start_x, start_y]
+                if not (alpha and r < 90 and g < 105 and b < 155):
+                    continue
+                component = []
+                stack = [(start_x, start_y)]
+                visited.add((start_x, start_y))
+                while stack:
+                    x, y = stack.pop()
+                    component.append((x, y))
+                    for ny in range(max(0, y - 1), min(64, y + 2)):
+                        for nx in range(max(48, x - 1), min(208, x + 2)):
+                            if (nx, ny) in visited:
+                                continue
+                            rr, gg, bb, aa = pixels[nx, ny]
+                            if aa and rr < 90 and gg < 105 and bb < 155:
+                                visited.add((nx, ny))
+                                stack.append((nx, ny))
+                xs = [point[0] for point in component]
+                ys = [point[1] for point in component]
+                if (len(component) <= 120 and max(ys) - min(ys) <= 12
+                        and max(xs) - min(xs) <= 36 and min(ys) >= 8):
+                    for x, y in component:
                         pixels[x, y] = (0, 0, 0, 0)
                         removed += 1
 
