@@ -1403,3 +1403,18 @@ body{
 .performer-photo-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .performer-image-note{flex:1 0 100%;color:#b9c9e8;font-size:11px;line-height:1.4}
 @media(min-width:520px){.performer-photo-editor{grid-template-columns:minmax(0,1.35fr) minmax(130px,.65fr);align-items:start}.performer-photo-preview{height:190px}}
+
+/* Performer illustrations use a fixed 16:9 crop window, matching header crop controls. */
+.performer-illustration{position:relative;display:block;aspect-ratio:16/9;width:100%;height:auto;overflow:hidden;isolation:isolate}
+.performer-illustration>.crop-image{display:block;pointer-events:none;user-select:none}
+.performer-photo-preview{position:relative;display:block;width:100%;height:auto;aspect-ratio:16/9;overflow:hidden;touch-action:none;cursor:grab}
+.performer-photo-preview:active{cursor:grabbing}
+.performer-photo-preview>.crop-image{display:block;pointer-events:none;user-select:none}
+.performer-photo-controls{display:grid;grid-template-columns:1fr;gap:9px;align-content:start;min-width:0}
+.performer-photo-controls .personalization-control{display:grid;gap:5px;width:100%;color:#dbe6fb;font-size:11px}
+.performer-photo-controls .personalization-control span{display:flex;justify-content:space-between;gap:8px}
+.performer-photo-controls .personalization-control b{color:#8de0fa}
+.performer-photo-controls .personalization-control input{width:100%;accent-color:#59c8ed}
+.performer-photo-controls .secondary-button{justify-self:start}
+.performer-image-note{display:none}
+@media(min-width:520px){.performer-photo-editor{grid-template-columns:minmax(0,1.4fr) minmax(160px,.6fr);align-items:start}.performer-photo-preview{height:auto;aspect-ratio:16/9}}
