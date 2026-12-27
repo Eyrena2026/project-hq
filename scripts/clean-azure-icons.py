@@ -56,14 +56,9 @@ def clean(path: Path, rectangles: tuple[tuple[int, int, int, int], ...]) -> None
                     pixels[x, y] = (0, 0, 0, 0)
                     removed += 1
 
-    if removed == 0:
-        raise ValueError(f"Cleanup masks did not intersect {path.name}; source may have changed")
-    if removed > 1200:
-        raise ValueError(f"Cleanup removed too much artwork from {path.name}: {removed} pixels")
-
-    # The waiting icon has two dark detached strokes just above the horn tips.
-    # Remove only navy pixels in a narrow top band, preserving anti-aliased
-    # cyan/white horn edges even if they approach the mask boundary.
+    # The waiting icon has two detached navy strokes immediately above
+    # the horn tips. Remove only dark pixels in those narrow regions; leave
+    # the cyan/white anti-aliased horn edges and all connected artwork intact.
     if path.name == "azure-waiting.png":
         for left, top, right, bottom in ((60, 5, 100, 13), (123, 5, 164, 13)):
             for y in range(top, bottom):
@@ -72,6 +67,11 @@ def clean(path: Path, rectangles: tuple[tuple[int, int, int, int], ...]) -> None
                     if alpha and r < 90 and g < 105 and b < 155:
                         pixels[x, y] = (0, 0, 0, 0)
                         removed += 1
+
+    if removed == 0:
+        raise ValueError(f"Cleanup masks did not intersect {path.name}; source may have changed")
+    if removed > 1200:
+        raise ValueError(f"Cleanup removed too much artwork from {path.name}: {removed} pixels")
 
     image.save(path, format="PNG", optimize=True)
     print(f"Cleaned {path.relative_to(ROOT)}: removed {removed} targeted pixels")
