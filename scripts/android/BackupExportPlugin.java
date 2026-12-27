@@ -113,6 +113,7 @@ public class BackupExportPlugin extends Plugin {
             return;
         }
 
+        recordExportStatus("picker_result_received", filename, 0, "Android вернул результат выбора документа");
         Intent data = result.getData();
         Uri destination = data == null ? null : data.getData();
         if (destination == null) {
@@ -128,6 +129,7 @@ public class BackupExportPlugin extends Plugin {
             return;
         }
 
+        recordExportStatus("copy_queued", filename, tempFile.length(), "Копирование поставлено в очередь");
         final String selectedFilename = filename;
         ioExecutor.execute(() -> copyAndVerify(call, destination, tempFile, selectedFilename));
     }
@@ -143,9 +145,11 @@ public class BackupExportPlugin extends Plugin {
             MessageDigest copiedDigest = MessageDigest.getInstance("SHA-256");
 
             stage = "открытие документа Android";
+            recordExportStatus("opening_document", filename, sourceBytes, stage);
             try (ParcelFileDescriptor descriptor = getContext().getContentResolver().openFileDescriptor(destination, "w")) {
                 if (descriptor == null) throw new IllegalStateException("ContentProvider не открыл дескриптор записи");
                 stage = "запись в документ Android";
+                recordExportStatus("writing_document", filename, sourceBytes, stage);
                 try (InputStream input = new FileInputStream(tempFile);
                      FileOutputStream output = new FileOutputStream(descriptor.getFileDescriptor())) {
                     byte[] buffer = new byte[64 * 1024];
@@ -168,6 +172,7 @@ public class BackupExportPlugin extends Plugin {
             }
 
             stage = "повторное чтение сохранённого документа";
+            recordExportStatus("verifying_document", filename, copiedBytes, stage);
             long verifiedBytes = 0;
             MessageDigest verifiedDigest = MessageDigest.getInstance("SHA-256");
             try (InputStream input = getContext().getContentResolver().openInputStream(destination)) {
@@ -215,6 +220,7 @@ public class BackupExportPlugin extends Plugin {
         result.put("fileName", preferences.getString(LAST_FILENAME, ""));
         result.put("bytes", preferences.getLong(LAST_BYTES, 0));
         result.put("message", preferences.getString(LAST_MESSAGE, ""));
+        result.put("crash", preferences.getString("last_crash", ""));
         call.resolve(result);
     }
 
