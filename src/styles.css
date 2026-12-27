@@ -50,7 +50,7 @@
 .finance-summary{width:100%;display:flex;align-items:center;justify-content:space-between;padding:16px 18px;margin:18px 0;border:1px solid #475d80;border-radius:18px;background:linear-gradient(110deg,#273650,#1c2538);color:var(--blue2);text-align:left}
 .finance-summary span{display:grid;gap:5px}.finance-summary small{font-size:9px;letter-spacing:1.1px}.finance-summary b{font-size:20px;color:var(--milk)}
 .more-grid{display:grid;gap:10px;margin:16px 0 24px}.more-card{display:grid;grid-template-columns:34px 1fr 20px;grid-template-rows:auto auto;align-items:center;column-gap:10px;padding:15px;border:1px solid var(--line);border-radius:17px;background:#222a3d;color:var(--blue2);text-align:left}
-.more-card>svg:first-child{grid-row:1 / span 2}.more-card b{color:var(--milk);font-size:14px}.more-card small{color:var(--muted);font-size:11px}.more-card>svg:last-child{grid-column:3;grid-row:1 / span 2}
+ .more-card>:first-child{grid-row:1 / span 2}.more-card .azure-icon{display:block;flex:none}.more-card b{color:var(--milk);font-size:14px}.more-card small{color:var(--muted);font-size:11px}.more-card>svg:last-child{grid-column:3;grid-row:1 / span 2}
 .settings-section{display:grid;gap:14px;margin-top:14px}.settings-card{display:flex;align-items:center;gap:11px;padding:14px;border:1px solid var(--line);border-radius:16px;background:#20273a}
 .settings-icon{width:36px;height:36px;display:grid;place-items:center;flex:none;border-radius:12px;background:#2b3853;color:var(--blue)}
 .settings-copy{flex:1;display:grid;gap:4px}.settings-copy b{font-size:13px}.settings-copy small{font-size:11px;line-height:1.4;color:var(--muted)}
@@ -1200,4 +1200,25 @@ body{
   radial-gradient(ellipse at 14% 0%,rgba(169,216,245,.22),transparent 50%),
   linear-gradient(145deg,#5c8acf 0%,#4d558d 52%,#3a3f6f 100%);
  box-shadow:0 12px 25px rgba(38,38,67,.16),inset 0 1px 0 rgba(255,255,255,.30),inset 0 -2px 0 rgba(38,38,67,.12);
+}
+
+/* Record creation/edit dialog: match the clean underline used by page headings. */
+.record-dialog .dialog-heading .eyebrow{
+ position:relative;width:max-content;max-width:100%;
+ padding:0 20px 4px 0;margin:0 0 7px;
+ font-size:29px;line-height:1.08;letter-spacing:-.35px;
+}
+.record-dialog .dialog-heading .eyebrow::after{
+ left:5%;bottom:.015em;width:76%;height:.18em;
+ border:0;border-bottom:2px solid currentColor;border-radius:50%;
+ background:none;transform:rotate(-3deg);opacity:.95;
+}
+.record-dialog .dialog-heading .eyebrow::before{right:0;bottom:-1px;font-size:12px}
+
+/* Refine masthead proportions without changing its overall footprint. */
+.azure-header-composition .brand-row{height:21.6%}
+.azure-header-composition .brand-copy{transform:translateX(1.5%)}
+@media(max-width:420px){
+ .azure-header-composition .brand-row{height:21.6%}
+ .azure-header-composition .brand-copy{transform:translateX(1.5%)}
 }
