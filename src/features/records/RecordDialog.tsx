@@ -32,7 +32,7 @@ export function RecordDialog({kind,record,projects,transactions,monthlyLimit,ini
   const payload={...common,createdAt,title:form.title.trim(),description:form.description,projectId:form.projectId||undefined,status:form.status as Task['status'],priority:form.priority as Task['priority'],dueDate:form.dueDate||undefined,tags:record&&'tags' in record?record.tags:[],photos,references:savedReferences,completedAt:form.status==='done'?now():undefined};
   await saveRecord('task',payload);
  }else if(kind==='idea'){
-  const payload={...common,createdAt,title:form.title.trim(),content:form.content,category:form.category,status:form.status as Idea['status'],estimatedBudget:form.estimatedBudget?Number(form.estimatedBudget):undefined,projectId:form.projectId||undefined,links:record&&'links' in record?record.links:[],photos,references:savedReferences};
+  const payload={...common,createdAt,title:form.title.trim(),folder:form.ideaFolder as Idea['folder'],content:form.content,category:form.category,status:form.status as Idea['status'],estimatedBudget:form.estimatedBudget?Number(form.estimatedBudget):undefined,projectId:form.projectId||undefined,links:record&&'links' in record?record.links:[],photos,references:savedReferences};
   await saveRecord('idea',payload);
  }else if(kind==='waiting'){
   await saveRecord('waiting',{...common,createdAt,title:form.title.trim(),description:form.description,projectId:form.projectId||undefined,responsible:form.responsible,status:form.status as WaitingItem['status'],lastContactAt:form.lastContactAt||undefined,expectedAt:form.expectedAt||undefined,nextCheckAt:form.nextCheckAt||undefined,notes:form.notes,photos,references:savedReferences});
