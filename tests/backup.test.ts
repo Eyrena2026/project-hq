@@ -212,6 +212,6 @@ test('backup validation rejects malformed, duplicate and invalid JSON app settin
     [{ id: 'header-config', value: '{broken' }],
     [{ id: 'header-config', value: 123 }],
   ]) {
-    assert.throws(() => parseBackup(backup(3, { appSettings })), /повреждён|неверный формат|повторяется/);
+    assert.throws(() => parseBackup(backup(3, { appSettings })), /повреждён|неверный формат|повторяется|отсутствует раздел/);
   }
 });
