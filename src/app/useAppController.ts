@@ -30,7 +30,7 @@ export function useAppController(){
  const [page,setPage]=useState<AppPage>('home');
  const hasLoadedData=useRef(false);
  const [data,setData]=useState({projects:[] as Project[],tasks:[] as Task[],ideas:[] as Idea[],waiting:[] as WaitingItem[],transactions:[] as Transaction[],deleted:[] as {kind:EntityKind;record:AnyRecord}[]});
- const [loading,setLoading]=useState(true),[search,setSearch]=useState(''),[dialog,setDialog]=useState<{kind:EntityKind;record?:AnyRecord}|null>(null),[toast,setToast]=useState(''),[selectedProjectId,setSelectedProjectId]=useState<string|null>(null),[selectedTaskId,setSelectedTaskId]=useState<string|null>(null),[selectedIdeaId,setSelectedIdeaId]=useState<string|null>(null),[selectedWaitingId,setSelectedWaitingId]=useState<string|null>(null),[taskReturnPage,setTaskReturnPage]=useState<AppPage>('tasks'),[detailReturnPage,setDetailReturnPage]=useState<AppPage>('ideas');
+ const [loading,setLoading]=useState(true),[loadError,setLoadError]=useState(''),[search,setSearch]=useState(''),[dialog,setDialog]=useState<{kind:EntityKind;record?:AnyRecord}|null>(null),[toast,setToast]=useState(''),[selectedProjectId,setSelectedProjectId]=useState<string|null>(null),[selectedTaskId,setSelectedTaskId]=useState<string|null>(null),[selectedIdeaId,setSelectedIdeaId]=useState<string|null>(null),[selectedWaitingId,setSelectedWaitingId]=useState<string|null>(null),[taskReturnPage,setTaskReturnPage]=useState<AppPage>('tasks'),[detailReturnPage,setDetailReturnPage]=useState<AppPage>('ideas');
  const [budgetLimits,setBudgetLimits]=useState(()=>{try{return normalizeBudgetLimits(JSON.parse(localStorage.getItem('project-hq-budget-limits')||'{}'))}catch{return normalizeBudgetLimits(null)}});
  const [financialCushion,setFinancialCushion]=useState<number>(()=>{try{return normalizeFinancialCushion(Number(localStorage.getItem('project-hq-financial-cushion')))}catch{return 0}});
  const [financeSettingsLoaded,setFinanceSettingsLoaded]=useState(false);
@@ -147,6 +147,7 @@ export function useAppController(){
  },[budgetLimits,financialCushion,financeSettingsLoaded,data.transactions]);
 
  const refresh=useCallback(async()=>{
+  if(!hasLoadedData.current){setLoading(true);setLoadError('')}
   try{
    const [projects,tasks,ideas,waiting,transactions,deletedGroups]=await Promise.all([
     listActive('project'),listActive('task'),listActive('idea'),listActive('waiting'),listActive('transaction'),
@@ -159,10 +160,12 @@ export function useAppController(){
     ])
    ]);
    setData({projects,tasks,ideas,waiting,transactions,deleted:deletedGroups.flat()});
+   setLoadError('');
    hasLoadedData.current=true;
    setLoading(false);
   }catch(error){
-   if(hasLoadedData.current)setLoading(false);
+   setLoading(false);
+   if(!hasLoadedData.current)setLoadError(errorMessage(error,'Не удалось загрузить данные'));
    setToast(errorMessage(error,'Не удалось загрузить данные'));
    throw error;
   }
@@ -183,9 +186,9 @@ export function useAppController(){
  };
  const saveProjectShowcase=async(projectId:string,images:ShowcaseImage[])=>{
   const project=data.projects.find(item=>item.id===projectId);
-  if(!project){setToast('Проект не найден.');return}
+  if(!project){const error=new Error('Проект не найден.');setToast(error.message);throw error}
   try{await saveRecord('project',{...project,showcaseImages:images})}
-  catch(error){setToast(errorMessage(error,'Не удалось сохранить изображения проекта'));return}
+  catch(error){const message=errorMessage(error,'Не удалось сохранить изображения проекта');setToast(message);throw error instanceof Error?error:new Error(message)}
   setToast('Изображения проекта сохранены');
   try{await refresh()}catch{/* the save succeeded; refresh reports its own failure */}
  };
@@ -227,5 +230,5 @@ export function useAppController(){
  const openTasks=data.tasks.filter(t=>t.status!=='done').length;
  const late=data.waiting.filter(w=>w.status!=='done'&&w.status!=='cancelled'&&isPast(w.nextCheckAt)).length;
  const kind=pageKinds[page];
- return {page,setPage,data,loading,search,setSearch,dialog,setDialog,toast,selectedProjectId,selectedTaskId,selectedIdeaId,selectedWaitingId,taskReturnPage,detailReturnPage,budgetLimits,setBudgetLimits,financialCushion,setFinancialCushion,headerConfig,logoConfig,showcaseImages,personalizationLoaded,saveHeaderConfig,saveLogoConfig,saveShowcaseImages,refresh,add,edit,openProject,afterSave,saveProjectShowcase,remove,restore,exportData,importData,openTasks,late,kind,openTask,openIdea,openWaiting};
+ return {page,setPage,data,loading,loadError,refresh,search,setSearch,dialog,setDialog,toast,selectedProjectId,selectedTaskId,selectedIdeaId,selectedWaitingId,taskReturnPage,detailReturnPage,budgetLimits,setBudgetLimits,financialCushion,setFinancialCushion,headerConfig,logoConfig,showcaseImages,personalizationLoaded,saveHeaderConfig,saveLogoConfig,saveShowcaseImages,add,edit,openProject,afterSave,saveProjectShowcase,remove,restore,exportData,importData,openTasks,late,kind,openTask,openIdea,openWaiting};
 }

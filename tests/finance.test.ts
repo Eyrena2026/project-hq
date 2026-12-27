@@ -100,3 +100,13 @@ test('refunds return money to the selected account without changing transfers to
 
   assert.deepEqual(result, { total: 875, free: 500, monthly: 0, collection: 375 });
 });
+
+test('finance totals safely ignore malformed legacy dates', () => {
+  const result = financeTotals([
+    transaction({ id: 'empty-date', amount: 100, date: '' }),
+    transaction({ id: 'invalid-date', amount: 200, date: '2026-02-30' }),
+    transaction({ id: 'valid-date', amount: 50, date: '2026-01-10', type: 'income' }),
+  ], '2026-01');
+
+  assert.deepEqual(result, { total: 50, free: 50, monthly: 0, collection: 0 });
+});

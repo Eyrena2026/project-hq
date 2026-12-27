@@ -2,6 +2,19 @@ import type { Transaction } from '../types';
 
 type BudgetAccount = 'free' | 'monthly' | 'collection';
 
+export function isValidIsoDate(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const parsed = new Date(0);
+  parsed.setUTCHours(0, 0, 0, 0);
+  parsed.setUTCFullYear(year, month - 1, day);
+  return parsed.toISOString().slice(0, 10) === value;
+}
+
 export function financeTotals(
   records: Transaction[],
   monthKey: string,
@@ -11,6 +24,7 @@ export function financeTotals(
   const paid = records
     .filter(t =>
       t.status === 'paid' &&
+      isValidIsoDate(t.date) &&
       t.date.slice(0, 7) <= monthKey &&
       (!through ||
         t.date < through.date ||
@@ -82,4 +96,10 @@ export function financeTotals(
 
   if (activeMonth < monthKey) moveToMonth(monthKey);
   return { total, free, monthly, collection };
+}
+
+
+export function monthKeyForDate(date: string, fallback = new Date()): string {
+  if (isValidIsoDate(date)) return date.slice(0, 7);
+  return fallback.getFullYear() + '-' + String(fallback.getMonth() + 1).padStart(2, '0');
 }
