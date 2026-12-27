@@ -5,11 +5,12 @@ import {dateLabel,money} from '../../lib/format';
 import {financeTotals} from '../../lib/finance';
 import {recordLabels as words} from '../../domain/labels';
 import {sortByDueDate} from '../../domain/records';
+import {PerformersPanel} from './PerformersPanel';
 import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction,ShowcaseImage} from '../../types';
 
 type DashboardPage='projects'|'tasks'|'waiting'|'ideas'|'finance';
 
-export function Dashboard({data,budgetLimits,financialCushion,openTasks,late,showcaseImages,onNavigate,onAdd,onEdit,onOpenProject}:{data:{projects:Project[];tasks:Task[];ideas:Idea[];waiting:WaitingItem[];transactions:Transaction[]};budgetLimits:{monthly:number;collection:number};financialCushion:number;openTasks:number;late:number;showcaseImages:ShowcaseImage[];onNavigate:(p:DashboardPage)=>void;onAdd:(k:EntityKind)=>void;onEdit:(k:EntityKind,r:AnyRecord)=>void;onOpenProject:(p:Project)=>void}){
+export function Dashboard({data,budgetLimits,financialCushion,openTasks,late,showcaseImages,performers,performersLoaded,onSavePerformers,onNavigate,onEdit,onOpenProject}:{data:{projects:Project[];tasks:Task[];ideas:Idea[];waiting:WaitingItem[];transactions:Transaction[]};budgetLimits:{monthly:number;collection:number};financialCushion:number;openTasks:number;late:number;showcaseImages:ShowcaseImage[];performers:Performer[];performersLoaded:boolean;onSavePerformers:(items:Performer[])=>Promise<void>;onNavigate:(p:DashboardPage)=>void;onEdit:(k:'task',r:AnyRecord)=>void;onOpenProject:(p:Project)=>void}){
  const upcoming=data.tasks.filter(t=>t.status!=='done'&&t.dueDate).sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).slice(0,3);
  const planned=data.transactions.filter(t=>t.type==='plannedExpense'&&t.status==='planned').reduce((n,t)=>n+t.amount,0);
  const now=new Date(); const monthKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
@@ -26,6 +27,7 @@ export function Dashboard({data,budgetLimits,financialCushion,openTasks,late,sho
    <BudgetGauge title="Бюджет коллекции" remaining={finance.collection} limit={budgetLimits.collection} overage={Math.max(0,finance.collection-budgetLimits.collection)} detail={finance.collection>budgetLimits.collection?'Мррр-запас '+money(finance.collection-budgetLimits.collection):'В пределах лимита'}/>
   </div>
  </section>
+ <PerformersPanel performers={performers} loaded={performersLoaded} onSave={onSavePerformers}/>
  <section className="section-block"><div className="section-heading"><h2>Активные проекты</h2><button onClick={()=>onNavigate('projects')}>Все <ChevronRight size={15}/></button></div>{data.projects.some(p=>p.status!=='completed'&&p.status!=='archived')?<div className="record-list">{sortByDueDate(data.projects.filter(p=>p.status!=='completed'&&p.status!=='archived')).slice(0,3).map(p=>{const projectTasks=data.tasks.filter(t=>t.projectId===p.id);const progress=projectTasks.length?Math.round(projectTasks.filter(t=>t.status==='done').length/projectTasks.length*100):0;return <button className="record-card" key={p.id} onClick={()=>onOpenProject(p)}><div className="record-icon"><AzureIcon name="projects" size={22}/></div><div className="record-copy"><b>{p.title}</b><small>{p.category||'Без категории'} · {words[p.status]||p.status}</small><div className="progress"><i style={{width:progress+'%'}}/></div></div><ChevronRight size={17}/></button>})}</div>:<Empty title="Пока нет проектов" description="Создай первое направление — я помогу держать его в поле зрения." />}</section>
  <section className="section-block"><div className="section-heading"><h2>Ближайшие задачи</h2><button onClick={()=>onNavigate('tasks')}>Все <ChevronRight size={15}/></button></div>{upcoming.length?<div className="record-list">{upcoming.map(t=><button className="record-card" key={t.id} onClick={()=>onEdit('task',t)}><div className="record-icon"><CalendarDays size={18}/></div><div className="record-copy"><b>{t.title}</b><small>{dateLabel(t.dueDate)} · {words[t.status]}</small></div><ChevronRight size={17}/></button>)}</div>:<p className="subtle-note dashboard-empty-note">Срочных задач пока нет. Можно немного выдохнуть.</p>}</section>
  <button className="finance-summary" onClick={()=>onNavigate('finance')}><span><small>ЗАПЛАНИРОВАНО К ОПЛАТЕ</small><b>{money(planned)}</b></span><AzureIcon name="finances" size={24}/></button>
