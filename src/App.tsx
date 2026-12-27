@@ -1,7 +1,7 @@
 import {CheckCircle2,ChevronLeft} from 'lucide-react';
 import {useState} from 'react';
 import {AzureIcon} from './components/AzureIcon';
-import {CategoryIcon} from './components/CategoryIcon';
+
 import {useAppController} from './app/useAppController';
 import {navItems} from './app/navigation';
 import {Dashboard} from './features/dashboard/Dashboard';
@@ -28,7 +28,7 @@ function App(){
     {!projectFolder?<>
      <div className="section-heading page-heading"><div><div className="eyebrow">Проекты</div><h1>Направления</h1><p>Выбери папку, чтобы открыть её проекты.</p></div></div>
      <div className="project-folder-grid">
-      {([{id:'shopping',title:'Покупки',description:'Покупки, заказы и коллекция.'},{id:'creative',title:'Творчество',description:'Арты, авторские проекты и идеи.'},{id:'comfort',title:'Комфорт',description:'Дом, быт и улучшение повседневности.'}] as const).map(folder=><button type="button" className="project-folder-card" key={folder.id} onClick={()=>{setProjectFolder(folder.id);setSearch('')}}><span className="project-folder-icon"><CategoryIcon name={folder.id} width={38} height={38}/></span><span className="project-folder-copy"><b>{folder.title}</b><small>{folder.description}</small><strong>{data.projects.filter(p=>p.folder===folder.id&&p.status!=='completed'&&p.status!=='archived').length} проектов</strong></span></button>)}
+      {([{id:'shopping',title:'Покупки',description:'Покупки, заказы и коллекция.'},{id:'creative',title:'Творчество',description:'Арты, авторские проекты и идеи.'},{id:'comfort',title:'Комфорт',description:'Дом, быт и улучшение повседневности.'}] as const).map(folder=><button type="button" className="project-folder-card" key={folder.id} onClick={()=>{setProjectFolder(folder.id);setSearch('')}}><span className="project-folder-icon"><AzureIcon name={folder.id} size={64}/></span><span className="project-folder-copy"><b>{folder.title}</b><small>{folder.description}</small><strong>{data.projects.filter(p=>p.folder===folder.id&&p.status!=='completed'&&p.status!=='archived').length} проектов</strong></span></button>)}
      </div>
     </>:<>
      <button type="button" className="project-folder-back secondary-button" onClick={()=>{setProjectFolder(null);setSearch('')}}><ChevronLeft size={17}/> Все папки</button>
@@ -43,7 +43,7 @@ function App(){
     {!ideaFolder?<>
      <div className="section-heading page-heading"><div><div className="eyebrow">Идеи</div><h1>Направления</h1><p>Выбери папку, чтобы открыть идеи.</p></div></div>
      <div className="project-folder-grid">
-      {([{id:'shopping',title:'Покупки',description:'Покупки, заказы и предметы для коллекции.'},{id:'creative',title:'Творчество',description:'Арты, авторские задумки и творческие планы.'},{id:'comfort',title:'Комфорт',description:'Дом, быт и идеи для повседневной жизни.'}] as const).map(folder=><button type="button" className="project-folder-card" key={folder.id} onClick={()=>{setIdeaFolder(folder.id);setSearch('')}}><span className="project-folder-icon"><CategoryIcon name={folder.id} width={38} height={38}/></span><span className="project-folder-copy"><b>{folder.title}</b><small>{folder.description}</small><strong>{data.ideas.filter(i=>i.folder===folder.id).length} идей</strong></span></button>)}
+      {([{id:'shopping',title:'Покупки',description:'Покупки, заказы и предметы для коллекции.'},{id:'creative',title:'Творчество',description:'Арты, авторские задумки и творческие планы.'},{id:'comfort',title:'Комфорт',description:'Дом, быт и идеи для повседневной жизни.'}] as const).map(folder=><button type="button" className="project-folder-card" key={folder.id} onClick={()=>{setIdeaFolder(folder.id);setSearch('')}}><span className="project-folder-icon"><AzureIcon name={folder.id} size={64}/></span><span className="project-folder-copy"><b>{folder.title}</b><small>{folder.description}</small><strong>{data.ideas.filter(i=>i.folder===folder.id).length} идей</strong></span></button>)}
      </div>
     </>:<>
      <button type="button" className="project-folder-back secondary-button" onClick={()=>{setIdeaFolder(null);setSearch('')}}><ChevronLeft size={17}/> Все папки</button>
