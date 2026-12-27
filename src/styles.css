@@ -1227,7 +1227,7 @@ body{
 .project-folder-grid{display:grid;gap:12px;margin:18px 0}
 .project-folder-card{display:flex;align-items:center;gap:14px;width:100%;padding:17px 16px;border:1px solid #343878;border-radius:20px 15px 21px 16px;background:linear-gradient(120deg,#3b82b8 0%,#383878 55%,#282848 100%);color:#f7f7ff;text-align:left;box-shadow:0 9px 22px #2828481c,inset 0 1px #ffffff20}
 .project-folder-card:active{transform:translateY(1px)}
-.project-folder-icon{width:48px;height:48px;flex:none;display:grid;place-items:center;border:1px solid #73d6f6;border-radius:15px;background:linear-gradient(145deg,#e3f8ff,#cbdcff);color:#087dbd;box-shadow:0 5px 14px #087dbd20}
+.project-folder-icon{width:64px;height:64px;flex:none;display:grid;place-items:center;border:0;border-radius:0;background:transparent;color:inherit;box-shadow:none;filter:drop-shadow(0 3px 5px #101b4930)}.project-folder-icon svg{width:64px;height:64px;overflow:visible}
 .project-folder-copy{display:grid;gap:5px;min-width:0}
 .project-folder-copy b{font-size:16px;color:#fff}
 .project-folder-copy small{font-size:12px;line-height:1.4;color:#d6dcf4}
