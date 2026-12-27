@@ -59,5 +59,5 @@ def clean(path, top, bottom):
     print(f"Sanitized {path.relative_to(ROOT)}")
 
 if __name__ == "__main__":
-    for filename, top, bottom in FIXES.items():
+    for filename, (top, bottom) in FIXES.items():
         clean(ROOT / "src" / "assets" / filename, top, bottom)
