@@ -21,6 +21,8 @@ export function PerformersPanel({performers,loaded,onSave}:{performers:Performer
   const next:Performer={id:editingId||crypto.randomUUID(),name,role:draft.role.trim(),url,photo:draft.photo};
   if(!editingId&&items.length>=30){setError('Можно сохранить не более 30 контактов.');return}
   const updated=editingId?items.map(item=>item.id===editingId?next:item):[...items,next];
+  const totalPhotoChars=updated.reduce((sum,item)=>sum+(item.photo?.length||0),0);
+  if(totalPhotoChars>32_000_000){setError('Общий объём фотографий контактов превышает 32 МБ. Уменьши размер или количество фото.');return}
   setBusy(true);setError('');try{await onSave(updated);setItems(updated);setOpened(false);setDraft(emptyDraft);setEditingId(null)}catch{setError('Не удалось сохранить контакт. Попробуй ещё раз.')}finally{setBusy(false)}
  };
  const remove=async(id:string)=>{const updated=items.filter(item=>item.id!==id);setBusy(true);try{await onSave(updated);setItems(updated)}catch{setError('Не удалось удалить контакт.')}finally{setBusy(false)}};
