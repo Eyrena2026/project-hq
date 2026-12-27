@@ -1,4 +1,4 @@
-import {CheckCircle2,FolderOpen,ChevronLeft} from 'lucide-react';
+import {CheckCircle2,ChevronLeft} from 'lucide-react';
 import {useState} from 'react';
 import {AzureIcon} from './components/AzureIcon';
 import {CategoryIcon} from './components/CategoryIcon';
