@@ -105,3 +105,12 @@ export interface FinanceSettings {
   currentMonth: string;
   updatedAt: string;
 }
+
+
+export interface Performer {
+  id: string;
+  name: string;
+  role: string;
+  url: string;
+  photo?: string;
+}
