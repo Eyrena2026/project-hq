@@ -1201,3 +1201,16 @@ body{
   linear-gradient(145deg,#5c8acf 0%,#4d558d 52%,#3a3f6f 100%);
  box-shadow:0 12px 25px rgba(38,38,67,.16),inset 0 1px 0 rgba(255,255,255,.30),inset 0 -2px 0 rgba(38,38,67,.12);
 }
+
+/* Record creation/edit dialog: match the clean underline used by page headings. */
+.record-dialog .dialog-heading .eyebrow{
+ position:relative;width:max-content;max-width:100%;
+ padding:0 20px 4px 0;margin:0 0 7px;
+ font-size:29px;line-height:1.08;letter-spacing:-.35px;
+}
+.record-dialog .dialog-heading .eyebrow::after{
+ left:5%;bottom:.015em;width:76%;height:.18em;
+ border:0;border-bottom:2px solid currentColor;border-radius:50%;
+ background:none;transform:rotate(-3deg);opacity:.95;
+}
+.record-dialog .dialog-heading .eyebrow::before{right:0;bottom:-1px;font-size:12px}
