@@ -3,6 +3,8 @@ package com.personal.hornysazuremanager;
 import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Handler;
+import android.os.Looper;
 import android.net.Uri;
 
 import androidx.activity.result.ActivityResult;
@@ -30,6 +32,7 @@ public class BackupExportPlugin extends Plugin {
     private static final String PREFS = "backup_export_state";
     private static final String PENDING_FILE = "pending_file";
     private final ExecutorService ioExecutor = Executors.newSingleThreadExecutor();
+    private final Handler mainHandler = new Handler(Looper.getMainLooper());
 
     @PluginMethod
     public void saveBackup(PluginCall call) {
@@ -169,9 +172,10 @@ public class BackupExportPlugin extends Plugin {
             response.put("fileName", call.getString("filename"));
             response.put("bytes", verifiedBytes);
             response.put("sha256", verifiedHash);
-            call.resolve(response);
+            mainHandler.post(() -> call.resolve(response));
         } catch (Exception error) {
-            call.reject("Не удалось сохранить резервную копию: " + error.getMessage(), error);
+            String message = "Не удалось сохранить резервную копию: " + error.getMessage();
+            mainHandler.post(() -> call.reject(message, error));
         } finally {
             tempFile.delete();
         }
