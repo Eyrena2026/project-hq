@@ -1,0 +1,45 @@
+import {useEffect,useState} from 'react';
+import {ExternalLink,Image as ImageIcon,Plus,Trash2,Users,X} from 'lucide-react';
+import {compressImage} from '../../lib/images';
+import type {Performer} from '../../types';
+
+type Draft={name:string;role:string;url:string;photo?:string};
+const emptyDraft:Draft={name:'',role:'',url:''};
+
+export function PerformersPanel({performers,onSave}:{performers:Performer[];onSave:(items:Performer[])=>Promise<void>}){
+ const [items,setItems]=useState(performers);
+ const [draft,setDraft]=useState<Draft>(emptyDraft);
+ const [editingId,setEditingId]=useState<string|null>(null);
+ const [opened,setOpened]=useState(false);
+ const [busy,setBusy]=useState(false);
+ const [error,setError]=useState('');
+ useEffect(()=>setItems(performers),[performers]);
+ const beginAdd=()=>{setDraft(emptyDraft);setEditingId(null);setError('');setOpened(true)};
+ const beginEdit=(item:Performer)=>{setDraft({name:item.name,role:item.role,url:item.url,photo:item.photo});setEditingId(item.id);setError('');setOpened(true)};
+ const choosePhoto=async(file?:File)=>{if(!file)return;if(!file.type.startsWith('image/')){setError('Выбери файл изображения.');return}setBusy(true);setError('');try{const photo=await compressImage(file);if(photo.length>8_000_000)throw new Error('Изображение слишком большое. Выбери файл поменьше.');setDraft(p=>({...p,photo}))}catch(e){setError(e instanceof Error?e.message:'Не удалось обработать фотографию.')}finally{setBusy(false)}};
+ const save=async()=>{const name=draft.name.trim();if(!name){setError('Укажи имя или название контакта.');return}let url=draft.url.trim();if(url){try{const parsed=new URL(url);if(!['https:','http:'].includes(parsed.protocol))throw new Error();url=parsed.href}catch{setError('Укажи корректную ссылку, например https://t.me/username.');return}}
+  const next:Performer={id:editingId||crypto.randomUUID(),name,role:draft.role.trim(),url,photo:draft.photo};
+  const updated=editingId?items.map(item=>item.id===editingId?next:item):[...items,next];
+  setBusy(true);setError('');try{await onSave(updated);setItems(updated);setOpened(false);setDraft(emptyDraft);setEditingId(null)}catch{setError('Не удалось сохранить контакт. Попробуй ещё раз.')}finally{setBusy(false)}
+ };
+ const remove=async(id:string)=>{const updated=items.filter(item=>item.id!==id);setBusy(true);try{await onSave(updated);setItems(updated)}catch{setError('Не удалось удалить контакт.')}finally{setBusy(false)}};
+ return <section className="performers-section">
+  <div className="section-heading"><div><h2>Исполнители</h2><span>Люди и полезные контакты</span></div><button type="button" className="performers-add" onClick={beginAdd}><Plus size={16}/> Добавить</button></div>
+  {items.length?<div className="performers-strip">{items.map(item=><article className="performer-card" key={item.id}>
+   <button type="button" className="performer-edit" onClick={()=>beginEdit(item)} aria-label={'Изменить '+item.name}>
+    {item.photo?<img src={item.photo} alt=""/>:<span className="performer-avatar-fallback"><Users size={22}/></span>}
+    <span className="performer-copy"><b>{item.name}</b>{item.role&&<small>{item.role}</small>}</span>
+   </button>
+   <div className="performer-card-actions">{item.url?<a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={'Открыть ссылку '+item.name}><ExternalLink size={15}/></a>:<span/>}<button type="button" onClick={()=>beginEdit(item)} aria-label="Редактировать"><span>Изменить</span></button><button type="button" onClick={()=>void remove(item.id)} disabled={busy} aria-label="Удалить"><Trash2 size={14}/></button></div>
+  </article>)}</div>:<div className="performers-empty"><Users size={22}/><span>Добавь исполнителей, художников или полезные ресурсы.</span></div>}
+  {opened&&<div className="dialog-backdrop performer-dialog-backdrop" onMouseDown={()=>{if(!busy)setOpened(false)}}><section className="dialog performer-dialog" role="dialog" aria-modal="true" aria-labelledby="performer-dialog-title" onMouseDown={e=>e.stopPropagation()}>
+   <div className="dialog-heading"><div><div className="eyebrow">{editingId?'Редактирование':'Новый контакт'}</div><h2 id="performer-dialog-title">{editingId?'Изменить исполнителя':'Добавить исполнителя'}</h2></div><button type="button" className="icon-button" onClick={()=>setOpened(false)} disabled={busy} aria-label="Закрыть"><X/></button></div>
+   <div className="performer-photo-row"><div className="performer-photo-preview">{draft.photo?<img src={draft.photo} alt="Предпросмотр"/>:<ImageIcon size={25}/>}</div><label className="upload-image-button">{draft.photo?'Заменить фото':'Добавить фото'}<input type="file" accept="image/*" hidden disabled={busy} onChange={e=>{void choosePhoto(e.target.files?.[0]);e.currentTarget.value=''}}/></label>{draft.photo&&<button type="button" className="secondary-button" onClick={()=>setDraft(p=>({...p,photo:undefined}))}>Убрать фото</button>}</div>
+   <label className="field"><span>Имя или название контакта</span><input autoFocus maxLength={80} value={draft.name} onChange={e=>setDraft(p=>({...p,name:e.target.value}))} placeholder="Например, Фуфа"/></label>
+   <label className="field"><span>Роль или примечание <small>Необязательно</small></span><input maxLength={120} value={draft.role} onChange={e=>setDraft(p=>({...p,role:e.target.value}))} placeholder="Художник, мастер, магазин…"/></label>
+   <label className="field"><span>Ссылка на ресурс или Telegram</span><input type="url" value={draft.url} onChange={e=>setDraft(p=>({...p,url:e.target.value}))} placeholder="https://t.me/username"/></label>
+   {error&&<p className="form-error">{error}</p>}
+   <div className="dialog-actions"><button type="button" className="secondary-button" onClick={()=>setOpened(false)} disabled={busy}>Отмена</button><button type="button" className="primary-button" onClick={()=>void save()} disabled={busy}>{busy?'Сохраняю…':'Сохранить'}</button></div>
+  </section></div>}
+ </section>;
+}
