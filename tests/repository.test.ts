@@ -62,7 +62,12 @@ test('repository backup export and import round-trip preserves entities and thei
     projectId: savedProject.id,
   });
 
+  const headerConfig = { image: 'data:image/png;base64,AAAA', zoom: 1.5, x: 40, y: 60 };
+  await saveAppSetting('header-config', headerConfig);
+  await saveAppSetting('showcase-images', [{ id: 'cover', src: 'data:image/png;base64,BBBB', name: 'cover.png' }]);
+
   const backup = await exportBackup();
+  assert.equal(JSON.parse(backup).version, 3);
   await db.delete();
   await db.open();
   await importBackup(backup);
@@ -72,6 +77,8 @@ test('repository backup export and import round-trip preserves entities and thei
   assert.equal(restoredTask.title, 'Linked task');
   assert.equal(restoredTask.projectId, savedProject.id);
   assert.equal(restoredTask.id, savedTask.id);
+  assert.deepEqual(await getAppSetting('header-config'), headerConfig);
+  assert.deepEqual(await getAppSetting('showcase-images'), [{ id: 'cover', src: 'data:image/png;base64,BBBB', name: 'cover.png' }]);
 });
 
 test('repository import transaction rolls back earlier table writes when a later write fails', async () => {
