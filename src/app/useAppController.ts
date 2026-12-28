@@ -31,7 +31,10 @@ export function useAppController(){
  const hasLoadedData=useRef(false);
  const [data,setData]=useState({projects:[] as Project[],tasks:[] as Task[],ideas:[] as Idea[],waiting:[] as WaitingItem[],transactions:[] as Transaction[],deleted:[] as {kind:EntityKind;record:AnyRecord}[]});
  const [loading,setLoading]=useState(true),[search,setSearch]=useState(''),[dialog,setDialog]=useState<{kind:EntityKind;record?:AnyRecord}|null>(null),[toast,setToast]=useState(''),[selectedProjectId,setSelectedProjectId]=useState<string|null>(null),[selectedTaskId,setSelectedTaskId]=useState<string|null>(null),[selectedIdeaId,setSelectedIdeaId]=useState<string|null>(null),[selectedWaitingId,setSelectedWaitingId]=useState<string|null>(null),[taskReturnPage,setTaskReturnPage]=useState<AppPage>('tasks'),[detailReturnPage,setDetailReturnPage]=useState<AppPage>('ideas');
- const [legacyFinancePreferences]=useState(()=>readFinancePreferences(window.localStorage));
+ const [legacyFinancePreferences]=useState(()=>{
+  try{return readFinancePreferences(window.localStorage)}
+  catch{return {budgetLimits:normalizeBudgetLimits(null),financialCushion:0}}
+ });
  const [budgetLimits,setBudgetLimits]=useState(legacyFinancePreferences.budgetLimits);
  const [financialCushion,setFinancialCushion]=useState<number>(legacyFinancePreferences.financialCushion);
  const financeWriteVersion=useRef(0);
