@@ -1,3 +1,4 @@
+import { financeTotals } from '../../lib/finance';
 import type { Transaction } from '../../types';
 
 export type FinanceAccount = 'free' | 'monthly' | 'collection';
@@ -21,10 +22,10 @@ const accountNames: Record<FinanceAccount, string> = {
 };
 
 /**
- * Validates paid outflows against the selected account at the operation's
- * chronological position. The edited row is replaced, never counted twice.
- * Transfers debit only their source for validation; financeTotals keeps their
- * overall balance neutral by crediting the destination in the same operation.
+ * Validates paid outflows at the operation's chronological position.
+ * The edited row is replaced, never counted twice. Transfers debit only their
+ * source for validation; financeTotals credits the destination in the same
+ * operation, leaving the overall balance unchanged.
  */
 export function validateFinanceOperation({
   transactions,
@@ -61,9 +62,7 @@ export function validateFinanceOperation({
   }
 
   const existing = transactions.filter(item => !operation.id || item.id !== operation.id);
-  const monthKey = operation.date.slice(0, 7);
-  const { financeTotals } = requireFinanceTotals();
-  const before = financeTotals(existing, monthKey, monthlyLimit, {
+  const before = financeTotals(existing, operation.date.slice(0, 7), monthlyLimit, {
     date: operation.date,
     createdAt,
   });
@@ -78,10 +77,3 @@ export function validateFinanceOperation({
 
   return { valid: true };
 }
-
-function requireFinanceTotals(): typeof import('../../lib/finance') {
-  // Kept as a small indirection so the finance-domain boundary owns validation.
-  return financeModule;
-}
-
-import * as financeModule from '../../lib/finance';
