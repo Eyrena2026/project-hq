@@ -53,7 +53,7 @@ test('Dashboard and FinancePage inputs produce the exact same shared snapshot', 
   assert.deepEqual(dashboardSnapshot.budgetLimits, { monthly: 300, collection: 700 });
   assert.deepEqual(dashboardSnapshot.totals, {
     total: 1250,
-    free: 450,
+    free: 550,
     monthly: 300,
     collection: 400,
   });
