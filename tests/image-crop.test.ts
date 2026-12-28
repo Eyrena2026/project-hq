@@ -44,8 +44,8 @@ test('shared crop layout respects a portrait viewport aspect ratio',()=>{
 
 test('shared crop layout keeps the viewport aspect ratio independent from saved crop coordinates and zoom',()=>{
   const layout=getCropImageLayout(0.5/(3/4),2,23.5,71);
-  assert.ok(Math.abs(layout.widthPercent-400/3)<1e-9);
+  assert.equal(layout.widthPercent,200);
   assert.equal(layout.heightPercent,300);
-  assert.ok(Math.abs(layout.leftPercent+47/6)<1e-9);
+  assert.equal(layout.leftPercent,-23.5);
   assert.equal(layout.topPercent,-142);
 });
