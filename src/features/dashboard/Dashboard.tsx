@@ -5,11 +5,12 @@ import {dateLabel,money} from '../../lib/format';
 import {financeTotals} from '../../lib/finance';
 import {recordLabels as words} from '../../domain/labels';
 import {sortByDueDate} from '../../domain/records';
-import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction,ShowcaseImage} from '../../types';
+import {PerformersPanel} from './PerformersPanel';
+import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction,ShowcaseImage,Performer} from '../../types';
 
 type DashboardPage='projects'|'tasks'|'waiting'|'ideas'|'finance';
 
-export function Dashboard({data,budgetLimits,financialCushion,openTasks,late,showcaseImages,onNavigate,onAdd,onEdit,onOpenProject}:{data:{projects:Project[];tasks:Task[];ideas:Idea[];waiting:WaitingItem[];transactions:Transaction[]};budgetLimits:{monthly:number;collection:number};financialCushion:number;openTasks:number;late:number;showcaseImages:ShowcaseImage[];onNavigate:(p:DashboardPage)=>void;onAdd:(k:EntityKind)=>void;onEdit:(k:EntityKind,r:AnyRecord)=>void;onOpenProject:(p:Project)=>void}){
+export function Dashboard({data,budgetLimits,financialCushion,openTasks,late,showcaseImages,performers,performersLoaded,onSavePerformers,onNavigate,onAdd,onEdit,onOpenProject}:{data:{projects:Project[];tasks:Task[];ideas:Idea[];waiting:WaitingItem[];transactions:Transaction[]};budgetLimits:{monthly:number;collection:number};financialCushion:number;openTasks:number;late:number;showcaseImages:ShowcaseImage[];performers:Performer[];performersLoaded:boolean;onSavePerformers:(items:Performer[])=>Promise<void>;onNavigate:(p:DashboardPage)=>void;onAdd:(k:EntityKind)=>void;onEdit:(k:EntityKind,r:AnyRecord)=>void;onOpenProject:(p:Project)=>void}){
  const upcoming=data.tasks.filter(t=>t.status!=='done'&&t.dueDate).sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).slice(0,3);
  const planned=data.transactions.filter(t=>t.type==='plannedExpense'&&t.status==='planned').reduce((n,t)=>n+t.amount,0);
  const now=new Date(); const monthKey=now.getFullYear()+'-'+String(now.getMonth()+1).padStart(2,'0');
@@ -17,7 +18,7 @@ export function Dashboard({data,budgetLimits,financialCushion,openTasks,late,sho
  const monthlyDetail='Свободно '+money(finance.free)+' · общий остаток '+money(finance.total);
  const stats:{label:string;value:number;icon:AzureIconName;page:DashboardPage}[]=[{label:'Активные проекты',value:data.projects.filter(p=>p.status==='active').length,icon:'projects',page:'projects' as const},{label:'Открытые задачи',value:openTasks,icon:'tasks',page:'tasks' as const},{label:'Проверить ожидания',value:late,icon:'waiting',page:'waiting' as const},{label:'Идеи',value:data.ideas.length,icon:'ideas',page:'ideas' as const}];
  const quick:{label:string;kind:EntityKind;icon:AzureIconName}[]=[{label:'Проект',kind:'project' as const,icon:'projects'},{label:'Задача',kind:'task' as const,icon:'tasks'},{label:'Идея',kind:'idea' as const,icon:'ideas'},{label:'Ожидание',kind:'waiting' as const,icon:'waiting'},{label:'Операция',kind:'transaction' as const,icon:'finances'}];
- return <><ShowcaseGallery images={showcaseImages}/>
+ return <><ShowcaseGallery images={showcaseImages}/><PerformersPanel performers={performers} loaded={performersLoaded} onSave={onSavePerformers}/>
  <div className="stats-grid">{stats.map(s=>{return <button className="stat-card" key={s.page} onClick={()=>onNavigate(s.page)}><AzureIcon name={s.icon} size={28}/><div><strong>{s.value}</strong><span>{s.label}</span></div></button>})}</div>
  <section className="budget-section">
   <div className="section-heading"><h2>Бюджет</h2><button onClick={()=>onNavigate('finance')}>Настроить <ChevronRight size={15}/></button></div>
