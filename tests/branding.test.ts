@@ -129,4 +129,5 @@ test('dashboard budget balance and collection cards use the reference two-column
   assert.ok(css.includes('.budget-small-grid>.budget-gauge{width:100%;min-width:0;max-width:100%;justify-self:stretch;box-sizing:border-box;text-align:center'));
   assert.ok(!css.includes('.budget-small-grid{display:flex'));
   assert.ok(!css.includes('.budget-small-grid{display:flex;overflow-x:auto'));
+  assert.ok(css.includes('.budget-small-grid>.budget-gauge:first-child{display:flex;flex-direction:column;justify-content:center;align-items:center}'));
 });
