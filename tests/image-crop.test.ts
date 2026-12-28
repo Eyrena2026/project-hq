@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {getCropImageLayout,moveCropPosition} from '../src/lib/image-crop.ts';
+import {getCropImageLayout,getPinchZoom,moveCropPosition} from '../src/lib/image-crop.ts';
 
 test('portrait crop preserves source ratio and exposes vertical overflow',()=>{
   const layout=getCropImageLayout(0.5,1,50,50);
