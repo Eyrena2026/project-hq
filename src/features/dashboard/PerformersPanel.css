@@ -1,0 +1,73 @@
+/* Compact performer editor: the portrait preview is the primary control. */
+.performer-photo-editor-compact{
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ gap:10px;
+ margin:8px 0 14px;
+}
+.performer-photo-editor-compact .performer-photo-preview-large{
+ position:relative;
+ display:block;
+ width:100%;
+ height:auto;
+ min-height:0;
+ max-height:38dvh;
+ aspect-ratio:3/4;
+ overflow:hidden;
+ touch-action:none;
+ user-select:none;
+ -webkit-user-select:none;
+ cursor:grab;
+ border-radius:17px;
+}
+.performer-photo-editor-compact .performer-photo-preview-large:active{cursor:grabbing}
+.performer-photo-editor-compact .performer-photo-preview-large>.crop-image{
+ display:block;
+ pointer-events:none;
+ user-select:none;
+ -webkit-user-drag:none;
+}
+.performer-photo-editor-compact .performer-photo-controls-compact{
+ display:grid;
+ grid-template-columns:minmax(0,1fr);
+ gap:8px;
+ align-items:center;
+}
+.performer-photo-controls-compact .upload-image-button{
+ justify-content:center;
+ min-height:38px;
+ padding:8px 12px;
+}
+.performer-zoom-control{
+ display:grid;
+ gap:4px;
+ color:#dbe6fb;
+ font-size:11px;
+}
+.performer-zoom-control>span{display:flex;justify-content:space-between;gap:8px}
+.performer-zoom-control b{color:#8de0fa;font-variant-numeric:tabular-nums}
+.performer-zoom-control input{width:100%;margin:0;accent-color:#58c8f0}
+.performer-crop-actions{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.performer-crop-actions .performer-crop-reset{padding:4px 0;font-size:11px}
+.performer-photo-preview-large .performer-crop-hint{
+ position:absolute;
+ left:8px;
+ right:8px;
+ bottom:8px;
+ z-index:2;
+ padding:6px 9px;
+ border:1px solid rgba(169,216,245,.24);
+ border-radius:9px;
+ background:rgba(22,28,57,.72);
+ color:#eefaff;
+ text-align:center;
+ font-size:10px;
+ line-height:1.25;
+ pointer-events:none;
+ backdrop-filter:blur(5px);
+}
+@media(min-width:520px){
+ .performer-photo-editor-compact{grid-template-columns:minmax(0,1.35fr) minmax(150px,.65fr);align-items:start;gap:14px}
+ .performer-photo-editor-compact .performer-photo-preview-large{max-height:42dvh}
+ .performer-photo-editor-compact .performer-photo-controls-compact{align-content:start}
+}
