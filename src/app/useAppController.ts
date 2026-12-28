@@ -2,7 +2,7 @@ import {useCallback,useEffect,useRef,useState} from 'react';
 import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecord,softDelete,getFinanceSettings,saveFinanceSettings,getAppSetting,saveAppSetting,now} from '../lib/repository';
 import {isPast} from '../lib/format';
 import {financeTotals} from '../lib/finance';
-import {normalizeBudgetLimits,normalizeFinancialCushion} from '../lib/finance-settings';
+import {normalizeBudgetLimits,normalizeFinancialCushion,readFinancePreferences,writeFinancePreferences} from '../lib/finance-settings';
 import {readLegacyHeaderConfig,defaultHeaderConfig,defaultLogoConfig,normalizeHeaderConfig,normalizeLogoConfig} from '../features/personalization/model';
 import {MAX_SHOWCASE_IMAGES} from '../lib/image-limits';
 import {pageKinds,type AppPage} from './navigation';
@@ -31,8 +31,10 @@ export function useAppController(){
  const hasLoadedData=useRef(false);
  const [data,setData]=useState({projects:[] as Project[],tasks:[] as Task[],ideas:[] as Idea[],waiting:[] as WaitingItem[],transactions:[] as Transaction[],deleted:[] as {kind:EntityKind;record:AnyRecord}[]});
  const [loading,setLoading]=useState(true),[search,setSearch]=useState(''),[dialog,setDialog]=useState<{kind:EntityKind;record?:AnyRecord}|null>(null),[toast,setToast]=useState(''),[selectedProjectId,setSelectedProjectId]=useState<string|null>(null),[selectedTaskId,setSelectedTaskId]=useState<string|null>(null),[selectedIdeaId,setSelectedIdeaId]=useState<string|null>(null),[selectedWaitingId,setSelectedWaitingId]=useState<string|null>(null),[taskReturnPage,setTaskReturnPage]=useState<AppPage>('tasks'),[detailReturnPage,setDetailReturnPage]=useState<AppPage>('ideas');
- const [budgetLimits,setBudgetLimits]=useState(()=>{try{return normalizeBudgetLimits(JSON.parse(localStorage.getItem('project-hq-budget-limits')||'{}'))}catch{return normalizeBudgetLimits(null)}});
- const [financialCushion,setFinancialCushion]=useState<number>(()=>{try{return normalizeFinancialCushion(Number(localStorage.getItem('project-hq-financial-cushion')))}catch{return 0}});
+ const [legacyFinancePreferences]=useState(()=>readFinancePreferences(window.localStorage));
+ const [budgetLimits,setBudgetLimits]=useState(legacyFinancePreferences.budgetLimits);
+ const [financialCushion,setFinancialCushion]=useState<number>(legacyFinancePreferences.financialCushion);
+ const financeWriteVersion=useRef(0);
  const [financeSettingsLoaded,setFinanceSettingsLoaded]=useState(false);
  const [headerConfig,setHeaderConfig]=useState(defaultHeaderConfig);
  const [logoConfig,setLogoConfig]=useState(defaultLogoConfig);
@@ -129,21 +131,24 @@ export function useAppController(){
  },[]);
 
  useEffect(()=>{
-  try{
-   localStorage.setItem('project-hq-financial-cushion',String(financialCushion));
-   localStorage.setItem('project-hq-budget-limits',JSON.stringify(budgetLimits));
-  }catch(error){console.warn('Unable to persist finance preferences',error)}
-  if(financeSettingsLoaded){
-   const stamp=now();
-   const currentDate=new Date();
-   const currentMonth=currentDate.getFullYear()+'-'+String(currentDate.getMonth()+1).padStart(2,'0');
-   const totals=financeTotals(data.transactions,currentMonth,budgetLimits.monthly);
-   const settings:FinanceSettings={id:'main',monthlyLimit:budgetLimits.monthly,collectionLimit:budgetLimits.collection,collectionBalance:totals.collection,monthlyBalance:totals.monthly,freeBalance:totals.free,financialCushion,currentMonth,updatedAt:stamp};
-   void saveFinanceSettings(settings).catch(error=>{
-    console.warn('Unable to persist finance settings',error);
-    setToast('Не удалось сохранить финансовые настройки');
-   });
-  }
+  // Wait for both the Dexie settings and transaction ledger before persisting.
+  if(!financeSettingsLoaded||!hasLoadedData.current)return;
+
+  const writeVersion=++financeWriteVersion.current;
+  const currentDate=new Date();
+  const currentMonth=currentDate.getFullYear()+'-'+String(currentDate.getMonth()+1).padStart(2,'0');
+  const totals=financeTotals(data.transactions,currentMonth,budgetLimits.monthly);
+  const settings:FinanceSettings={id:'main',monthlyLimit:budgetLimits.monthly,collectionLimit:budgetLimits.collection,collectionBalance:totals.collection,monthlyBalance:totals.monthly,freeBalance:totals.free,financialCushion,currentMonth,updatedAt:now()};
+
+  void saveFinanceSettings(settings).then(()=>{
+   // Dexie is canonical; localStorage is only a compatibility mirror.
+   if(writeVersion!==financeWriteVersion.current)return;
+   try{writeFinancePreferences(window.localStorage,budgetLimits,financialCushion)}
+   catch(error){console.warn('Unable to mirror finance preferences to localStorage',error)}
+  }).catch(error=>{
+   console.warn('Unable to persist finance settings',error);
+   setToast('Не удалось сохранить финансовые настройки');
+  });
  },[budgetLimits,financialCushion,financeSettingsLoaded,data.transactions]);
 
  const refresh=useCallback(async()=>{
