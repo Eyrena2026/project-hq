@@ -1,0 +1,112 @@
+export type FinanceV2Scope = 'life' | 'collection';
+export type PreorderLayer = 'future' | 'available' | 'active';
+export type ExpectedIncomeConfidence = 'certain' | 'uncertain';
+export type ExpectedIncomeStatus = 'expected' | 'received' | 'cancelled';
+export type PreorderStatus = 'open' | 'completed' | 'cancelled';
+
+export interface FinanceV2OpeningBalances {
+  life: number;
+  collection: number;
+}
+
+export interface BalanceCheckpoint {
+  id: string;
+  scope: FinanceV2Scope;
+  date: string;
+  actualBalance: number;
+  previousCalculatedBalance: number;
+  comment?: string;
+}
+
+interface ActualOperationBase {
+  id: string;
+  date: string;
+  amount: number;
+}
+
+export type ActualOperation =
+  | (ActualOperationBase & {
+      kind: 'income' | 'expense' | 'refund';
+      scope: FinanceV2Scope;
+    })
+  | (ActualOperationBase & {
+      kind: 'transfer';
+      from: FinanceV2Scope;
+      to: FinanceV2Scope;
+    });
+
+export interface ExpectedIncome {
+  id: string;
+  title: string;
+  amount: number;
+  receivedAmount?: number;
+  expectedDate?: string;
+  confidence: ExpectedIncomeConfidence;
+  status: ExpectedIncomeStatus;
+}
+
+export interface Preorder {
+  id: string;
+  title: string;
+  totalAmount: number;
+  paidAmount: number;
+  expectedPaymentMonth?: string;
+  layer: PreorderLayer;
+  status: PreorderStatus;
+}
+
+export interface PreorderWithRemainingAmount extends Preorder {
+  remainingAmount: number;
+}
+
+export interface FinanceV2ActualInput {
+  openingBalances: FinanceV2OpeningBalances;
+  operations: readonly ActualOperation[];
+  checkpoints?: readonly BalanceCheckpoint[];
+  monthlyLimit: number;
+  reserveTarget: number;
+}
+
+export interface FinanceV2Actual {
+  life: {
+    balance: number;
+    monthlyLimit: number;
+    reserveTarget: number;
+    available: number;
+    reserveDeficit: number;
+    lastCheckpointDate?: string;
+  };
+  collection: {
+    balance: number;
+    lastCheckpointDate?: string;
+  };
+  totalBalance: number;
+}
+
+export interface FinanceV2HorizonInput {
+  expectedIncome: readonly ExpectedIncome[];
+  preorders: readonly Preorder[];
+}
+
+export interface FinanceV2Horizon {
+  expectedIncome: {
+    items: ExpectedIncome[];
+    total: number;
+    count: number;
+  };
+  collection: {
+    preorders: PreorderWithRemainingAmount[];
+    remainingPayments: number;
+    projectedBalance: number;
+  };
+}
+
+export interface FinanceSnapshotV2 {
+  actual: FinanceV2Actual;
+  horizon: FinanceV2Horizon;
+}
+
+export interface FinanceV2SnapshotInput {
+  actual: FinanceV2ActualInput;
+  horizon: FinanceV2HorizonInput;
+}
