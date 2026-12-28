@@ -49,3 +49,17 @@ test('shared crop layout keeps the viewport aspect ratio independent from saved 
   assert.equal(layout.leftPercent,-23.5);
   assert.equal(layout.topPercent,-142);
 });
+test('header horizontal crop position moves the image across the live viewport',()=>{
+  const left=getCropImageLayout(1/2.35,1,0,50);
+  const right=getCropImageLayout(1/2.35,1,100,50);
+  assert.equal(left.widthPercent,100);
+  assert.equal(left.heightPercent,235);
+  assert.equal(left.leftPercent,0);
+  assert.equal(right.leftPercent,0);
+  const wideSourceLeft=getCropImageLayout(2/2.35,1,0,50);
+  const wideSourceRight=getCropImageLayout(2/2.35,1,100,50);
+  assert.equal(wideSourceLeft.widthPercent,100);
+  assert.equal(wideSourceRight.widthPercent,100);
+  assert.equal(wideSourceLeft.leftPercent,0);
+  assert.equal(wideSourceRight.leftPercent,0);
+});
