@@ -247,7 +247,7 @@ export function useAppController(){
     setFinancialCushion(normalizeFinancialCushion(importedFinanceSettings.financialCushion));
    }
    const importedPerformers=await getAppSetting('performers');
-   if(importedPerformers!==undefined)setPerformers(normalizePerformers(importedPerformers));
+   setPerformers(normalizePerformers(importedPerformers));
    setPerformersLoaded(true);
   }catch(error){setToast(errorMessage(error,'Не удалось импортировать копию'));return}
   setToast('Данные из копии импортированы');
