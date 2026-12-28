@@ -16,6 +16,7 @@ export function PerformersPanel({performers,loaded,onSave}:{performers:Performer
  const [opened,setOpened]=useState(false);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
+ const [pendingDelete,setPendingDelete]=useState<Performer|null>(null);
  const activePointers=useRef(new Map<number,{x:number;y:number}>());
  const gestureStart=useRef<{mode:'drag'|'pinch';x:number;y:number;originX:number;originY:number;zoom:number;distance:number}|null>(null);
  const pointerDistance=(points:Map<number,{x:number;y:number}>)=>{const values=[...points.values()];if(values.length<2)return 0;return Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y)};
@@ -58,7 +59,7 @@ export function PerformersPanel({performers,loaded,onSave}:{performers:Performer
   if(totalPhotoChars>32_000_000){setError('Общий объём фотографий контактов превышает 32 МБ. Уменьши размер или количество фото.');return}
   setBusy(true);setError('');try{await onSave(updated);setItems(updated);setOpened(false);setDraft(emptyDraft);setEditingId(null)}catch{setError('Не удалось сохранить контакт. Попробуй ещё раз.')}finally{setBusy(false)}
  };
- const remove=async(id:string)=>{const updated=items.filter(item=>item.id!==id);setBusy(true);try{await onSave(updated);setItems(updated)}catch{setError('Не удалось удалить контакт.')}finally{setBusy(false)}};
+ const remove=async()=>{if(!pendingDelete)return;const updated=items.filter(item=>item.id!==pendingDelete.id);setBusy(true);try{await onSave(updated);setItems(updated);setPendingDelete(null)}catch{setError('Не удалось удалить контакт.')}finally{setBusy(false)}};
  return <section className="performers-section">
   <div className="section-heading"><div><h2>Исполнители</h2><span>Люди и полезные контакты</span></div><button type="button" className="performers-add" onClick={beginAdd} disabled={!loaded||busy}><Plus size={16}/> Добавить</button></div>
   {!loaded?<div className="performers-empty">Загружаю контакты…</div>:items.length?<div className="performers-strip">{items.map(item=><article className="performer-card" key={item.id}>
@@ -66,8 +67,13 @@ export function PerformersPanel({performers,loaded,onSave}:{performers:Performer
     <span className="performer-illustration">{item.photo?<CropImage src={item.photo} x={item.photoX??50} y={item.photoY??50} zoom={item.photoZoom??1} viewportAspect={3/4}/>:<span className="performer-avatar-fallback"><Users size={28}/></span>}</span>
     <span className="performer-copy"><b>{item.name}</b>{item.role&&<small>{item.role}</small>}</span>
    </button>
-   <div className="performer-card-actions">{item.url?<a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={'Открыть ссылку '+item.name}><ExternalLink size={15}/></a>:<span/>}<button type="button" onClick={()=>beginEdit(item)} aria-label="Редактировать"><span>Изменить</span></button><button type="button" onClick={()=>void remove(item.id)} disabled={busy} aria-label="Удалить"><Trash2 size={14}/></button></div>
+   <div className="performer-card-actions">{item.url?<a href={item.url} target="_blank" rel="noopener noreferrer" aria-label={'Открыть ссылку '+item.name}><ExternalLink size={15}/></a>:<span/>}<button type="button" onClick={()=>beginEdit(item)} aria-label="Редактировать"><span>Изменить</span></button><button type="button" onClick={()=>setPendingDelete(item)} disabled={busy} aria-label="Удалить"><Trash2 size={14}/></button></div>
   </article>)}</div>:<div className="performers-empty"><Users size={22}/><span>Добавь исполнителей, художников или полезные ресурсы.</span></div>}
+  {pendingDelete&&<div className="dialog-backdrop performer-dialog-backdrop" onMouseDown={()=>{if(!busy)setPendingDelete(null)}}><section className="dialog performer-delete-dialog" role="alertdialog" aria-modal="true" aria-labelledby="performer-delete-title" aria-describedby="performer-delete-description" onMouseDown={e=>e.stopPropagation()}>
+   <div className="dialog-heading"><div><div className="eyebrow">Подтверждение</div><h2 id="performer-delete-title">Удалить контакт?</h2></div><button type="button" className="icon-button" onClick={()=>setPendingDelete(null)} disabled={busy} aria-label="Закрыть"><X/></button></div>
+   <p id="performer-delete-description">Контакт «{pendingDelete.name}» будет удалён вместе с сохранённой фотографией и ссылкой. Это действие нельзя отменить.</p>
+   <div className="dialog-actions"><button type="button" className="secondary-button" onClick={()=>setPendingDelete(null)} disabled={busy}>Оставить</button><button type="button" className="primary-button performer-delete-confirm" onClick={()=>void remove()} disabled={busy}>{busy?'Удаляю…':'Удалить контакт'}</button></div>
+  </section></div>}
   {opened&&<div className="dialog-backdrop performer-dialog-backdrop" onMouseDown={()=>{if(!busy)setOpened(false)}}><section className="dialog performer-dialog" role="dialog" aria-modal="true" aria-labelledby="performer-dialog-title" onMouseDown={e=>e.stopPropagation()}>
    <div className="dialog-heading"><div><div className="eyebrow">{editingId?'Редактирование':'Новый контакт'}</div><h2 id="performer-dialog-title">{editingId?'Изменить исполнителя':'Добавить исполнителя'}</h2></div><button type="button" className="icon-button" onClick={()=>setOpened(false)} disabled={busy} aria-label="Закрыть"><X/></button></div>
    <div className="performer-photo-editor performer-photo-editor-compact">
