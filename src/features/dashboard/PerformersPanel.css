@@ -64,3 +64,15 @@
  .performer-zoom-control-vertical{min-height:125px}
  .performer-zoom-control-vertical input{height:clamp(100px,20vh,165px);min-height:100px}
 }
+
+.performer-delete-dialog>p{
+ margin:4px 0 18px;
+ color:var(--muted,#aeb8d1);
+ font-size:13px;
+ line-height:1.5;
+}
+.performer-delete-confirm{
+ background:linear-gradient(135deg,#a94f78,#873d68);
+ border-color:rgba(255,190,220,.28);
+}
+.performer-delete-confirm:disabled{opacity:.65}
