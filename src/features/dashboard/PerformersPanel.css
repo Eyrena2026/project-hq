@@ -1,0 +1,82 @@
+/* Explicitly outrank legacy global performer editor rules. */
+.performer-dialog .performer-photo-editor-compact{
+ display:grid!important;
+ grid-template-columns:minmax(0,3fr) minmax(0,2fr)!important;
+ gap:12px!important;
+ align-items:stretch!important;
+ margin:8px 0 12px!important;
+}
+.performer-dialog .performer-photo-column{
+ display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:9px;min-width:0;
+}
+.performer-dialog .performer-photo-editor-compact .performer-photo-preview-large{
+ position:relative;display:block;width:100%;height:auto;min-height:0;max-height:none;
+ aspect-ratio:3/4;overflow:hidden;touch-action:none;user-select:none;
+ -webkit-user-select:none;cursor:grab;border-radius:17px;
+}
+.performer-dialog .performer-photo-preview-large:active{cursor:grabbing}
+.performer-dialog .performer-photo-preview-large>.crop-image{
+ display:block;width:100%;height:100%;pointer-events:none;user-select:none;-webkit-user-drag:none;
+}
+.performer-dialog .performer-photo-column .upload-image-button{
+ box-sizing:border-box;width:100%;justify-content:center;min-height:38px;
+ padding:8px 6px;font-size:12px;text-align:center;
+}
+.performer-dialog .performer-photo-editor-compact .performer-photo-controls-compact{
+ display:flex;flex-direction:column;justify-content:center;align-items:center;
+ gap:12px;min-width:0;min-height:100%;
+}
+.performer-dialog .performer-zoom-control-vertical{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:8px;min-height:180px;color:#dbe6fb;font-size:11px;
+}
+.performer-dialog .performer-zoom-control-vertical>span{
+ display:grid;justify-items:center;gap:4px;text-align:center;
+}
+.performer-dialog .performer-zoom-control-vertical b{color:#8de0fa;font-variant-numeric:tabular-nums}
+.performer-dialog .performer-zoom-control-vertical input{
+ appearance:slider-vertical;-webkit-appearance:slider-vertical;
+ writing-mode:vertical-lr;direction:rtl;
+ width:32px;height:clamp(150px,28vh,240px);min-height:150px;
+ margin:0;accent-color:#58c8f0;touch-action:pan-x;
+}
+.performer-dialog .performer-crop-actions{display:grid;gap:8px;justify-items:center;width:100%}
+.performer-dialog .performer-crop-actions .performer-crop-reset{
+ box-sizing:border-box;width:100%;min-width:0;min-height:30px;
+ padding:6px 8px;border:1px solid rgba(145,223,250,.34);border-radius:9px;
+ background:rgba(145,223,250,.09);color:#a8e8fb;
+ font-size:10px;line-height:1.15;text-align:center;white-space:nowrap;
+}
+.performer-dialog .performer-crop-actions .performer-crop-reset:active{
+ background:rgba(145,223,250,.2);border-color:rgba(145,223,250,.62);
+}
+.performer-dialog .performer-crop-actions .performer-crop-reset:focus-visible{
+ outline:2px solid #91dffa;outline-offset:2px;
+}
+.performer-dialog .performer-fields-bottom{
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;margin:0 0 14px;min-width:0;
+}
+.performer-dialog .performer-fields-bottom .form-field{
+ display:grid;gap:5px;min-width:0;margin:0;font-size:12px;
+}
+.performer-dialog .performer-fields-bottom .form-field>span{line-height:1.3}
+.performer-dialog .performer-fields-bottom .form-field input{
+ box-sizing:border-box;width:100%;min-width:0;padding:10px 9px;font-size:13px;
+}
+.performer-dialog .performer-fields-bottom .form-field small{display:block;font-size:10px;opacity:.72}
+.performer-dialog .performer-fields-bottom .form-field:first-child{grid-column:1/-1}
+.performer-dialog .performer-photo-preview-large .performer-crop-hint{
+ position:absolute;left:6px;right:6px;bottom:6px;z-index:2;
+ padding:6px 5px;border:1px solid rgba(169,216,245,.24);border-radius:9px;
+ background:rgba(22,28,57,.72);color:#eefaff;text-align:center;
+ font-size:9px;line-height:1.25;pointer-events:none;backdrop-filter:blur(5px);
+}
+@media(max-width:360px){
+ .performer-dialog .performer-photo-editor-compact{gap:8px!important}
+ .performer-dialog .performer-photo-editor-compact .performer-photo-controls-compact{gap:8px}
+ .performer-dialog .performer-zoom-control-vertical{min-height:150px}
+ .performer-dialog .performer-zoom-control-vertical input{height:clamp(125px,24vh,190px);min-height:125px}
+ .performer-dialog .performer-fields-bottom{grid-template-columns:minmax(0,1fr);gap:8px}
+ .performer-dialog .performer-fields-bottom .form-field:first-child{grid-column:auto}
+}
