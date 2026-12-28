@@ -5,8 +5,9 @@ import {financeTotals} from '../lib/finance';
 import {normalizeBudgetLimits,normalizeFinancialCushion,readFinancePreferences,writeFinancePreferences} from '../lib/finance-settings';
 import {readLegacyHeaderConfig,defaultHeaderConfig,defaultLogoConfig,normalizeHeaderConfig,normalizeLogoConfig} from '../features/personalization/model';
 import {MAX_SHOWCASE_IMAGES} from '../lib/image-limits';
+import {normalizePerformers} from '../lib/performers';
 import {pageKinds,type AppPage} from './navigation';
-import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction,FinanceSettings,ShowcaseImage} from '../types';
+import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction,FinanceSettings,ShowcaseImage,Performer} from '../types';
 
 const errorMessage=(error:unknown,fallback:string)=>error instanceof Error?error.message:fallback;
 
@@ -42,6 +43,8 @@ export function useAppController(){
  const [headerConfig,setHeaderConfig]=useState(defaultHeaderConfig);
  const [logoConfig,setLogoConfig]=useState(defaultLogoConfig);
  const [showcaseImages,setShowcaseImages]=useState<ShowcaseImage[]>([]);
+ const [performers,setPerformers]=useState<Performer[]>([]);
+ const [performersLoaded,setPerformersLoaded]=useState(false);
  const [personalizationLoaded,setPersonalizationLoaded]=useState(false);
 
  useEffect(()=>{
@@ -50,11 +53,12 @@ export function useAppController(){
    const results=await Promise.allSettled([
     getAppSetting('header-config'),
     getAppSetting('logo-config'),
-    getAppSetting('showcase-images')
+    getAppSetting('showcase-images'),
+    getAppSetting('performers')
    ]);
    if(!active)return;
 
-   const [headerResult,logoResult,showcaseResult]=results;
+   const [headerResult,logoResult,showcaseResult,performersResult]=results;
    let hadError=false;
    let hadReadError=false;
 
@@ -93,6 +97,15 @@ export function useAppController(){
     console.warn('Unable to load showcase images',showcaseResult.reason);
    }
 
+   if(performersResult.status==='fulfilled'){
+    if(performersResult.value!==undefined)setPerformers(normalizePerformers(performersResult.value));
+    if(active)setPerformersLoaded(true);
+   }else{
+    hadError=true;
+    hadReadError=true;
+    console.warn('Unable to load performer contacts',performersResult.reason);
+   }
+
    if(active){
     if(!hadReadError)setPersonalizationLoaded(true);
     if(hadError)setToast('Не удалось полностью загрузить настройки оформления');
@@ -115,6 +128,11 @@ export function useAppController(){
  const saveShowcaseImages=async(value:ShowcaseImage[])=>{
   try{await saveAppSetting('showcase-images',value);setShowcaseImages(value);setToast('Витрина сохранена')}
   catch(error){setToast(errorMessage(error,'Не удалось сохранить витрину'));throw error}
+ };
+
+ const savePerformers=async(value:Performer[])=>{
+  try{await saveAppSetting('performers',value);setPerformers(value);setToast('Список исполнителей сохранён')}
+  catch(error){setToast(errorMessage(error,'Не удалось сохранить исполнителей'));throw error}
  };
 
  useEffect(()=>{
@@ -228,6 +246,9 @@ export function useAppController(){
     setBudgetLimits(normalizeBudgetLimits({monthly:importedFinanceSettings.monthlyLimit,collection:importedFinanceSettings.collectionLimit}));
     setFinancialCushion(normalizeFinancialCushion(importedFinanceSettings.financialCushion));
    }
+   const importedPerformers=await getAppSetting('performers');
+   if(importedPerformers!==undefined)setPerformers(normalizePerformers(importedPerformers));
+   setPerformersLoaded(true);
   }catch(error){setToast(errorMessage(error,'Не удалось импортировать копию'));return}
   setToast('Данные из копии импортированы');
   try{await refresh()}catch{/* the import succeeded; refresh reports its own failure */}
@@ -235,5 +256,5 @@ export function useAppController(){
  const openTasks=data.tasks.filter(t=>t.status!=='done').length;
  const late=data.waiting.filter(w=>w.status!=='done'&&w.status!=='cancelled'&&isPast(w.nextCheckAt)).length;
  const kind=pageKinds[page];
- return {page,setPage,data,loading,search,setSearch,dialog,setDialog,toast,selectedProjectId,selectedTaskId,selectedIdeaId,selectedWaitingId,taskReturnPage,detailReturnPage,budgetLimits,setBudgetLimits,financialCushion,setFinancialCushion,headerConfig,logoConfig,showcaseImages,personalizationLoaded,saveHeaderConfig,saveLogoConfig,saveShowcaseImages,refresh,add,edit,openProject,afterSave,saveProjectShowcase,remove,restore,exportData,importData,openTasks,late,kind,openTask,openIdea,openWaiting};
+ return {page,setPage,data,loading,search,setSearch,dialog,setDialog,toast,selectedProjectId,selectedTaskId,selectedIdeaId,selectedWaitingId,taskReturnPage,detailReturnPage,budgetLimits,setBudgetLimits,financialCushion,setFinancialCushion,headerConfig,logoConfig,showcaseImages,performers,performersLoaded,personalizationLoaded,savePerformers,saveHeaderConfig,saveLogoConfig,saveShowcaseImages,refresh,add,edit,openProject,afterSave,saveProjectShowcase,remove,restore,exportData,importData,openTasks,late,kind,openTask,openIdea,openWaiting};
 }
