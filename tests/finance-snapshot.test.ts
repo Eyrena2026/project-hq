@@ -85,7 +85,7 @@ test('snapshot month follows the supplied current local month, not the latest tr
   const snapshot = prepareFinanceSnapshot({
     transactions: [
       transaction({ id: 'future', amount: 999, type: 'income', date: '2026-03-01' }),
-      transaction({ id: 'current', amount: 100, type: 'income', date: '2026-02-01' }),
+      transaction({ id: 'current', amount: 100, type: 'income', date: '2026-01-01' }),
     ],
     budgetLimits: { monthly: 40, collection: 200 },
     financialCushion: 500,
