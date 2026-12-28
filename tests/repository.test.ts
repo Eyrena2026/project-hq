@@ -199,6 +199,10 @@ test('repository exports and imports v3 with RUB ledger and finance settings in 
   assert.equal(exported.data.transactions[0].currency, 'RUB');
   assert.equal(exported.data.financeSettings[0].monthlyLimit, 9000);
   assert.ok(exported.data.appSettings.some((setting) => setting.id === 'finance-export-check'));
+  assert.equal(exported.data.balanceCheckpoints.length, 1);
+  assert.equal(exported.data.expectedIncome.length, 1);
+  assert.equal(exported.data.preorders.length, 1);
+  assert.equal(exported.data.financeV2Settings.length, 1);
 
   await db.delete();
   await db.open();
@@ -210,4 +214,9 @@ test('repository exports and imports v3 with RUB ledger and finance settings in 
   assert.equal(restoredFinance?.financialCushion, 650);
   assert.equal((await listActive('transaction'))[0].currency, 'RUB');
   assert.deepEqual(await getAppSetting('finance-export-check'), { preserved: true });
+  const financeV2 = await getFinanceV2Data();
+  assert.equal(financeV2.balanceCheckpoints[0].actualBalance, 8000);
+  assert.equal(financeV2.expectedIncome[0].receivedAmount, 500);
+  assert.equal(financeV2.preorders[0].expectedPaymentMonth, '2027-02');
+  assert.equal(financeV2.settings?.reserveTarget, 3000);
 });

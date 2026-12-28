@@ -1,4 +1,5 @@
 import type { FinanceSettings, Idea, Project, Task, Transaction, WaitingItem } from '../types';
+import type { BalanceCheckpoint, ExpectedIncome, FinanceV2Settings, Preorder } from '../domain/finance-v2/types';
 
 type BackupRow = Record<string, unknown>;
 
@@ -123,6 +124,70 @@ export interface ValidatedBackup {
   transactions: Transaction[];
   financeSettings: FinanceSettings[];
   appSettings: AppSettingBackupRow[];
+  balanceCheckpoints: BalanceCheckpoint[];
+  expectedIncome: ExpectedIncome[];
+  preorders: Preorder[];
+  financeV2Settings: FinanceV2Settings[];
+}
+
+
+function validateBalanceCheckpoints(value: unknown): BalanceCheckpoint[] {
+  const rows = validateBackupRows('контрольные точки', value, ['scope', 'date']) as unknown as Record<string, unknown>[];
+  const dates = new Set<string>();
+  for (const [index, row] of rows.entries()) {
+    if (row.scope !== 'life' && row.scope !== 'collection') throw new Error(`Контур контрольной точки ${index + 1} неизвестен.`);
+    const date = String(row.date);
+    const parsed = /^\\d{4}-\\d{2}-\\d{2}$/.test(date) ? new Date(date + 'T00:00:00.000Z') : null;
+    if (!parsed || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) throw new Error(`Дата контрольной точки ${index + 1} некорректна.`);
+    for (const field of ['actualBalance', 'previousCalculatedBalance']) {
+      if (typeof row[field] !== 'number' || !Number.isFinite(row[field])) throw new Error(`Поле «${field}» контрольной точки ${index + 1} имеет неверный формат.`);
+    }
+    if (row.comment !== undefined && typeof row.comment !== 'string') throw new Error('Комментарий контрольной точки имеет неверный формат.');
+    const key = row.scope + ':' + date;
+    if (dates.has(key)) throw new Error('Для одного контура нельзя задавать две контрольные точки на одну дату.');
+    dates.add(key);
+  }
+  return rows as unknown as BalanceCheckpoint[];
+}
+
+function validateExpectedIncome(value: unknown): ExpectedIncome[] {
+  const rows = validateBackupRows('ожидаемые поступления', value, ['title', 'confidence', 'status']) as unknown as Record<string, unknown>[];
+  for (const [index, row] of rows.entries()) {
+    for (const field of ['amount', 'receivedAmount']) {
+      if (row[field] !== undefined && (typeof row[field] !== 'number' || !Number.isFinite(row[field]) || row[field] < 0)) throw new Error(`Сумма «${field}» ожидаемого поступления ${index + 1} некорректна.`);
+    }
+    if (row.confidence !== 'certain' && row.confidence !== 'uncertain') throw new Error(`Уверенность поступления ${index + 1} неизвестна.`);
+    if (!['expected', 'received', 'cancelled'].includes(String(row.status))) throw new Error(`Статус поступления ${index + 1} неизвестен.`);
+    if (row.expectedDate !== undefined && typeof row.expectedDate !== 'string') throw new Error('Дата ожидаемого поступления имеет неверный формат.');
+  }
+  return rows as unknown as ExpectedIncome[];
+}
+
+function validatePreorders(value: unknown): Preorder[] {
+  const rows = validateBackupRows('предзаказы', value, ['title', 'layer', 'status']) as unknown as Record<string, unknown>[];
+  for (const [index, row] of rows.entries()) {
+    for (const field of ['totalAmount', 'paidAmount']) {
+      if (typeof row[field] !== 'number' || !Number.isFinite(row[field]) || row[field] < 0) throw new Error(`Сумма «${field}» предзаказа ${index + 1} некорректна.`);
+    }
+    if (!['future', 'available', 'active'].includes(String(row.layer))) throw new Error(`Слой предзаказа ${index + 1} неизвестен.`);
+    if (!['open', 'completed', 'cancelled'].includes(String(row.status))) throw new Error(`Статус предзаказа ${index + 1} неизвестен.`);
+    if (row.expectedPaymentMonth !== undefined && (typeof row.expectedPaymentMonth !== 'string' || !/^\\d{4}-(0[1-9]|1[0-2])$/.test(row.expectedPaymentMonth))) throw new Error(`Месяц доплаты предзаказа ${index + 1} некорректен.`);
+  }
+  return rows as unknown as Preorder[];
+}
+
+function validateFinanceV2Settings(value: unknown): FinanceV2Settings[] {
+  const rows = validateBackupRows('настройки Finance v2', value) as unknown as Record<string, unknown>[];
+  for (const [index, row] of rows.entries()) {
+    if (row.id !== 'main') throw new Error(`Настройки Finance v2 ${index + 1} имеют неизвестный идентификатор.`);
+    if (!isObject(row.openingBalances) ||
+        typeof row.openingBalances.life !== 'number' || !Number.isFinite(row.openingBalances.life) ||
+        typeof row.openingBalances.collection !== 'number' || !Number.isFinite(row.openingBalances.collection)) {
+      throw new Error('Начальные балансы Finance v2 имеют неверный формат.');
+    }
+    if (typeof row.reserveTarget !== 'number' || !Number.isFinite(row.reserveTarget) || row.reserveTarget < 0) throw new Error('Цель подушки Finance v2 имеет неверный формат.');
+  }
+  return rows as unknown as FinanceV2Settings[];
 }
 
 /** Parse and validate the complete backup before any IndexedDB write begins. */
@@ -133,12 +198,12 @@ export function parseBackup(json: string): ValidatedBackup {
   } catch {
     throw new Error('Не удалось прочитать JSON-файл резервной копии.');
   }
-  if (!isObject(root) || root.format !== 'project-hq-backup' || (root.version !== 1 && root.version !== 2 && root.version !== 3) || !isObject(root.data)) {
+  if (!isObject(root) || root.format !== 'project-hq-backup' || (root.version !== 1 && root.version !== 2 && root.version !== 3 && root.version !== 4) || !isObject(root.data)) {
     throw new Error('Файл не похож на резервную копию Project HQ.');
   }
 
   const data = root.data;
-  if (root.version === 3 && !Array.isArray(data.appSettings)) {
+  if ((root.version === 3 || root.version === 4) && !Array.isArray(data.appSettings)) {
     throw new Error('В резервной копии v3 отсутствует раздел «настройки приложения».');
   }
   const projects = validateBackupRows('проекты', data.projects, ['title', 'status']);
@@ -174,6 +239,15 @@ export function parseBackup(json: string): ValidatedBackup {
 
   const financeSettings = validateBackupRows('настройки финансов', data.financeSettings);
   const appSettings = validateAppSettings(data.appSettings);
+  if (root.version === 4) {
+    for (const field of ['balanceCheckpoints', 'expectedIncome', 'preorders', 'financeV2Settings']) {
+      if (!Array.isArray(data[field])) throw new Error(`В резервной копии v4 отсутствует раздел «${field}».`);
+    }
+  }
+  const balanceCheckpoints = root.version === 4 ? validateBalanceCheckpoints(data.balanceCheckpoints) : [];
+  const expectedIncome = root.version === 4 ? validateExpectedIncome(data.expectedIncome) : [];
+  const preorders = root.version === 4 ? validatePreorders(data.preorders) : [];
+  const financeV2Settings = root.version === 4 ? validateFinanceV2Settings(data.financeV2Settings) : [];
   for (const [index, settings] of financeSettings.entries()) {
     if (settings.id !== 'main') {
       throw new Error(`Финансовые настройки ${index + 1} имеют неизвестный идентификатор.`);
@@ -204,5 +278,9 @@ export function parseBackup(json: string): ValidatedBackup {
     transactions: transactions as unknown as Transaction[],
     financeSettings: financeSettings as unknown as FinanceSettings[],
     appSettings,
+    balanceCheckpoints,
+    expectedIncome,
+    preorders,
+    financeV2Settings,
   };
 }

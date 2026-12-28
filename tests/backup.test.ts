@@ -223,3 +223,48 @@ test('backup v3 requires appSettings and rejects non-RUB ledger entries', () => 
     transactions: [{ ...validTransaction, currency: 'USD' }],
   })), /только RUB/);
 });
+
+
+test('backup v3 remains readable without synthesizing or mutating Finance v2 records', () => {
+  const legacy = { ...validTransaction, id: 'legacy-untouched', account: undefined };
+  const parsed = parseBackup(backup(3, { transactions: [legacy], appSettings: [] }));
+  assert.deepEqual(parsed.transactions[0], legacy);
+  assert.deepEqual(parsed.balanceCheckpoints, []);
+  assert.deepEqual(parsed.expectedIncome, []);
+  assert.deepEqual(parsed.preorders, []);
+  assert.deepEqual(parsed.financeV2Settings, []);
+});
+
+test('backup v4 preserves checkpoints, expected income, preorders and settings', () => {
+  const balanceCheckpoints = [{
+    id: 'cp-life-1', scope: 'life', date: '2026-12-20',
+    actualBalance: 4200, previousCalculatedBalance: 4000, comment: 'Сверка',
+  }];
+  const expectedIncome = [{
+    id: 'income-1', title: 'Халтура', amount: 5000, receivedAmount: 1200,
+    expectedDate: '2027-01-15', confidence: 'uncertain', status: 'expected',
+  }];
+  const preorders = [{
+    id: 'preorder-1', title: 'Фигурка', totalAmount: 12000, paidAmount: 1000,
+    expectedPaymentMonth: '2027-02', layer: 'active', status: 'open',
+  }];
+  const financeV2Settings = [{
+    id: 'main', openingBalances: { life: 0, collection: 0 }, reserveTarget: 3000,
+  }];
+  const parsed = parseBackup(backup(4, {
+    transactions: [validTransaction], appSettings: [], balanceCheckpoints,
+    expectedIncome, preorders, financeV2Settings,
+  }));
+  assert.deepEqual(parsed.balanceCheckpoints, balanceCheckpoints);
+  assert.deepEqual(parsed.expectedIncome, expectedIncome);
+  assert.deepEqual(parsed.preorders, preorders);
+  assert.deepEqual(parsed.financeV2Settings, financeV2Settings);
+});
+
+test('backup v4 rejects duplicate checkpoint dates, malformed layers and missing sections', () => {
+  const checkpoint = { id: 'cp-1', scope: 'life', date: '2026-12-20', actualBalance: 1, previousCalculatedBalance: 1 };
+  const baseData = { appSettings: [], balanceCheckpoints: [], expectedIncome: [], preorders: [], financeV2Settings: [] };
+  assert.throws(() => parseBackup(backup(4, { ...baseData, balanceCheckpoints: [checkpoint, { ...checkpoint, id: 'cp-2' }] })), /две контрольные точки/);
+  assert.throws(() => parseBackup(backup(4, { ...baseData, preorders: [{ id: 'p', title: 'X', totalAmount: 10, paidAmount: 0, layer: 'unknown', status: 'open' }] })), /Слой предзаказа/);
+  assert.throws(() => parseBackup(backup(4, { appSettings: [] })), /отсутствует раздел/);
+});

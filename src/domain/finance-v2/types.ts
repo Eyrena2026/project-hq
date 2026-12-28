@@ -110,3 +110,11 @@ export interface FinanceV2SnapshotInput {
   actual: FinanceV2ActualInput;
   horizon: FinanceV2HorizonInput;
 }
+
+
+/** Persisted user-controlled opening balances and the protected reserve target. */
+export interface FinanceV2Settings {
+  id: 'main';
+  openingBalances: FinanceV2OpeningBalances;
+  reserveTarget: number;
+}
