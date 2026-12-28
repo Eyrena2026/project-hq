@@ -1267,7 +1267,18 @@ body{
 .performer-dialog-backdrop{z-index:30;align-items:center;padding:18px}
 .performer-dialog{width:min(520px,100%);max-height:min(86dvh,720px);overflow-y:auto;border-radius:23px;background:linear-gradient(155deg,#30355f,#1e2345);border:1px solid rgba(169,216,245,.46);box-shadow:0 22px 55px rgba(14,18,47,.34);color:#f7f7ff}
 .performer-dialog .dialog-heading h2{color:#fff}
-.performer-dialog .dialog-heading .eyebrow{color:#80dafa}
+.performer-dialog .dialog-heading .eyebrow{
+ position:relative;width:max-content;max-width:100%;
+ padding:0 20px 4px 0;margin:0 0 7px;
+ font-size:29px;line-height:1.08;letter-spacing:-.35px;
+ color:#80dafa;
+}
+.performer-dialog .dialog-heading .eyebrow::after{
+ left:5%;bottom:.015em;width:76%;height:.18em;
+ border:0;border-bottom:2px solid currentColor;border-radius:50%;
+ background:none;transform:rotate(-3deg);opacity:.95;
+}
+.performer-dialog .dialog-heading .eyebrow::before{right:0;bottom:-1px;font-size:12px}
 .performer-dialog .form-field{margin:12px 0}
 .performer-dialog .form-field>span{color:#dbe6fb;font-size:12px}
 .performer-dialog .form-field>span small{color:#aeb9d8;font-weight:400}
