@@ -75,8 +75,8 @@ test('future and available preorders do not affect actual or projected collectio
   const available = { ...active, id: 'available', layer: 'available' as const };
   const empty = calculateHorizon({ expectedIncome: [], preorders: [] }, 500);
   const withFuture = calculateHorizon({ expectedIncome: [], preorders: [future, available] }, 500);
-  assert.equal(withFuture.remainingPayments, 0);
-  assert.equal(withFuture.projectedBalance, empty.projectedBalance);
+  assert.equal(withFuture.collection.remainingPayments, 0);
+  assert.equal(withFuture.collection.projectedBalance, empty.collection.projectedBalance);
 });
 
 test('activating a preorder with zero paid adds an obligation but does not itself spend money', () => {
@@ -141,8 +141,8 @@ test('horizon data cannot change actual; changing actual collection only changes
   const input = { expectedIncome: [expected], preorders: [active] };
   const a = calculateHorizon(input, 500);
   const b = calculateHorizon(input, 900);
-  assert.equal(a.remainingPayments, b.remainingPayments);
+  assert.equal(a.collection.remainingPayments, b.collection.remainingPayments);
   assert.equal(a.expectedIncome.total, b.expectedIncome.total);
-  assert.equal(a.projectedBalance, 500 - 12000);
-  assert.equal(b.projectedBalance, 900 - 12000);
+  assert.equal(a.collection.projectedBalance, 500 - 12000);
+  assert.equal(b.collection.projectedBalance, 900 - 12000);
 });
