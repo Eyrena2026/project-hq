@@ -6,7 +6,6 @@ import android.appwidget.AppWidgetProvider;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.graphics.Color;
 import android.widget.RemoteViews;
 import org.json.JSONArray;
 import org.json.JSONObject;
@@ -46,7 +45,7 @@ public class ProjectDashboardWidgetProvider extends AppWidgetProvider {
             for (int i = 0; i < Math.min(3, tasks.length()); i++) {
                 JSONObject task = tasks.optJSONObject(i);
                 if (task == null) continue;
-                if (upcoming.length() > 0) upcoming.append("\\n");
+                if (upcoming.length() > 0) upcoming.append("\n");
                 upcoming.append("• ").append(task.optString("title", "Задача"));
                 String date = task.optString("date", "");
                 if (!date.isEmpty()) upcoming.append("  ·  ").append(date);
