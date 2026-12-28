@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {X} from 'lucide-react';
 import {compressImage} from '../../lib/images';
-import {financeTotals} from '../../lib/finance';
+import {validateFinanceOperation} from '../../domain/finance/validate-operation';
 import {now,saveRecord} from '../../lib/repository';
 import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction,ReferenceLink} from '../../types';
 import {normalizeReferenceInput,safeReferenceHref} from './ReferenceLinksPanel';
@@ -38,15 +38,8 @@ export function RecordDialog({kind,record,projects,transactions,monthlyLimit,ini
   await saveRecord('waiting',{...common,createdAt,title:form.title.trim(),description:form.description,projectId:form.projectId||undefined,responsible:form.responsible,status:form.status as WaitingItem['status'],lastContactAt:form.lastContactAt||undefined,expectedAt:form.expectedAt||undefined,nextCheckAt:form.nextCheckAt||undefined,notes:form.notes,photos,references:savedReferences});
  }else{
   const payload={...common,createdAt,title:form.title.trim()||'Финансовая операция',projectId:form.projectId||undefined,amount:Number(form.amount)||0,currency:'RUB' as const,type:form.type as Transaction['type'],status:form.status as Transaction['status'],category:form.category,date:form.date,comment:form.comment,account:form.type==='income'?'free':(form.account as Transaction['account']||'monthly'),targetAccount:form.type==='transfer'?(form.targetAccount as Transaction['targetAccount']):undefined};
-  if(!(payload.amount>0)){setError('Укажи сумму больше нуля.');setSaving(false);return}
-  if(payload.status==='paid'&&(payload.type==='expense'||payload.type==='plannedExpense'||payload.type==='transfer')){
-   const candidate:Transaction[]=[...transactions.filter(item=>item.id!==payload.id),{...payload,id:payload.id||'pending',createdAt,updatedAt:now()}];
-   const operationMonth=/^\\d{4}-\\d{2}-\\d{2}$/.test(payload.date)?payload.date.slice(0,7):new Date().toISOString().slice(0,7);
-   const balances=financeTotals(candidate,operationMonth,monthlyLimit,{date:payload.date,createdAt});
-   const source=payload.account;
-   const available=source==='free'?balances.free:source==='collection'?balances.collection:balances.monthly;
-   if(available< -0.001){setError('Недостаточно средств в выбранном бюджете. Сначала пополни его переводом.');setSaving(false);return}
-  }
+  const validation=validateFinanceOperation({transactions,operation:{...payload,id:payload.id||'pending',updatedAt:now()},monthlyLimit,createdAt});
+  if(!validation.valid){setError(validation.error);setSaving(false);return}
   await saveRecord('transaction',payload);
  }
  await onSaved();
