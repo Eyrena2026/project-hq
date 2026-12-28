@@ -2,8 +2,8 @@ import {useEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from '
 import {ExternalLink,Image as ImageIcon,Plus,Trash2,Users,X} from 'lucide-react';
 import {compressImage} from '../../lib/images';
 import {moveCropPosition} from '../../lib/image-crop';
+import {CropImage} from '../../components/CropImage';
 import './PerformersPanel.css';
-import {CropImage} from '../personalization/HeaderComposition';
 import type {Performer} from '../../types';
 
 type Draft={name:string;role:string;url:string;photo?:string;photoX:number;photoY:number;photoZoom:number};

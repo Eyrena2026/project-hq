@@ -2,9 +2,10 @@ import {useEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from '
 import {ArrowLeft,ChevronDown,ChevronUp,Image as ImageIcon,RotateCcw,Trash2,Upload} from 'lucide-react';
 import {Heading} from '../../components/common';
 import {compressImage} from '../../lib/images';
-import {moveCropPosition} from '../../lib/image-crop';
+import {getPinchZoom,moveCropPosition} from '../../lib/image-crop';
 import {MAX_SHOWCASE_IMAGES,MAX_SHOWCASE_IMAGE_CHARS,MAX_SHOWCASE_TOTAL_CHARS} from '../../lib/image-limits';
-import {CropImage,HeaderComposition} from './HeaderComposition';
+import {CropImage} from '../../components/CropImage';
+import {HeaderComposition} from './HeaderComposition';
 import {defaultHeaderConfig,defaultLogoConfig} from './model';
 import type {HeaderConfig,LogoConfig} from './model';
 import type {ShowcaseImage} from '../../types';
@@ -14,16 +15,54 @@ export function PersonalizationPage({config,onSave,logoConfig,onSaveLogo,showcas
  const [logoDraft,setLogoDraft]=useState<LogoConfig>(logoConfig),[logoBusy,setLogoBusy]=useState(false),[logoSaving,setLogoSaving]=useState(false),[logoError,setLogoError]=useState('');
  const [galleryDraft,setGalleryDraft]=useState<ShowcaseImage[]>(showcaseImages),[galleryBusy,setGalleryBusy]=useState(false),[gallerySaved,setGallerySaved]=useState(true),[galleryError,setGalleryError]=useState('');
  useEffect(()=>{if(loaded){setGalleryDraft(showcaseImages);setGallerySaved(true)}},[loaded,showcaseImages]);
- const dragState=useRef<{pointerId:number;startX:number;startY:number;originX:number;originY:number}|null>(null);
  const logoDragState=useRef<{pointerId:number;startX:number;startY:number;originX:number;originY:number}|null>(null);
  const beginLogoDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{if(!logoDraft.image)return;event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);logoDragState.current={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,originX:logoDraft.x,originY:logoDraft.y}};
  const moveLogoDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{const drag=logoDragState.current;if(!drag||drag.pointerId!==event.pointerId)return;const viewport=event.currentTarget;const imageRect=viewport.querySelector('img')?.getBoundingClientRect();if(!imageRect)return;const viewportWidth=viewport.clientWidth,viewportHeight=viewport.clientHeight;const deltaX=event.clientX-drag.startX,deltaY=event.clientY-drag.startY;const x=moveCropPosition(drag.originX,deltaX,imageRect.width-viewportWidth),y=moveCropPosition(drag.originY,deltaY,imageRect.height-viewportHeight);setLogoDraft(p=>({...p,x,y}))};
  const endLogoDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{if(logoDragState.current?.pointerId===event.pointerId)logoDragState.current=null};
  const chooseLogo=async(file?:File)=>{if(!file)return;if(!file.type.startsWith('image/')){setLogoError('Выбери файл изображения.');return}setLogoBusy(true);setLogoError('');try{const image=await compressImage(file);if(image.length>12000000)throw new Error('Файл слишком большой. Выбери изображение меньшего размера.');setLogoDraft(p=>({...p,image}))}catch(e){setLogoError(e instanceof Error?e.message:'Не удалось загрузить логотип.')}finally{setLogoBusy(false)}};
  const saveLogo=async()=>{if(!loaded){setLogoError('Настройки ещё загружаются.');return}setLogoSaving(true);setLogoError('');try{await onSaveLogo(logoDraft)}catch{setLogoError('Не удалось сохранить логотип. Попробуй ещё раз.')}finally{setLogoSaving(false)}};
- const beginDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{if(!draft.image)return;event.preventDefault();event.currentTarget.setPointerCapture(event.pointerId);dragState.current={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,originX:draft.x,originY:draft.y}};
- const moveDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{const drag=dragState.current;if(!drag||drag.pointerId!==event.pointerId)return;const rect=event.currentTarget.getBoundingClientRect();setDraft(p=>({...p,x:Math.max(0,Math.min(100,drag.originX-(event.clientX-drag.startX)/Math.max(1,rect.width)*100)),y:Math.max(0,Math.min(100,drag.originY-(event.clientY-drag.startY)/Math.max(1,rect.height)*100))}))};
- const endDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{if(dragState.current?.pointerId===event.pointerId)dragState.current=null};
+ const activeHeaderPointers=useRef(new Map<number,{x:number;y:number}>());
+ const headerGestureStart=useRef<{mode:'drag'|'pinch';x:number;y:number;originX:number;originY:number;zoom:number;distance:number}|null>(null);
+ const pointerDistance=(points:Map<number,{x:number;y:number}>)=>{const values=[...points.values()];if(values.length<2)return 0;return Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y)};
+ const beginDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{
+  if(!draft.image)return;
+  event.preventDefault();
+  try{event.currentTarget.setPointerCapture(event.pointerId)}catch{/* Pointer capture may be unavailable in embedded webviews. */}
+  activeHeaderPointers.current.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  if(activeHeaderPointers.current.size>=2){
+   headerGestureStart.current={mode:'pinch',x:0,y:0,originX:draft.x,originY:draft.y,zoom:draft.zoom,distance:pointerDistance(activeHeaderPointers.current)};
+  }else{
+   headerGestureStart.current={mode:'drag',x:event.clientX,y:event.clientY,originX:draft.x,originY:draft.y,zoom:draft.zoom,distance:0};
+  }
+ };
+ const moveDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{
+  if(!activeHeaderPointers.current.has(event.pointerId))return;
+  event.preventDefault();
+  activeHeaderPointers.current.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  const gesture=headerGestureStart.current;
+  if(!gesture)return;
+  if(activeHeaderPointers.current.size>=2){
+   const distance=pointerDistance(activeHeaderPointers.current);
+   if(gesture.distance>0&&distance>0){
+    const zoom=getPinchZoom(gesture.zoom,gesture.distance,distance,1,2.5);
+    setDraft(current=>({...current,zoom}));
+   }
+   return;
+  }
+  const viewport=event.currentTarget;
+  const image=viewport.querySelector<HTMLImageElement>('.crop-image');
+  if(!image)return;
+  const imageRect=image.getBoundingClientRect(),viewportRect=viewport.getBoundingClientRect();
+  const x=moveCropPosition(gesture.originX,event.clientX-gesture.x,Math.max(0,imageRect.width-viewportRect.width));
+  const y=moveCropPosition(gesture.originY,event.clientY-gesture.y,Math.max(0,imageRect.height-viewportRect.height));
+  setDraft(current=>({...current,x,y}));
+ };
+ const endDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{
+  activeHeaderPointers.current.delete(event.pointerId);
+  if(activeHeaderPointers.current.size===0){headerGestureStart.current=null;return}
+  const remaining=activeHeaderPointers.current.values().next().value as {x:number;y:number}|undefined;
+  if(remaining)headerGestureStart.current={mode:'drag',x:remaining.x,y:remaining.y,originX:draft.x,originY:draft.y,zoom:draft.zoom,distance:0};
+ };
  const choose=async(file?:File)=>{if(!file)return;if(!file.type.startsWith('image/')){setError('Выбери файл изображения.');return}setBusy(true);setError('');try{const image=await compressImage(file);if(image.length>12000000)throw new Error('Файл слишком большой. Выбери изображение меньшего размера.');setDraft(p=>({...p,image}))}catch(e){setError(e instanceof Error?e.message:'Не удалось загрузить изображение.')}finally{setBusy(false)}};
  const addShowcaseImages=async(files:FileList|null)=>{if(!files?.length)return;setGalleryError('');const available=MAX_SHOWCASE_IMAGES-galleryDraft.length;if(available<=0){setGalleryError('В витрине уже максимальное количество фотографий.');return}setGalleryBusy(true);let totalChars=galleryDraft.reduce((sum,item)=>sum+item.src.length,0);const added:ShowcaseImage[]=[];const problems:string[]=[];const selected=Array.from(files).slice(0,available);for(const file of selected){if(!file.type.startsWith('image/')){problems.push(file.name+': неподдерживаемый тип файла');continue}try{const src=await compressImage(file);if(src.length>MAX_SHOWCASE_IMAGE_CHARS)throw new Error('после сжатия файл всё ещё слишком большой');if(totalChars+src.length>MAX_SHOWCASE_TOTAL_CHARS)throw new Error('достигнут лимит объёма витрины');added.push({id:crypto.randomUUID(),src,name:file.name||'Изображение'});totalChars+=src.length}catch(e){problems.push(file.name+': '+(e instanceof Error?e.message:'не удалось обработать изображение'))}}if(added.length){setGalleryDraft(current=>[...current,...added]);setGallerySaved(false)}if(files.length>available)problems.push('Добавлены первые '+available+' файлов: достигнут лимит '+MAX_SHOWCASE_IMAGES+' изображений');setGalleryError(problems.length?problems.join('. ')+'.':'');setGalleryBusy(false)};
  const moveShowcaseImage=(index:number,direction:number)=>{setGallerySaved(false);setGalleryDraft(current=>{const next=[...current],target=index+direction;if(target<0||target>=next.length)return current;[next[index],next[target]]=[next[target],next[index]];return next})};
