@@ -97,3 +97,37 @@ test('dark system controls remain enabled', () => {
   const css = read('src/styles.css');
   assert.ok(css.includes('color-scheme:dark'));
 });
+
+
+test('Azure illustrations stay standalone and detached edge fragments are cleaned before bundling', () => {
+  const icons = read('src/components/AzureIcon.tsx');
+  const cleaner = read('scripts/clean-azure-icons.py');
+  const workflow = read('.github/workflows/android-apk.yml');
+  assert.ok(icons.includes("waitingIcon from '../assets/azure-waiting.png'"));
+  assert.ok(icons.includes('waiting:waitingIcon'));
+  assert.ok(icons.includes('objectFit:\'contain\''));
+  assert.ok(!icons.includes('backgroundImage'));
+  assert.ok(!icons.includes('azure-library.webp'));
+  assert.ok(!icons.includes('azure-system.webp'));
+  assert.ok(cleaner.includes('"azure-waiting.png": ('));
+  assert.ok(cleaner.includes('(68, 9, 100, 17)'));
+  assert.ok(cleaner.includes('(124, 9, 162, 17)'));
+  assert.ok(cleaner.includes('pixels[x, y] = (0, 0, 0, 0)'));
+  assert.ok(!cleaner.includes('.crop('));
+  const cleanupStep = workflow.indexOf('python3 scripts/clean-azure-icons.py');
+  const buildStep = workflow.indexOf('run: npm run build');
+  assert.ok(cleanupStep >= 0 && cleanupStep < buildStep);
+});
+
+
+test('dashboard budget balance and collection cards use the reference two-column layout', () => {
+  const dashboard = read('src/features/dashboard/Dashboard.tsx');
+  const css = read('src/styles.css');
+  assert.ok(dashboard.includes('<div className="budget-small-grid">'));
+  assert.ok(dashboard.includes('<div className="budget-gauge"><div className="budget-gauge-title">Общий остаток</div>'));
+  assert.ok(css.includes('.budget-small-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))'));
+  assert.ok(css.includes('.budget-small-grid>.budget-gauge{width:100%;min-width:0;max-width:100%;justify-self:stretch;box-sizing:border-box;text-align:center'));
+  assert.ok(!css.includes('.budget-small-grid{display:flex'));
+  assert.ok(!css.includes('.budget-small-grid{display:flex;overflow-x:auto'));
+  assert.ok(css.includes('.budget-small-grid>.budget-gauge:first-child{display:flex;flex-direction:column;justify-content:center;align-items:center}'));
+});
