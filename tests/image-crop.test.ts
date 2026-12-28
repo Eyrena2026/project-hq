@@ -33,3 +33,13 @@ test('invalid crop measurements fall back to a centered square',()=>{
     widthPercent:100,heightPercent:100,leftPercent:0,topPercent:0
   });
 });
+
+test('shared crop layout respects a portrait viewport aspect ratio',()=>{
+  const layout=getCropImageLayout(2/(3/4),1,50,50);
+  assert.deepEqual(layout,{widthPercent:800/3,heightPercent:100,leftPercent:-400/3,topPercent:0});
+});
+
+test('shared crop layout keeps the viewport aspect ratio independent from saved crop coordinates and zoom',()=>{
+  const layout=getCropImageLayout(0.5/(3/4),2,23.5,71);
+  assert.deepEqual(layout,{widthPercent:400/3,heightPercent:400,leftPercent:-94,topPercent:-213});
+});
