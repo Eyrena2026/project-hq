@@ -118,3 +118,15 @@ test('Azure illustrations stay standalone and detached edge fragments are cleane
   const buildStep = workflow.indexOf('run: npm run build');
   assert.ok(cleanupStep >= 0 && cleanupStep < buildStep);
 });
+
+
+test('dashboard budget balance and collection cards stay centered in a full-width non-carousel layout', () => {
+  const dashboard = read('src/features/dashboard/Dashboard.tsx');
+  const css = read('src/styles.css');
+  assert.ok(dashboard.includes('<div className="budget-small-grid">'));
+  assert.ok(dashboard.includes('<div className="budget-gauge"><div className="budget-gauge-title">Общий остаток</div>'));
+  assert.ok(css.includes('.budget-small-grid{display:grid;grid-template-columns:minmax(0,1fr)'));
+  assert.ok(css.includes('.budget-small-grid>.budget-gauge{width:100%;min-width:0;max-width:100%;justify-self:stretch'));
+  assert.ok(!css.includes('.budget-small-grid{display:flex'));
+  assert.ok(!css.includes('.budget-small-grid{display:flex;overflow-x:auto'));
+});
