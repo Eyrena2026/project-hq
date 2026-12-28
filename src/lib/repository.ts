@@ -55,22 +55,22 @@ export async function restoreRecord<K extends EntityKind>(kind: K, id: string): 
 }
 
 export async function exportBackup(): Promise<string> {
-  return db.transaction('r', [db.projects, db.tasks, db.ideas, db.waiting, db.transactions, db.financeSettings], async () => {
-    const [projects, tasks, ideas, waiting, transactions, financeSettings] = await Promise.all([
+  return db.transaction('r', [db.projects, db.tasks, db.ideas, db.waiting, db.transactions, db.financeSettings, db.appSettings], async () => {
+    const [projects, tasks, ideas, waiting, transactions, financeSettings, appSettings] = await Promise.all([
       db.projects.toArray(), db.tasks.toArray(), db.ideas.toArray(), db.waiting.toArray(),
-      db.transactions.toArray(), db.financeSettings.toArray(),
+      db.transactions.toArray(), db.financeSettings.toArray(), db.appSettings.toArray(),
     ]);
-    return JSON.stringify({ format: 'project-hq-backup', version: 2, exportedAt: now(), data: { projects, tasks, ideas, waiting, transactions, financeSettings } }, null, 2);
+    return JSON.stringify({ format: 'project-hq-backup', version: 3, exportedAt: now(), data: { projects, tasks, ideas, waiting, transactions, financeSettings, appSettings } }, null, 2);
   });
 }
 
 export async function importBackup(json: string): Promise<FinanceSettings | undefined> {
-  const { projects, tasks, ideas, waiting, transactions, financeSettings } = parseBackup(json);
-  await db.transaction('rw', [db.projects, db.tasks, db.ideas, db.waiting, db.transactions, db.financeSettings], async () => {
+  const { projects, tasks, ideas, waiting, transactions, financeSettings, appSettings } = parseBackup(json);
+  await db.transaction('rw', [db.projects, db.tasks, db.ideas, db.waiting, db.transactions, db.financeSettings, db.appSettings], async () => {
     await Promise.all([
       db.projects.bulkPut(projects), db.tasks.bulkPut(tasks), db.ideas.bulkPut(ideas),
       db.waiting.bulkPut(waiting), db.transactions.bulkPut(transactions),
-      db.financeSettings.bulkPut(financeSettings),
+      db.financeSettings.bulkPut(financeSettings), db.appSettings.bulkPut(appSettings),
     ]);
   });
   return financeSettings[0];
