@@ -81,11 +81,13 @@ export function PerformersPanel({performers,loaded,onSave}:{performers:Performer
       <label className="performer-zoom-control"><span>Масштаб <b>{draft.photoZoom.toFixed(2)}×</b></span><input type="range" min="1" max="3" step="0.01" value={draft.photoZoom} onChange={e=>setDraft(p=>({...p,photoZoom:Number(e.target.value)}))}/></label>
       <div className="performer-crop-actions"><button type="button" className="performer-crop-reset" onClick={()=>setDraft(p=>({...p,photoX:50,photoY:50,photoZoom:1}))}>Сбросить кадр</button><button type="button" className="performer-crop-reset" onClick={()=>setDraft(p=>({...p,photo:undefined,photoX:50,photoY:50,photoZoom:1}))}>Убрать фото</button></div>
      </>}
+     <div className="performer-fields-column">
+      <label className="form-field"><span>Имя или название контакта</span><input autoFocus maxLength={80} value={draft.name} onChange={e=>setDraft(p=>({...p,name:e.target.value}))} placeholder="Например, Фуфа"/></label>
+      <label className="form-field"><span>Роль или примечание <small>Необязательно</small></span><input maxLength={120} value={draft.role} onChange={e=>setDraft(p=>({...p,role:e.target.value}))} placeholder="Художник, мастер…"/></label>
+      <label className="form-field"><span>Ссылка или Telegram</span><input type="url" value={draft.url} onChange={e=>setDraft(p=>({...p,url:e.target.value}))} placeholder="@username"/></label>
+     </div>
     </div>
    </div>
-   <label className="form-field"><span>Имя или название контакта</span><input autoFocus maxLength={80} value={draft.name} onChange={e=>setDraft(p=>({...p,name:e.target.value}))} placeholder="Например, Фуфа"/></label>
-   <label className="form-field"><span>Роль или примечание <small>Необязательно</small></span><input maxLength={120} value={draft.role} onChange={e=>setDraft(p=>({...p,role:e.target.value}))} placeholder="Художник, мастер, магазин…"/></label>
-   <label className="form-field"><span>Ссылка на ресурс или Telegram</span><input type="url" value={draft.url} onChange={e=>setDraft(p=>({...p,url:e.target.value}))} placeholder="@username или https://example.com"/></label>
    {error&&<p className="form-error">{error}</p>}
    <div className="dialog-actions"><button type="button" className="secondary-button" onClick={()=>setOpened(false)} disabled={busy}>Отмена</button><button type="button" className="primary-button" onClick={()=>void save()} disabled={busy}>{busy?'Сохраняю…':'Сохранить'}</button></div>
   </section></div>}
