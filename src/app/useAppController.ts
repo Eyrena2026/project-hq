@@ -6,6 +6,7 @@ import {financeTotals} from '../lib/finance';
 import {normalizeBudgetLimits,normalizeFinancialCushion} from '../lib/finance-settings';
 import {readLegacyHeaderConfig,defaultHeaderConfig,defaultLogoConfig,normalizeHeaderConfig,normalizeLogoConfig} from '../features/personalization/model';
 import {MAX_SHOWCASE_IMAGES} from '../lib/image-limits';
+import {normalizePerformers} from '../lib/performers';
 import {pageKinds,type AppPage} from './navigation';
 import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction,FinanceSettings,ShowcaseImage,Performer} from '../types';
 
@@ -27,22 +28,6 @@ function normalizeShowcaseImages(value:unknown):ShowcaseImage[]{
  return result;
 }
 
-function normalizePerformers(value:unknown):Performer[]{
- if(!Array.isArray(value))return [];
- const result:Performer[]=[];let totalPhotoChars=0;
- for(const item of value){
-  if(result.length>=30)break;
-  if(!item||typeof item!=='object')continue;
-  const row=item as Record<string,unknown>;
-  if(typeof row.id!=='string'||!row.id.trim()||typeof row.name!=='string'||!row.name.trim()||typeof row.role!=='string'||typeof row.url!=='string')continue;
-  if(row.name.length>80||row.role.length>120||row.url.length>2048)continue;
-  if(row.url){try{const url=new URL(row.url);if(!['https:','http:'].includes(url.protocol))continue}catch{continue}}
-  let photo:string|undefined;
-  if(typeof row.photo==='string'&&row.photo.length<=8_000_000&&totalPhotoChars+row.photo.length<=32_000_000){photo=row.photo;totalPhotoChars+=photo.length}
-  result.push({id:row.id,name:row.name.trim(),role:row.role.trim(),url:row.url,photo});
- }
- return result;
-}
 
 export function useAppController(){
  const [page,setPage]=useState<AppPage>('home');
