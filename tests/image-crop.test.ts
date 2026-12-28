@@ -55,8 +55,8 @@ test('header horizontal crop position moves the image across the live viewport',
   const right=getCropImageLayout(4.7/2.35,1,100,50);
   assert.equal(left.widthPercent,200);
   assert.equal(left.heightPercent,100);
-  assert.equal(left.leftPercent,0);
+  assert.equal(Math.abs(left.leftPercent),0);
   assert.equal(right.leftPercent,-100);
-  assert.equal(left.topPercent,0);
-  assert.equal(right.topPercent,0);
+  assert.equal(Math.abs(left.topPercent),0);
+  assert.equal(Math.abs(right.topPercent),0);
 });
