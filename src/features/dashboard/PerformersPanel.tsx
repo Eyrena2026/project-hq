@@ -77,12 +77,14 @@ export function PerformersPanel({performers,loaded,onSave}:{performers:Performer
   {opened&&<div className="dialog-backdrop performer-dialog-backdrop" onMouseDown={()=>{if(!busy)setOpened(false)}}><section className="dialog performer-dialog" role="dialog" aria-modal="true" aria-labelledby="performer-dialog-title" onMouseDown={e=>e.stopPropagation()}>
    <div className="dialog-heading"><div><div className="eyebrow">{editingId?'Редактирование':'Новый контакт'}</div><h2 id="performer-dialog-title">{editingId?'Изменить исполнителя':'Добавить исполнителя'}</h2></div><button type="button" className="icon-button" onClick={()=>setOpened(false)} disabled={busy} aria-label="Закрыть"><X/></button></div>
    <div className="performer-photo-editor performer-photo-editor-compact">
-    <div className="performer-photo-preview performer-photo-preview-large" onPointerDown={beginCropGesture} onPointerMove={moveCropGesture} onPointerUp={endCropGesture} onPointerCancel={endCropGesture} onLostPointerCapture={endCropGesture}>
-     {draft.photo?<CropImage key={draft.photo} src={draft.photo} x={draft.photoX} y={draft.photoY} zoom={draft.photoZoom} viewportAspect={3/4}/>:<ImageIcon size={34}/>}
-     {draft.photo&&<span className="performer-crop-hint">Перетаскивай фото · щипок — масштаб</span>}
+    <div className="performer-photo-column">
+     <div className="performer-photo-preview performer-photo-preview-large" onPointerDown={beginCropGesture} onPointerMove={moveCropGesture} onPointerUp={endCropGesture} onPointerCancel={endCropGesture} onLostPointerCapture={endCropGesture}>
+      {draft.photo?<CropImage key={draft.photo} src={draft.photo} x={draft.photoX} y={draft.photoY} zoom={draft.photoZoom} viewportAspect={3/4}/>:<ImageIcon size={34}/>}
+      {draft.photo&&<span className="performer-crop-hint">Перетаскивай фото · щипок — масштаб</span>}
+     </div>
+     <label className="upload-image-button">{draft.photo?'Заменить фото':'Добавить фото'}<input type="file" accept="image/*" hidden disabled={busy} onChange={e=>{void choosePhoto(e.target.files?.[0]);e.currentTarget.value=''}}/></label>
     </div>
     <div className="performer-photo-controls performer-photo-controls-compact">
-     <label className="upload-image-button">{draft.photo?'Заменить фото':'Добавить фото'}<input type="file" accept="image/*" hidden disabled={busy} onChange={e=>{void choosePhoto(e.target.files?.[0]);e.currentTarget.value=''}}/></label>
      {draft.photo&&<>
       <label className="performer-zoom-control performer-zoom-control-vertical"><span>Масштаб <b>{draft.photoZoom.toFixed(2)}×</b></span><input aria-label="Масштаб фотографии" type="range" min="1" max="3" step="0.01" value={draft.photoZoom} onChange={e=>setDraft(p=>({...p,photoZoom:Number(e.target.value)}))}/></label>
       <div className="performer-crop-actions"><button type="button" className="performer-crop-reset" onClick={()=>setDraft(p=>({...p,photoX:50,photoY:50,photoZoom:1}))}>Сбросить кадр</button><button type="button" className="performer-crop-reset" onClick={()=>setDraft(p=>({...p,photo:undefined,photoX:50,photoY:50,photoZoom:1}))}>Убрать фото</button></div>
