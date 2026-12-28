@@ -1,5 +1,5 @@
-import { expectedIncomeRemaining } from './expected-income';
-import { withPreorderRemainingAmount } from './preorder';
+import { expectedIncomeRemaining } from './expected-income.ts';
+import { withPreorderRemainingAmount } from './preorder.ts';
 import type { FinanceV2Horizon, FinanceV2HorizonInput } from '../types';
 
 /** Calculates forecast data only; the collection balance is supplied as a read-only projection base. */

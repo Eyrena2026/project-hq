@@ -1,4 +1,4 @@
-import { latestCheckpoint } from './checkpoint';
+import { latestCheckpoint } from './checkpoint.ts';
 import type {
   ActualOperation,
   BalanceCheckpoint,

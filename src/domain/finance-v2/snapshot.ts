@@ -1,5 +1,5 @@
-import { calculateActual } from './engine/actual';
-import { calculateHorizon } from './engine/horizon';
+import { calculateActual } from './engine/actual.ts';
+import { calculateHorizon } from './engine/horizon.ts';
 import type { FinanceSnapshotV2, FinanceV2SnapshotInput } from './types';
 
 /** Compose independently calculated actual and horizon results; no balancing or repair is performed here. */
