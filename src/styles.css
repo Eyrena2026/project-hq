@@ -97,7 +97,8 @@
 .budget-gauge-large .gauge-amount{font-size:15px}
 .gauge-amount span{font-weight:500;color:#9eabc3}
 .gauge-detail{margin-top:5px;font-size:10px;color:#aebbd1}
-.budget-small-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:9px}
+.budget-small-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;margin-top:9px;width:100%;min-width:0;box-sizing:border-box}
+.budget-small-grid>.budget-gauge{width:100%;min-width:0;max-width:100%;justify-self:stretch;box-sizing:border-box}
 .budget-settings{display:grid;gap:11px;padding:15px;margin:16px 0;border:1px solid #465a79;border-radius:18px;background:linear-gradient(145deg,#242f46,#1b2233)}
 .budget-settings>div b{font-size:14px}.budget-settings p{margin:4px 0 0;font-size:11px;color:var(--muted)}
 .budget-settings label{display:grid;gap:6px;font-size:11px;color:#c6d8f4}
