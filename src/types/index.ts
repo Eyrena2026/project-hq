@@ -14,7 +14,9 @@ export interface BaseRecord {
   updatedAt: string;
   deletedAt?: string | null;
 }
+export type ProjectFolder = 'shopping' | 'creative' | 'comfort';
 export interface Project extends BaseRecord {
+  folder?: ProjectFolder;
   title: string;
   description: string;
   category: string;
@@ -40,7 +42,9 @@ export interface Task extends BaseRecord {
   completedAt?: string;
   tags: string[];
 }
+export type IdeaFolder = 'shopping' | 'creative' | 'comfort';
 export interface Idea extends BaseRecord {
+  folder?: IdeaFolder;
   title: string;
   photos?: string[];
   content: string;

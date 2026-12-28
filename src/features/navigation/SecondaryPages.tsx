@@ -5,8 +5,8 @@ import packageInfo from '../../../package.json';
 import {recordLabels as words} from '../../domain/labels';
 import type {AnyRecord,EntityKind,Project} from '../../types';
 
-export function MorePage({onFinance,onSettings,onTrash,onWaiting,onExport}:{onFinance:()=>void;onSettings:()=>void;onTrash:()=>void;onWaiting:()=>void;onExport:()=>void}){
- return <><Heading eyebrow="Инструменты" title="Центр управления" description="Ожидания, финансы, данные и обслуживание приложения."/><div className="more-grid"><button className="more-card" onClick={onWaiting}><AzureIcon name="waiting" size={30}/><b>Ожидание</b><small>Ответы, заказы и внешние зависимости</small><ChevronRight/></button><button className="more-card" onClick={onFinance}><AzureIcon name="finances" size={30}/><b>Финансы</b><small>План, расходы и доходы</small><ChevronRight/></button><button className="more-card" onClick={onTrash}><AzureIcon name="trash" size={30}/><b>Корзина</b><small>Удалённые записи и их восстановление</small><ChevronRight/></button><button className="more-card" onClick={onSettings}><AzureIcon name="settings" size={30}/><b>Настройки</b><small>Резервные копии и хранение</small><ChevronRight/></button><button className="more-card" onClick={onExport}><AzureIcon name="export" size={30}/><b>Экспорт данных</b><small>Создать резервную копию JSON</small><ChevronRight/></button></div></>;
+export function MorePage({onSettings,onTrash}:{onSettings:()=>void;onTrash:()=>void}){
+ return <><Heading eyebrow="Инструменты" title="Центр управления" description="Данные и обслуживание приложения."/><div className="more-grid"><button className="more-card" onClick={onTrash}><AzureIcon name="trash" size={48}/><b>Корзина</b><small>Удалённые записи и их восстановление</small><ChevronRight/></button><button className="more-card" onClick={onSettings}><AzureIcon name="settings" size={48}/><b>Настройки</b><small>Резервные копии и хранение</small><ChevronRight/></button></div></>;
 }
 
 export function ArchivePage({projects,onOpenProject}:{projects:Project[];onOpenProject:(project:Project)=>void}){

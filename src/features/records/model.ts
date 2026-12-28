@@ -21,6 +21,8 @@ export function formDefaults(kind:EntityKind,record?:AnyRecord):FormValues{
  const transaction=record&&'amount' in record?record:undefined;
  return {
   title:record?.title||'',
+  folder:project?.folder||'',
+  ideaFolder:idea?.folder||'',
   description:project?.description||task?.description||waiting?.description||'',
   category:project?.category||idea?.category||transaction?.category||'',
   status:record?.status||(kind==='project'?'planned':kind==='task'?'todo':kind==='idea'?'new':kind==='waiting'?'waiting':'planned'),
