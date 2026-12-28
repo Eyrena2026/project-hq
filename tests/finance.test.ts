@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { financeTotals } from '../src/lib/finance.ts';
+import { readFinancePreferences, writeFinancePreferences } from '../src/lib/finance-settings.ts';
 import type { Transaction } from '../src/types/index.ts';
 
 function transaction(overrides: Partial<Transaction>): Transaction {
@@ -99,4 +100,66 @@ test('refunds return money to the selected account without changing transfers to
   ], '2026-01');
 
   assert.deepEqual(result, { total: 875, free: 500, monthly: 0, collection: 375 });
+});
+
+
+test('December-to-January rollover carries the unused monthly remainder exactly once', () => {
+  const result = financeTotals([
+    transaction({ id: 'income', amount: 1000, type: 'income', date: '2026-12-01' }),
+    transaction({ id: 'expense', amount: 250, type: 'expense', account: 'monthly', date: '2026-12-15' }),
+  ], '2027-01', 300);
+
+  assert.deepEqual(result, { total: 750, free: 450, monthly: 300, collection: 0 });
+  assert.equal(result.free + result.monthly + result.collection, result.total);
+});
+
+test('skipped months roll each unused allocation back before applying the next month limit', () => {
+  const result = financeTotals([
+    transaction({ id: 'income', amount: 1000, type: 'income', date: '2026-01-01' }),
+    transaction({ id: 'expense', amount: 100, type: 'expense', account: 'monthly', date: '2026-01-15' }),
+  ], '2026-04', 300);
+
+  assert.deepEqual(result, { total: 900, free: 600, monthly: 300, collection: 0 });
+  assert.equal(result.free + result.monthly + result.collection, result.total);
+});
+
+test('a negative monthly remainder rolls into free without creating funds', () => {
+  const result = financeTotals([
+    transaction({ id: 'income', amount: 200, type: 'income', date: '2026-12-01' }),
+    transaction({ id: 'expense', amount: 500, type: 'expense', account: 'monthly', date: '2026-12-15' }),
+  ], '2027-01', 300);
+
+  assert.deepEqual(result, { total: -300, free: -300, monthly: 0, collection: 0 });
+  assert.equal(result.free + result.monthly + result.collection, result.total);
+});
+
+test('localStorage finance preferences are normalized and mirrored using RUB-only numeric settings', () => {
+  const values = new Map<string, string>([
+    ['project-hq-budget-limits', JSON.stringify({ monthly: 1200, collection: 450, currency: 'USD' })],
+    ['project-hq-financial-cushion', '75.5'],
+  ]);
+  const storage = {
+    getItem: (key: string) => values.get(key) ?? null,
+    setItem: (key: string, value: string) => { values.set(key, value); },
+  };
+
+  assert.deepEqual(readFinancePreferences(storage), {
+    budgetLimits: { monthly: 1200, collection: 450 },
+    financialCushion: 75.5,
+  });
+
+  writeFinancePreferences(storage, { monthly: -1, collection: 900 }, Number.NaN);
+  assert.deepEqual(JSON.parse(values.get('project-hq-budget-limits')!), { monthly: 0, collection: 900 });
+  assert.equal(values.get('project-hq-financial-cushion'), '0');
+});
+
+test('malformed or unavailable legacy localStorage values fall back safely', () => {
+  const storage = {
+    getItem: (key: string) => key === 'project-hq-budget-limits' ? '{broken' : null,
+  };
+
+  assert.deepEqual(readFinancePreferences(storage), {
+    budgetLimits: { monthly: 0, collection: 0 },
+    financialCushion: 0,
+  });
 });
