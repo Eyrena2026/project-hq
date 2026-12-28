@@ -38,7 +38,7 @@ export function RecordDialog({kind,record,projects,transactions,monthlyLimit,ini
   await saveRecord('waiting',{...common,createdAt,title:form.title.trim(),description:form.description,projectId:form.projectId||undefined,responsible:form.responsible,status:form.status as WaitingItem['status'],lastContactAt:form.lastContactAt||undefined,expectedAt:form.expectedAt||undefined,nextCheckAt:form.nextCheckAt||undefined,notes:form.notes,photos,references:savedReferences});
  }else{
   const payload={...common,createdAt,title:form.title.trim()||'Финансовая операция',projectId:form.projectId||undefined,amount:Number(form.amount)||0,currency:'RUB' as const,type:form.type as Transaction['type'],status:form.status as Transaction['status'],category:form.category,date:form.date,comment:form.comment,account:form.type==='income'?'free':(form.account as Transaction['account']||'monthly'),targetAccount:form.type==='transfer'?(form.targetAccount as Transaction['targetAccount']):undefined};
-  const validation=validateFinanceOperation({transactions,operation:{...payload,updatedAt:now()},monthlyLimit,createdAt});
+  const validation=validateFinanceOperation({transactions,operation:{...payload,id:payload.id||'pending',updatedAt:now()},monthlyLimit,createdAt});
   if(!validation.valid){setError(validation.error);setSaving(false);return}
   await saveRecord('transaction',payload);
  }
