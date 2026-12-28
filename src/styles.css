@@ -1442,3 +1442,7 @@ body{
 .stats-grid>.stat-card>.azure-icon{width:42px!important;height:42px!important;flex:0 0 42px!important;object-fit:contain}
 .bottom-nav .nav-item>.azure-icon{width:36px!important;height:36px!important;flex:0 0 36px!important;object-fit:contain}
 .bottom-nav .nav-item{gap:5px;font-size:11px}
+
+
+/* Dashboard total balance card: center its own content vertically without changing the two-column budget grid. */
+.budget-small-grid>.budget-gauge:first-child{display:flex;flex-direction:column;justify-content:center;align-items:center}
