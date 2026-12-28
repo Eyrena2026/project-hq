@@ -1446,3 +1446,7 @@ body{
 
 /* Dashboard total balance card: center its own content vertically without changing the two-column budget grid. */
 .budget-small-grid>.budget-gauge:first-child{display:flex;flex-direction:column;justify-content:center;align-items:center}
+
+/* Header crop gestures are handled by the preview container, never by the image. */
+.azure-header-art{touch-action:none;user-select:none;overscroll-behavior:contain}
+.azure-header-art>.crop-image{pointer-events:none;user-select:none;-webkit-user-drag:none}
