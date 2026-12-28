@@ -1222,3 +1222,202 @@ body{
  .azure-header-composition .brand-row{height:21.6%}
  .azure-header-composition .brand-copy{transform:translateX(1.5%)}
 }
+
+
+/* Performer dashboard styles migrated without the Android widget styles. */
+/* Compact contacts strip on the dashboard. */
+.performers-section{margin:24px 0 22px;min-width:0}
+
+.performers-section>.section-heading{margin:0 2px 12px;align-items:center}
+
+.performers-section>.section-heading>div{display:grid;gap:3px}
+
+.performers-section>.section-heading h2{font-size:17px;margin:0}
+
+.performers-section>.section-heading span{font-size:11px;color:var(--muted)}
+
+.performers-add{display:inline-flex;align-items:center;gap:5px;padding:8px 11px;border:1px solid rgba(116,178,235,.48);border-radius:12px;background:linear-gradient(145deg,#e9f8ff,#e6eaff);color:#286e9e;font-size:12px;font-weight:700}
+
+.performers-add:disabled{opacity:.5}
+
+.performers-strip{display:flex;gap:10px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;overscroll-behavior-x:contain}
+
+.performer-card{position:relative;display:flex;flex:0 0 min(238px,76vw);min-width:0;min-height:82px;align-items:center;gap:10px;padding:10px;border:1px solid rgba(169,216,245,.72);border-radius:17px 14px 18px 13px;background:linear-gradient(145deg,#fff 0%,#f2f4fc 72%,#e8f3fc 100%);box-shadow:0 7px 16px rgba(38,38,67,.09),inset 0 1px 0 rgba(255,255,255,.85);scroll-snap-align:start}
+
+.performer-edit{display:flex;align-items:center;gap:10px;min-width:0;flex:1;border:0;background:transparent;padding:0;color:#282848;text-align:left}
+
+.performer-edit>img,.performer-avatar-fallback{width:52px;height:52px;flex:0 0 52px;border-radius:13px;object-fit:cover;border:1px solid rgba(116,178,235,.42);background:linear-gradient(145deg,#dff5ff,#dce3ff)}
+
+.performer-avatar-fallback{display:grid;place-items:center;color:#438bb8}
+
+.performer-copy{display:grid;gap:4px;min-width:0}
+
+.performer-copy b{font-size:13px;line-height:1.25;overflow-wrap:anywhere}
+
+.performer-copy small{font-size:10px;line-height:1.3;color:#666987;overflow-wrap:anywhere}
+
+.performer-card-actions{position:absolute;right:8px;bottom:6px;display:flex;align-items:center;gap:7px}
+
+.performer-card-actions a,.performer-card-actions button{display:inline-flex;align-items:center;justify-content:center;min-height:20px;padding:2px 4px;border:0;background:transparent;color:#398bb9;font-size:10px;text-decoration:none}
+
+.performer-card-actions button:last-child{color:#a36c88}
+
+.performers-empty{display:flex;align-items:center;gap:9px;min-height:64px;padding:14px;border:1px dashed rgba(92,138,207,.42);border-radius:16px;background:rgba(255,255,255,.48);color:#666987;font-size:12px;line-height:1.4}
+
+.performers-empty svg{flex:0 0 auto;color:#5c9ec8}
+
+.performer-dialog-backdrop{z-index:30;align-items:center;padding:18px}
+
+.performer-dialog{width:min(520px,100%);max-height:min(86dvh,720px);overflow-y:auto;border-radius:23px;background:linear-gradient(155deg,#30355f,#1e2345);border:1px solid rgba(169,216,245,.46);box-shadow:0 22px 55px rgba(14,18,47,.34);color:#f7f7ff}
+
+.performer-dialog .dialog-heading h2{color:#fff}
+
+.performer-dialog .dialog-heading .eyebrow{
+ position:relative;width:max-content;max-width:100%;
+ padding:0 20px 4px 0;margin:0 0 7px;
+ font-size:29px;line-height:1.08;letter-spacing:-.35px;
+ color:#80dafa;
+}
+
+.performer-dialog .dialog-heading .eyebrow::after{
+ left:5%;bottom:.015em;width:76%;height:.18em;
+ border:0;border-bottom:2px solid currentColor;border-radius:50%;
+ background:none;transform:rotate(-3deg);opacity:.95;
+}
+
+.performer-dialog .dialog-heading .eyebrow::before{right:0;bottom:-1px;font-size:12px}
+
+.performer-dialog .form-field{margin:12px 0}
+
+.performer-dialog .form-field>span{color:#dbe6fb;font-size:12px}
+
+.performer-dialog .form-field>span small{color:#aeb9d8;font-weight:400}
+
+.performer-dialog .form-field input{background:#171c39;border-color:rgba(169,216,245,.3);color:#fff;margin:0}
+
+.performer-dialog .dialog-actions{position:sticky;bottom:-22px;padding:12px 0 2px;background:linear-gradient(180deg,rgba(38,43,80,0),#252a50 25%)}
+
+.performer-photo-row{display:flex;align-items:center;gap:10px;margin:4px 0 14px;flex-wrap:wrap}
+
+.performer-photo-preview{display:grid;place-items:center;width:62px;height:62px;overflow:hidden;border-radius:15px;border:1px solid rgba(169,216,245,.5);background:rgba(169,216,245,.12);color:#8bdcf7}
+
+.performer-photo-preview img{width:100%;height:100%;object-fit:cover}
+
+.performer-dialog .upload-image-button{padding:10px 12px;font-size:12px}
+
+.performer-dialog .secondary-button{padding:9px 12px;font-size:12px}
+
+/* Performer portrait editor: larger live crop viewport with touch positioning. */
+.performer-photo-editor{display:grid;grid-template-columns:124px minmax(0,1fr);align-items:start;gap:14px;margin:8px 0 18px}
+
+.performer-photo-preview{position:relative;display:grid;place-items:center;width:124px;height:124px;overflow:hidden;border-radius:20px;border:1px solid rgba(169,216,245,.62);background:rgba(169,216,245,.12);color:#8bdcf7;touch-action:none;cursor:grab}
+
+.performer-photo-preview:active{cursor:grabbing}
+
+.performer-photo-preview img{width:100%;height:100%;object-fit:cover;max-width:none;user-select:none;-webkit-user-drag:none;pointer-events:none}
+
+.performer-crop-hint{position:absolute;left:5px;right:5px;bottom:5px;padding:4px 5px;border-radius:7px;background:rgba(22,28,57,.72);color:#fff;text-align:center;font-size:9px;pointer-events:none}
+
+.performer-photo-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
+
+.performer-zoom-control{display:grid;gap:5px;flex:1 0 100%;color:#dbe6fb;font-size:11px}
+
+.performer-zoom-control input{width:100%;accent-color:#58c8f0}
+
+.performer-crop-reset{border:0;background:transparent;color:#8bdcf7;font-size:11px;padding:4px 0}
+
+.performer-dialog .performer-photo-controls .upload-image-button,.performer-dialog .performer-photo-controls .secondary-button{padding:10px 12px;font-size:12px}
+
+.performer-card .performer-edit>img{transform:scale(var(--performer-photo-zoom,1));}
+
+/* Performer contacts now follow the showcase: illustration first, contact details second. */
+.performers-strip{align-items:stretch;gap:12px;padding:3px 2px 12px}
+
+.performer-card{display:flex;flex-direction:column;align-items:stretch;gap:8px;flex:0 0 min(286px,82vw);min-height:0;padding:10px;border-radius:20px 16px 21px 17px}
+
+.performer-edit{display:flex;flex-direction:column;align-items:stretch;gap:9px;width:100%;min-height:0}
+
+.performer-illustration{display:grid;place-items:center;width:100%;height:158px;overflow:hidden;border:1px solid rgba(116,178,235,.3);border-radius:14px;background:radial-gradient(ellipse at 50% 0%,rgba(169,216,245,.24),transparent 70%),linear-gradient(145deg,#e9effa,#dce9f7 65%,#e9e8f7)}
+
+.performer-illustration>img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;transform:none!important}
+
+.performer-illustration .performer-avatar-fallback{width:100%;height:100%;border:0;border-radius:0;background:transparent}
+
+.performer-copy{display:grid;gap:3px;padding:1px 3px 2px;min-height:36px}
+
+.performer-copy b{font-size:14px;line-height:1.25}
+
+.performer-copy small{font-size:11px;line-height:1.35}
+
+.performer-card-actions{position:static;display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:5px 2px 0;border-top:1px solid rgba(92,138,207,.16)}
+
+.performer-card-actions a,.performer-card-actions button{min-height:28px;padding:4px 7px;font-size:11px}
+
+.performer-photo-editor{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin:8px 0 18px}
+
+.performer-photo-preview{width:100%;height:clamp(170px,48vw,230px);border-radius:17px;background:radial-gradient(ellipse at 50% 0%,rgba(169,216,245,.2),transparent 70%),linear-gradient(145deg,#e9effa,#dce9f7 65%,#e9e8f7)}
+
+.performer-photo-preview img{width:100%;height:100%;object-fit:contain;object-position:center;transform:none!important}
+
+.performer-photo-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+
+.performer-image-note{flex:1 0 100%;color:#b9c9e8;font-size:11px;line-height:1.4}
+
+/* Performer illustrations use a fixed 16:9 crop window, matching header crop controls. */
+.performer-illustration{position:relative;display:block;aspect-ratio:16/9;width:100%;height:auto;overflow:hidden;isolation:isolate}
+
+.performer-illustration>.crop-image{display:block;pointer-events:none;user-select:none}
+
+.performer-photo-preview{position:relative;display:block;width:100%;height:auto;aspect-ratio:16/9;overflow:hidden;touch-action:none;cursor:grab}
+
+.performer-photo-preview:active{cursor:grabbing}
+
+.performer-photo-preview>.crop-image{display:block;pointer-events:none;user-select:none}
+
+.performer-photo-controls{display:grid;grid-template-columns:1fr;gap:9px;align-content:start;min-width:0}
+
+.performer-photo-controls .personalization-control{display:grid;gap:5px;width:100%;color:#dbe6fb;font-size:11px}
+
+.performer-photo-controls .personalization-control span{display:flex;justify-content:space-between;gap:8px}
+
+.performer-photo-controls .personalization-control b{color:#8de0fa}
+
+.performer-photo-controls .personalization-control input{width:100%;accent-color:#59c8ed}
+
+.performer-photo-controls .secondary-button{justify-self:start}
+
+.performer-image-note{display:none}
+
+/* Portrait performer carousel: two vertical cards visible on a phone-width screen. */
+.performers-strip{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-padding-inline:2px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+
+.performer-card{box-sizing:border-box;flex:0 0 calc((100% - 12px)/2);min-width:0;max-width:calc((100% - 12px)/2);scroll-snap-align:start;scroll-snap-stop:always}
+
+.performer-illustration{aspect-ratio:3/4;width:100%;height:auto;min-height:0;border-radius:15px}
+
+.performer-photo-preview{aspect-ratio:3/4;width:100%;height:auto;min-height:190px;max-height:300px;border-radius:18px}
+
+.performer-photo-editor{grid-template-columns:minmax(0,1fr);gap:12px}
+
+.performer-photo-controls{display:grid;grid-template-columns:1fr;gap:9px}
+
+.performer-copy{min-height:42px}
+
+.performer-card-actions{justify-content:space-between}
+
+/* Performer cards: shift the overly pale surface to Azure's crystalline blue. */
+.performer-card{
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.48),transparent 48%),
+  linear-gradient(145deg,#d8f4ff 0%,#b9e5fa 48%,#91c9ee 100%);
+ border-color:rgba(75,169,218,.62);
+ box-shadow:0 8px 18px rgba(48,105,158,.15),inset 0 1px 0 rgba(255,255,255,.82),inset 0 -1px 0 rgba(62,135,190,.16);
+}
+
+.performer-copy small{color:#355b82}
+
+.performer-card-actions{border-top-color:rgba(48,111,164,.24)}
+
+.performer-card-actions a,.performer-card-actions button{color:#176f9e}
+
+.performer-card-actions button:last-child{color:#8c668f}
