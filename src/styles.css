@@ -1440,3 +1440,16 @@ body{
 .performer-copy{min-height:42px}
 .performer-card-actions{justify-content:space-between}
 @media(min-width:520px){.performer-card{flex-basis:190px;max-width:190px}.performer-photo-editor{grid-template-columns:minmax(0,1.2fr) minmax(160px,.8fr)}.performer-photo-preview{height:auto;min-height:0;aspect-ratio:3/4}}
+
+/* Performer cards: shift the overly pale surface to Azure's crystalline blue. */
+.performer-card{
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.48),transparent 48%),
+  linear-gradient(145deg,#d8f4ff 0%,#b9e5fa 48%,#91c9ee 100%);
+ border-color:rgba(75,169,218,.62);
+ box-shadow:0 8px 18px rgba(48,105,158,.15),inset 0 1px 0 rgba(255,255,255,.82),inset 0 -1px 0 rgba(62,135,190,.16);
+}
+.performer-copy small{color:#355b82}
+.performer-card-actions{border-top-color:rgba(48,111,164,.24)}
+.performer-card-actions a,.performer-card-actions button{color:#176f9e}
+.performer-card-actions button:last-child{color:#8c668f}
