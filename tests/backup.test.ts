@@ -189,3 +189,28 @@ test('backup validation rejects unsafe record references', () => {
     })));
   }
 });
+
+
+test('backup v3 preserves RUB transactions, finance settings and app settings', () => {
+  const appSettings = [
+    { id: 'header-config', value: JSON.stringify({ x: 50, y: 50 }) },
+    { id: 'showcase-images', value: JSON.stringify([]) },
+  ];
+  const parsed = parseBackup(backup(3, {
+    transactions: [{ ...validTransaction, currency: 'RUB' }],
+    financeSettings: [validFinanceSettings],
+    appSettings,
+  }));
+
+  assert.equal(parsed.transactions[0].currency, 'RUB');
+  assert.deepEqual(parsed.financeSettings[0], validFinanceSettings);
+  assert.deepEqual(parsed.appSettings, appSettings);
+});
+
+test('backup v3 requires appSettings and rejects non-RUB ledger entries', () => {
+  assert.throws(() => parseBackup(backup(3, { transactions: [validTransaction] })), /отсутствует раздел/);
+  assert.throws(() => parseBackup(backup(3, {
+    appSettings: [],
+    transactions: [{ ...validTransaction, currency: 'USD' }],
+  })), /только RUB/);
+});
