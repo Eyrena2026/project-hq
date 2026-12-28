@@ -60,3 +60,10 @@ test('header horizontal crop position moves the image across the live viewport',
   assert.equal(Math.abs(left.topPercent),0);
   assert.equal(Math.abs(right.topPercent),0);
 });
+
+test('pinch zoom scales relative to the gesture start and clamps to the editor range',()=>{
+  assert.equal(getPinchZoom(1.5,100,150,1,2.5),2.25);
+  assert.equal(getPinchZoom(2,100,200,1,2.5),2.5);
+  assert.equal(getPinchZoom(1.2,100,20,1,2.5),1);
+  assert.equal(getPinchZoom(1.8,0,120,1,2.5),1.8);
+});
