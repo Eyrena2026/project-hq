@@ -1,4 +1,4 @@
-import { financeTotals } from '../../lib/finance';
+import { financeTotals } from '../../lib/finance.ts';
 import type { Transaction } from '../../types';
 
 export type FinanceAccount = 'free' | 'monthly' | 'collection';
