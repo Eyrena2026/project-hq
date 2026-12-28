@@ -1450,3 +1450,5 @@ body{
 /* Header crop gestures are handled by the preview container, never by the image. */
 .azure-header-art{touch-action:none;user-select:none;overscroll-behavior:contain}
 .azure-header-art>.crop-image{pointer-events:none;user-select:none;-webkit-user-drag:none}
+
+.azure-header-composition.is-preview .brand-row{pointer-events:none}
