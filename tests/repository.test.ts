@@ -164,3 +164,50 @@ test('database schema upgrades legacy v1 data through current stores without los
   await db.appSettings.put({ id: 'migration-check', value: 'ok' });
   assert.equal((await db.appSettings.get('migration-check'))?.value, 'ok');
 });
+
+
+test('repository exports and imports v3 with RUB ledger and finance settings in one Dexie round-trip', async () => {
+  await saveRecord('transaction', {
+    title: 'RUB purchase',
+    amount: 1250,
+    currency: 'RUB',
+    type: 'expense',
+    status: 'paid',
+    category: 'Collection',
+    date: '2026-12-20',
+    comment: '',
+    account: 'collection',
+  });
+  await saveFinanceSettings({
+    id: 'main',
+    monthlyLimit: 9000,
+    collectionLimit: 5000,
+    collectionBalance: 3750,
+    monthlyBalance: 7000,
+    freeBalance: 1000,
+    financialCushion: 650,
+    currentMonth: '2026-12',
+    updatedAt: '2026-12-20T12:00:00.000Z',
+  });
+  await saveAppSetting('finance-export-check', { preserved: true });
+
+  const exported = JSON.parse(await exportBackup()) as {
+    version: number;
+    data: { transactions: Array<{ currency: string }>; financeSettings: Array<{ monthlyLimit: number }>; appSettings: Array<{ id: string }> };
+  };
+  assert.equal(exported.version, 3);
+  assert.equal(exported.data.transactions[0].currency, 'RUB');
+  assert.equal(exported.data.financeSettings[0].monthlyLimit, 9000);
+  assert.ok(exported.data.appSettings.some((setting) => setting.id === 'finance-export-check'));
+
+  await db.delete();
+  await db.open();
+  await importBackup(JSON.stringify(exported));
+
+  const restoredFinance = await getFinanceSettings();
+  assert.equal(restoredFinance?.monthlyLimit, 9000);
+  assert.equal(restoredFinance?.collectionLimit, 5000);
+  assert.equal(restoredFinance?.financialCushion, 650);
+  assert.equal((await listActive('transaction'))[0].currency, 'RUB');
+  assert.deepEqual(await getAppSetting('finance-export-check'), { preserved: true });
+});
