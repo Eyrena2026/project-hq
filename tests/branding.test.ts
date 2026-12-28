@@ -97,3 +97,24 @@ test('dark system controls remain enabled', () => {
   const css = read('src/styles.css');
   assert.ok(css.includes('color-scheme:dark'));
 });
+
+
+test('Azure illustrations stay standalone and detached edge fragments are cleaned before bundling', () => {
+  const icons = read('src/components/AzureIcon.tsx');
+  const cleaner = read('scripts/clean-azure-icons.py');
+  const workflow = read('.github/workflows/android-apk.yml');
+  assert.ok(icons.includes("waitingIcon from '../assets/azure-waiting.png'"));
+  assert.ok(icons.includes('waiting:waitingIcon'));
+  assert.ok(icons.includes('objectFit:\'contain\''));
+  assert.ok(!icons.includes('backgroundImage'));
+  assert.ok(!icons.includes('azure-library.webp'));
+  assert.ok(!icons.includes('azure-system.webp'));
+  assert.ok(cleaner.includes('"azure-waiting.png": ('));
+  assert.ok(cleaner.includes('(68, 9, 100, 17)'));
+  assert.ok(cleaner.includes('(124, 9, 162, 17)'));
+  assert.ok(cleaner.includes('pixels[x, y] = (0, 0, 0, 0)'));
+  assert.ok(!cleaner.includes('.crop('));
+  const cleanupStep = workflow.indexOf('python3 scripts/clean-azure-icons.py');
+  const buildStep = workflow.indexOf('run: npm run build');
+  assert.ok(cleanupStep >= 0 && cleanupStep < buildStep);
+});
