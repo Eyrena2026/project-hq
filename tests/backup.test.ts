@@ -196,9 +196,18 @@ test('backup validation accepts v3 app settings and keeps legacy versions compat
     { id: 'header-config', value: JSON.stringify({ image: 'data:image/png;base64,AAAA', zoom: 1.5, x: 40, y: 60 }) },
     { id: 'logo-config', value: JSON.stringify({ image: '', zoom: 1, x: 50, y: 50 }) },
     { id: 'showcase-images', value: JSON.stringify([{ id: 'cover', src: 'data:image/png;base64,AAAA', name: 'cover.png' }]) },
+    { id: 'performers', value: JSON.stringify([{
+      id: 'performer-1', name: 'Artist', role: 'Illustrator', url: 'https://example.com',
+      photo: 'data:image/png;base64,AAAA', photoX: 23.5, photoY: 71, photoZoom: 2.25,
+    }]) },
   ];
   const parsed = parseBackup(backup(3, { appSettings: settings }));
   assert.deepEqual(parsed.appSettings, settings);
+  const importedPerformers = JSON.parse(parsed.appSettings.find((setting) => setting.id === 'performers')!.value);
+  assert.deepEqual(importedPerformers[0], {
+    id: 'performer-1', name: 'Artist', role: 'Illustrator', url: 'https://example.com',
+    photo: 'data:image/png;base64,AAAA', photoX: 23.5, photoY: 71, photoZoom: 2.25,
+  });
   assert.throws(() => parseBackup(backup(3, { projects: [] })), /отсутствует раздел/);
   assert.deepEqual(parseBackup(backup(1, { projects: [] })).appSettings, []);
   assert.deepEqual(parseBackup(backup(2, { financeSettings: [validFinanceSettings] })).appSettings, []);
