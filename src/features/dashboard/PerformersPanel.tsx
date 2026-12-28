@@ -2,6 +2,7 @@ import {useEffect,useRef,useState,type PointerEvent as ReactPointerEvent} from '
 import {ExternalLink,Image as ImageIcon,Plus,Trash2,Users,X} from 'lucide-react';
 import {compressImage} from '../../lib/images';
 import {moveCropPosition} from '../../lib/image-crop';
+import './PerformersPanel.css';
 import {CropImage} from '../personalization/HeaderComposition';
 import type {Performer} from '../../types';
 
@@ -15,10 +16,36 @@ export function PerformersPanel({performers,loaded,onSave}:{performers:Performer
  const [opened,setOpened]=useState(false);
  const [busy,setBusy]=useState(false);
  const [error,setError]=useState('');
- const cropDragState=useRef<{pointerId:number;startX:number;startY:number;originX:number;originY:number}|null>(null);
- const beginCropDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{if(!draft.photo)return;event.preventDefault();cropDragState.current={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,originX:draft.photoX,originY:draft.photoY};try{event.currentTarget.setPointerCapture(event.pointerId)}catch{/* Pointer capture is best-effort; the crop gesture remains active on the preview. */}};
- const moveCropDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{const drag=cropDragState.current;if(!drag||drag.pointerId!==event.pointerId)return;event.preventDefault();const viewport=event.currentTarget;const image=viewport.querySelector<HTMLImageElement>('.crop-image');if(!image)return;const imageRect=image.getBoundingClientRect();const viewportRect=viewport.getBoundingClientRect();const overflowX=Math.max(0,imageRect.width-viewportRect.width),overflowY=Math.max(0,imageRect.height-viewportRect.height);const deltaX=event.clientX-drag.startX,deltaY=event.clientY-drag.startY;const x=moveCropPosition(drag.originX,deltaX,overflowX),y=moveCropPosition(drag.originY,deltaY,overflowY);setDraft(current=>({...current,photoX:x,photoY:y}))};
- const endCropDrag=(event:ReactPointerEvent<HTMLDivElement>)=>{if(cropDragState.current?.pointerId===event.pointerId)cropDragState.current=null};
+ const activePointers=useRef(new Map<number,{x:number;y:number}>());
+ const gestureStart=useRef<{mode:'drag'|'pinch';x:number;y:number;originX:number;originY:number;zoom:number;distance:number}|null>(null);
+ const pointerDistance=(points:Map<number,{x:number;y:number}>)=>{const values=[...points.values()];if(values.length<2)return 0;return Math.hypot(values[0].x-values[1].x,values[0].y-values[1].y)};
+ const beginCropGesture=(event:ReactPointerEvent<HTMLDivElement>)=>{
+  if(!draft.photo)return;event.preventDefault();
+  try{event.currentTarget.setPointerCapture(event.pointerId)}catch{/* Capture may be unavailable in embedded webviews. */}
+  activePointers.current.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  if(activePointers.current.size>=2){gestureStart.current={mode:'pinch',x:0,y:0,originX:draft.photoX,originY:draft.photoY,zoom:draft.photoZoom,distance:pointerDistance(activePointers.current)}}
+  else gestureStart.current={mode:'drag',x:event.clientX,y:event.clientY,originX:draft.photoX,originY:draft.photoY,zoom:draft.photoZoom,distance:0};
+ };
+ const moveCropGesture=(event:ReactPointerEvent<HTMLDivElement>)=>{
+  if(!activePointers.current.has(event.pointerId))return;event.preventDefault();
+  activePointers.current.set(event.pointerId,{x:event.clientX,y:event.clientY});
+  const start=gestureStart.current;if(!start)return;
+  if(activePointers.current.size>=2){
+   const distance=pointerDistance(activePointers.current);if(start.distance>0&&distance>0){const zoom=Math.max(1,Math.min(3,start.zoom*distance/start.distance));setDraft(current=>({...current,photoZoom:zoom}))}
+   return;
+  }
+  const image=event.currentTarget.querySelector<HTMLImageElement>('.crop-image');if(!image)return;
+  const imageRect=image.getBoundingClientRect(),viewportRect=event.currentTarget.getBoundingClientRect();
+  const x=moveCropPosition(start.originX,event.clientX-start.x,Math.max(0,imageRect.width-viewportRect.width));
+  const y=moveCropPosition(start.originY,event.clientY-start.y,Math.max(0,imageRect.height-viewportRect.height));
+  setDraft(current=>({...current,photoX:x,photoY:y}));
+ };
+ const endCropGesture=(event:ReactPointerEvent<HTMLDivElement>)=>{
+  activePointers.current.delete(event.pointerId);
+  if(activePointers.current.size===0){gestureStart.current=null;return}
+  const remaining=activePointers.current.values().next().value as {x:number;y:number}|undefined;
+  if(remaining)gestureStart.current={mode:'drag',x:remaining.x,y:remaining.y,originX:draft.photoX,originY:draft.photoY,zoom:draft.photoZoom,distance:0};
+ };
  useEffect(()=>setItems(performers),[performers]);
  const beginAdd=()=>{setDraft(emptyDraft);setEditingId(null);setError('');setOpened(true)};
  const beginEdit=(item:Performer)=>{setDraft({name:item.name,role:item.role,url:item.url,photo:item.photo,photoX:item.photoX??50,photoY:item.photoY??50,photoZoom:item.photoZoom??1});setEditingId(item.id);setError('');setOpened(true)};
@@ -43,7 +70,19 @@ export function PerformersPanel({performers,loaded,onSave}:{performers:Performer
   </article>)}</div>:<div className="performers-empty"><Users size={22}/><span>Добавь исполнителей, художников или полезные ресурсы.</span></div>}
   {opened&&<div className="dialog-backdrop performer-dialog-backdrop" onMouseDown={()=>{if(!busy)setOpened(false)}}><section className="dialog performer-dialog" role="dialog" aria-modal="true" aria-labelledby="performer-dialog-title" onMouseDown={e=>e.stopPropagation()}>
    <div className="dialog-heading"><div><div className="eyebrow">{editingId?'Редактирование':'Новый контакт'}</div><h2 id="performer-dialog-title">{editingId?'Изменить исполнителя':'Добавить исполнителя'}</h2></div><button type="button" className="icon-button" onClick={()=>setOpened(false)} disabled={busy} aria-label="Закрыть"><X/></button></div>
-   <div className="performer-photo-editor"><div className="performer-photo-preview is-draggable" onPointerDown={beginCropDrag} onPointerMove={moveCropDrag} onPointerUp={endCropDrag} onPointerCancel={endCropDrag}>{draft.photo?<CropImage key={draft.photo} src={draft.photo} x={draft.photoX} y={draft.photoY} zoom={draft.photoZoom} viewportAspect={3/4}/>:<ImageIcon size={34}/>}</div><div className="performer-photo-controls"><label className="upload-image-button">{draft.photo?'Заменить иллюстрацию':'Добавить иллюстрацию'}<input type="file" accept="image/*" hidden disabled={busy} onChange={e=>{void choosePhoto(e.target.files?.[0]);e.currentTarget.value=''}}/></label>{draft.photo&&<><label className="personalization-control"><span>Масштаб <b>{draft.photoZoom.toFixed(2)}×</b></span><input type="range" min="1" max="3" step="0.05" value={draft.photoZoom} onChange={e=>setDraft(p=>({...p,photoZoom:Number(e.target.value)}))}/></label><label className="personalization-control"><span>Положение по горизонтали <b>{draft.photoX}%</b></span><input type="range" min="0" max="100" value={draft.photoX} onChange={e=>setDraft(p=>({...p,photoX:Number(e.target.value)}))}/></label><label className="personalization-control"><span>Положение по вертикали <b>{draft.photoY}%</b></span><input type="range" min="0" max="100" value={draft.photoY} onChange={e=>setDraft(p=>({...p,photoY:Number(e.target.value)}))}/></label><button type="button" className="secondary-button" onClick={()=>setDraft(p=>({...p,photoX:50,photoY:50,photoZoom:1}))}>Сбросить кадрирование</button><button type="button" className="secondary-button" onClick={()=>setDraft(p=>({...p,photo:undefined,photoX:50,photoY:50,photoZoom:1}))}>Убрать</button></>}</div></div>
+   <div className="performer-photo-editor performer-photo-editor-compact">
+    <div className="performer-photo-preview performer-photo-preview-large" onPointerDown={beginCropGesture} onPointerMove={moveCropGesture} onPointerUp={endCropGesture} onPointerCancel={endCropGesture} onLostPointerCapture={endCropGesture}>
+     {draft.photo?<CropImage key={draft.photo} src={draft.photo} x={draft.photoX} y={draft.photoY} zoom={draft.photoZoom} viewportAspect={3/4}/>:<ImageIcon size={34}/>}
+     {draft.photo&&<span className="performer-crop-hint">Перетаскивай фото · щипок — масштаб</span>}
+    </div>
+    <div className="performer-photo-controls performer-photo-controls-compact">
+     <label className="upload-image-button">{draft.photo?'Заменить фото':'Добавить фото'}<input type="file" accept="image/*" hidden disabled={busy} onChange={e=>{void choosePhoto(e.target.files?.[0]);e.currentTarget.value=''}}/></label>
+     {draft.photo&&<>
+      <label className="performer-zoom-control"><span>Масштаб <b>{draft.photoZoom.toFixed(2)}×</b></span><input type="range" min="1" max="3" step="0.01" value={draft.photoZoom} onChange={e=>setDraft(p=>({...p,photoZoom:Number(e.target.value)}))}/></label>
+      <div className="performer-crop-actions"><button type="button" className="performer-crop-reset" onClick={()=>setDraft(p=>({...p,photoX:50,photoY:50,photoZoom:1}))}>Сбросить кадр</button><button type="button" className="performer-crop-reset" onClick={()=>setDraft(p=>({...p,photo:undefined,photoX:50,photoY:50,photoZoom:1}))}>Убрать фото</button></div>
+     </>}
+    </div>
+   </div>
    <label className="form-field"><span>Имя или название контакта</span><input autoFocus maxLength={80} value={draft.name} onChange={e=>setDraft(p=>({...p,name:e.target.value}))} placeholder="Например, Фуфа"/></label>
    <label className="form-field"><span>Роль или примечание <small>Необязательно</small></span><input maxLength={120} value={draft.role} onChange={e=>setDraft(p=>({...p,role:e.target.value}))} placeholder="Художник, мастер, магазин…"/></label>
    <label className="form-field"><span>Ссылка на ресурс или Telegram</span><input type="url" value={draft.url} onChange={e=>setDraft(p=>({...p,url:e.target.value}))} placeholder="@username или https://example.com"/></label>
