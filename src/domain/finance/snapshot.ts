@@ -1,5 +1,5 @@
 import type { Transaction } from '../../types';
-import { financeTotals } from '../../lib/finance';
+import { financeTotals } from '../../lib/finance.ts';
 
 export interface FinanceSnapshotInput {
   transactions: Transaction[];
