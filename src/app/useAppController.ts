@@ -310,12 +310,12 @@ export function useAppController(){
   const contacts=performers.slice(0,3).map(person=>({name:person.name,role:person.role,url:person.url}));
   const projectGroups={shopping:activeProjects.filter(p=>p.folder==='shopping').slice(0,4).map(p=>({title:p.title})),creative:activeProjects.filter(p=>p.folder==='creative').slice(0,4).map(p=>({title:p.title})),comfort:activeProjects.filter(p=>p.folder==='comfort').slice(0,4).map(p=>({title:p.title}))};
   const monthStart=new Date(current.getFullYear(),current.getMonth(),1);
-  const calendar=Array.from({length:7},(_,i)=>{const date=new Date(monthStart.getFullYear(),monthStart.getMonth(),i+1);const key=date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');const rows=openTaskRows.filter(task=>task.dueDate===key);return {date:date.toLocaleDateString('ru-RU',{day:'numeric',weekday:'short'}),tasks:rows.length?rows.map(task=>task.title).slice(0,2).join(', '):'Нет задач'};});
+  const calendar=Array.from({length:7},(_,i)=>{const date=new Date(current.getFullYear(),current.getMonth(),current.getDate()+i);const key=date.getFullYear()+'-'+String(date.getMonth()+1).padStart(2,'0')+'-'+String(date.getDate()).padStart(2,'0');const rows=openTaskRows.filter(task=>task.dueDate===key);return {date:date.toLocaleDateString('ru-RU',{day:'numeric',weekday:'short'}),tasks:rows.length?rows.map(task=>task.title).slice(0,2).join(', '):'Нет задач'};});
   const snapshot={total:money(finance.total),monthly:money(finance.monthly),collection:money(finance.collection),showcase,contacts,calendar,calendar_month:current.toLocaleDateString('ru-RU',{month:'long',year:'numeric'}),...projectGroups};
   void WidgetSnapshot.updateSnapshot({snapshot:JSON.stringify(snapshot)}).catch(error=>{
    console.warn('Unable to refresh Android home-screen widget',error);
   });
- },[data,budgetLimits.monthly,financialCushion,loading,loadError]);
+ },[data,budgetLimits.monthly,financialCushion,showcaseImages,performers,loading,loadError]);
 
  return {page,setPage,data,loading,loadError,refresh,search,setSearch,dialog,setDialog,toast,selectedProjectId,selectedTaskId,selectedIdeaId,selectedWaitingId,taskReturnPage,detailReturnPage,budgetLimits,setBudgetLimits,financialCushion,setFinancialCushion,headerConfig,logoConfig,showcaseImages,performers,performersLoaded,personalizationLoaded,saveHeaderConfig,saveLogoConfig,saveShowcaseImages,savePerformers,add,edit,openProject,afterSave,saveProjectShowcase,remove,restore,exportData,importData,openTasks,late,kind,openTask,openIdea,openWaiting};
 }
