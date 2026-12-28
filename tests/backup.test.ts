@@ -195,6 +195,10 @@ test('backup v3 preserves RUB transactions, finance settings and app settings', 
   const appSettings = [
     { id: 'header-config', value: JSON.stringify({ x: 50, y: 50 }) },
     { id: 'showcase-images', value: JSON.stringify([]) },
+    { id: 'performers', value: JSON.stringify([{
+      id: 'performer-1', name: 'Artist', role: 'Illustrator', url: 'https://example.com',
+      photo: 'data:image/png;base64,AAAA', photoX: 23.5, photoY: 71, photoZoom: 2.25,
+    }]) },
   ];
   const parsed = parseBackup(backup(3, {
     transactions: [{ ...validTransaction, currency: 'RUB' }],
@@ -205,6 +209,11 @@ test('backup v3 preserves RUB transactions, finance settings and app settings', 
   assert.equal(parsed.transactions[0].currency, 'RUB');
   assert.deepEqual(parsed.financeSettings[0], validFinanceSettings);
   assert.deepEqual(parsed.appSettings, appSettings);
+  const importedPerformers = JSON.parse(parsed.appSettings.find((setting) => setting.id === 'performers')!.value);
+  assert.deepEqual(importedPerformers[0], {
+    id: 'performer-1', name: 'Artist', role: 'Illustrator', url: 'https://example.com',
+    photo: 'data:image/png;base64,AAAA', photoX: 23.5, photoY: 71, photoZoom: 2.25,
+  });
 });
 
 test('backup v3 requires appSettings and rejects non-RUB ledger entries', () => {
