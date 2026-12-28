@@ -1,8 +1,10 @@
 import {useCallback,useEffect,useRef,useState} from 'react';
+import {Capacitor,registerPlugin} from '@capacitor/core';
 import {saveBackupFile,readLastBackupExportStatus} from '../lib/backup-export';
 import {exportBackup,importBackup,listActive,listDeleted,restoreRecord,saveRecord,softDelete,getFinanceSettings,saveFinanceSettings,getAppSetting,saveAppSetting,now} from '../lib/repository';
 import {isPast} from '../lib/format';
 import {financeTotals} from '../lib/finance';
+import {money} from '../lib/format';
 import {normalizeBudgetLimits,normalizeFinancialCushion} from '../lib/finance-settings';
 import {readLegacyHeaderConfig,defaultHeaderConfig,defaultLogoConfig,normalizeHeaderConfig,normalizeLogoConfig} from '../features/personalization/model';
 import {MAX_SHOWCASE_IMAGES} from '../lib/image-limits';
@@ -10,6 +12,7 @@ import {pageKinds,type AppPage} from './navigation';
 import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction,FinanceSettings,ShowcaseImage,Performer} from '../types';
 
 const errorMessage=(error:unknown,fallback:string)=>error instanceof Error?error.message:fallback;
+const WidgetSnapshot=registerPlugin<{updateSnapshot(options:{snapshot:string}):Promise<{updated:boolean;widgets:number}>}>('WidgetSnapshot');
 
 function normalizeShowcaseImages(value:unknown):ShowcaseImage[]{
  if(!Array.isArray(value))return [];
@@ -291,5 +294,33 @@ export function useAppController(){
  const openTasks=data.tasks.filter(t=>t.status!=='done').length;
  const late=data.waiting.filter(w=>w.status!=='done'&&w.status!=='cancelled'&&isPast(w.nextCheckAt)).length;
  const kind=pageKinds[page];
+ useEffect(()=>{
+  if(Capacitor.getPlatform()!=='android'||loading||loadError)return;
+  const current=new Date();
+  const monthKey=current.getFullYear()+'-'+String(current.getMonth()+1).padStart(2,'0');
+  const finance=financeTotals(data.transactions,monthKey,budgetLimits.monthly);
+  const activeProjects=data.projects.filter(project=>project.status!=='completed'&&project.status!=='archived');
+  const openTaskRows=data.tasks.filter(task=>task.status!=='done');
+  const lateWaiting=data.waiting.filter(item=>item.status!=='done'&&item.status!=='cancelled'&&isPast(item.nextCheckAt));
+  const upcoming=openTaskRows.filter(task=>task.dueDate).sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).slice(0,3).map(task=>({
+   title:task.title,
+   date:task.dueDate?new Date(task.dueDate+'T00:00:00').toLocaleDateString('ru-RU',{day:'numeric',month:'short'}):''
+  }));
+  const snapshot={
+   projects:String(activeProjects.length),
+   tasks:String(openTaskRows.length),
+   ideas:String(data.ideas.length),
+   waiting:String(lateWaiting.length),
+   total:money(finance.total),
+   monthly:money(finance.monthly),
+   collection:money(finance.collection),
+   cushion:money(financialCushion),
+   upcoming
+  };
+  void WidgetSnapshot.updateSnapshot({snapshot:JSON.stringify(snapshot)}).catch(error=>{
+   console.warn('Unable to refresh Android home-screen widget',error);
+  });
+ },[data,budgetLimits.monthly,financialCushion,loading,loadError]);
+
  return {page,setPage,data,loading,loadError,refresh,search,setSearch,dialog,setDialog,toast,selectedProjectId,selectedTaskId,selectedIdeaId,selectedWaitingId,taskReturnPage,detailReturnPage,budgetLimits,setBudgetLimits,financialCushion,setFinancialCushion,headerConfig,logoConfig,showcaseImages,performers,performersLoaded,personalizationLoaded,saveHeaderConfig,saveLogoConfig,saveShowcaseImages,savePerformers,add,edit,openProject,afterSave,saveProjectShowcase,remove,restore,exportData,importData,openTasks,late,kind,openTask,openIdea,openWaiting};
 }
