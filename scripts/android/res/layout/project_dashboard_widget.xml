@@ -1,116 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/widget_root"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="14dp"
-    android:background="@drawable/project_dashboard_widget_bg">
-
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="center_vertical"
-        android:orientation="horizontal">
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="HORNYS AZURE MANAGER"
-            android:textColor="#91DFFA"
-            android:textSize="14sp"
-            android:textStyle="bold" />
-        <TextView
-            android:id="@+id/widget_updated"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="Обзор"
-            android:textColor="#C7D5F2"
-            android:textSize="10sp" />
-    </LinearLayout>
-
-    <GridLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:columnCount="2"
-        android:rowCount="2"
-        android:useDefaultMargins="true"
-        android:layout_marginTop="8dp">
-        <LinearLayout style="@style/WidgetMetricTile">
-            <TextView style="@style/WidgetMetricValue" android:id="@+id/widget_projects" android:text="—" />
-            <TextView style="@style/WidgetMetricLabel" android:text="Активные проекты" />
-        </LinearLayout>
-        <LinearLayout style="@style/WidgetMetricTile">
-            <TextView style="@style/WidgetMetricValue" android:id="@+id/widget_tasks" android:text="—" />
-            <TextView style="@style/WidgetMetricLabel" android:text="Открытые задачи" />
-        </LinearLayout>
-        <LinearLayout style="@style/WidgetMetricTile">
-            <TextView style="@style/WidgetMetricValue" android:id="@+id/widget_ideas" android:text="—" />
-            <TextView style="@style/WidgetMetricLabel" android:text="Идеи" />
-        </LinearLayout>
-        <LinearLayout style="@style/WidgetMetricTile">
-            <TextView style="@style/WidgetMetricValue" android:id="@+id/widget_waiting" android:text="—" />
-            <TextView style="@style/WidgetMetricLabel" android:text="Проверить ожидания" />
-        </LinearLayout>
-    </GridLayout>
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:text="ФИНАНСЫ · RUB"
-        android:textColor="#91DFFA"
-        android:textSize="11sp"
-        android:textStyle="bold" />
-
-    <GridLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:columnCount="2"
-        android:rowCount="2"
-        android:useDefaultMargins="true">
-        <LinearLayout style="@style/WidgetFinanceTile">
-            <TextView style="@style/WidgetFinanceValue" android:id="@+id/widget_total" android:text="—" />
-            <TextView style="@style/WidgetFinanceLabel" android:text="Общий остаток" />
-        </LinearLayout>
-        <LinearLayout style="@style/WidgetFinanceTile">
-            <TextView style="@style/WidgetFinanceValue" android:id="@+id/widget_monthly" android:text="—" />
-            <TextView style="@style/WidgetFinanceLabel" android:text="Месячный остаток" />
-        </LinearLayout>
-        <LinearLayout style="@style/WidgetFinanceTile" android:background="#3B294A">
-            <TextView style="@style/WidgetFinanceValue" android:id="@+id/widget_collection" android:text="—" android:textColor="#F0B8E8" />
-            <TextView style="@style/WidgetFinanceLabel" android:text="Бюджет коллекции" />
-        </LinearLayout>
-        <LinearLayout style="@style/WidgetFinanceTile">
-            <TextView style="@style/WidgetFinanceValue" android:id="@+id/widget_cushion" android:text="—" />
-            <TextView style="@style/WidgetFinanceLabel" android:text="Финансовая подушка" />
-        </LinearLayout>
-    </GridLayout>
-
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="7dp"
-        android:text="БЛИЖАЙШИЕ ЗАДАЧИ"
-        android:textColor="#91DFFA"
-        android:textSize="11sp"
-        android:textStyle="bold" />
-    <TextView
-        android:id="@+id/widget_upcoming"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:gravity="top"
-        android:paddingTop="5dp"
-        android:text="Открой приложение, чтобы обновить обзор"
-        android:textColor="#EEF3FF"
-        android:textSize="12sp"
-        android:lineSpacingExtra="3dp" />
-    <TextView
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:gravity="end"
-        android:text="Нажми, чтобы открыть Project HQ  ›"
-        android:textColor="#91DFFA"
-        android:textSize="10sp" />
-</LinearLayout>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/widget_root" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@drawable/project_dashboard_widget_bg" android:padding="12dp"><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="HORNYS AZURE · PROJECT HQ" android:textColor="#91DFFA" android:textStyle="bold" android:textSize="14sp" android:paddingBottom="8dp"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:background="#252D50" android:padding="8dp"><ImageView android:id="@+id/widget_showcase_image" android:layout_width="112dp" android:layout_height="104dp" android:scaleType="centerCrop" android:src="@android:drawable/ic_menu_gallery"/><LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:orientation="vertical" android:paddingStart="10dp"><TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ВИТРИНА" android:textColor="#91DFFA" android:textStyle="bold" android:textSize="11sp"/><TextView android:id="@+id/widget_showcase_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="Пока пусто" android:textColor="#EEF3FF" android:textSize="13sp" android:maxLines="2"/><LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal"><TextView android:id="@+id/widget_showcase_prev" android:layout_width="42dp" android:layout_height="38dp" android:gravity="center" android:text="‹" android:textColor="#91DFFA" android:textSize="26sp"/><TextView android:id="@+id/widget_showcase_next" android:layout_width="42dp" android:layout_height="38dp" android:gravity="center" android:text="›" android:textColor="#91DFFA" android:textSize="26sp"/></LinearLayout></LinearLayout></LinearLayout>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="КОНТАКТЫ" android:textColor="#91DFFA" android:textStyle="bold" android:textSize="11sp" android:paddingTop="10dp" android:paddingBottom="4dp"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="#252D50" android:padding="8dp"><TextView android:id="@+id/widget_contact_1" style="@style/WidgetHomeRow" android:text="Контакт 1"/><TextView android:id="@+id/widget_contact_2" style="@style/WidgetHomeRow" android:text="Контакт 2"/><TextView android:id="@+id/widget_contact_3" style="@style/WidgetHomeRow" android:text="Контакт 3"/></LinearLayout>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="БЮДЖЕТ · RUB" android:textColor="#91DFFA" android:textStyle="bold" android:textSize="11sp" android:paddingTop="10dp" android:paddingBottom="4dp"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="#252D50" android:padding="9dp"><TextView android:id="@+id/widget_budget_monthly" style="@style/WidgetHomeRow" android:text="Месяц · —"/><TextView android:id="@+id/widget_budget_total" style="@style/WidgetHomeRow" android:text="Общий · —"/><TextView android:id="@+id/widget_budget_collection" style="@style/WidgetHomeRow" android:text="Коллекция · —" android:textColor="#F0B8E8"/></LinearLayout>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="КАЛЕНДАРЬ" android:textColor="#91DFFA" android:textStyle="bold" android:textSize="11sp" android:paddingTop="10dp" android:paddingBottom="4dp"/><TextView android:id="@+id/widget_calendar" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="#252D50" android:padding="10dp" android:text="Открыть календарь" android:textColor="#EEF3FF" android:textSize="12sp"/>
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="ПРОЕКТЫ" android:textColor="#91DFFA" android:textStyle="bold" android:textSize="11sp" android:paddingTop="10dp" android:paddingBottom="4dp"/>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="#252D50" android:padding="8dp"><TextView android:id="@+id/widget_projects_shopping" style="@style/WidgetHomeRow" android:text="Покупки · 0"/><TextView android:id="@+id/widget_projects_creative" style="@style/WidgetHomeRow" android:text="Творчество · 0"/><TextView android:id="@+id/widget_projects_comfort" style="@style/WidgetHomeRow" android:text="Комфорт · 0"/></LinearLayout>
+<TextView android:id="@+id/widget_updated" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="end" android:text="Обновляется при запуске приложения" android:textColor="#9EABC9" android:textSize="9sp" android:paddingTop="6dp"/></LinearLayout></ScrollView>
