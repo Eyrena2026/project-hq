@@ -169,6 +169,7 @@ function validatePreorders(value: unknown): Preorder[] {
       if (typeof row[field] !== 'number' || !Number.isFinite(row[field]) || row[field] < 0) throw new Error(`Сумма «${field}» предзаказа ${index + 1} некорректна.`);
     }
     if ((row.paidAmount as number) > (row.totalAmount as number)) throw new Error(`Оплата предзаказа ${index + 1} превышает его полную стоимость.`);
+    if (row.status === 'completed' && (row.paidAmount as number) < (row.totalAmount as number)) throw new Error(`Предзаказ ${index + 1} отмечен оплаченным до полной оплаты.`);
     if (!['future', 'available', 'active'].includes(String(row.layer))) throw new Error(`Слой предзаказа ${index + 1} неизвестен.`);
     if (!['open', 'completed', 'cancelled'].includes(String(row.status))) throw new Error(`Статус предзаказа ${index + 1} неизвестен.`);
     if (row.expectedPaymentMonth !== undefined && (typeof row.expectedPaymentMonth !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(row.expectedPaymentMonth))) throw new Error(`Месяц доплаты предзаказа ${index + 1} некорректен.`);
