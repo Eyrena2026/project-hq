@@ -13,7 +13,6 @@ import {buildCalendarGrid,calendarMonthLabel,isCalendarDate,shiftCalendarMonth} 
 
 type Scope='life'|'collection';
 type Props={records:Transaction[];budgetLimits:{monthly:number;collection:number};financialCushion:number;initialScope:Scope;onAdd:()=>void;onAddCollectionTopUp:()=>void;onEdit:(r:Transaction)=>void;onSaved:()=>void|Promise<void>;onBudgetChange:(v:{monthly:number;collection:number})=>void;onRegisterBackHandler:(handler:()=>boolean)=>()=>void};
-const monthLabel=(value:string)=>{const [year,month]=value.split('-').map(Number);return new Date(year,month-1,1).toLocaleDateString('ru-RU',{month:'long',year:'numeric'});};
 export function FinanceV2Page({records,budgetLimits,financialCushion,initialScope,onAdd,onAddCollectionTopUp,onEdit,onSaved,onRegisterBackHandler}:Props){
  const scope=initialScope;
  const [stored,setStored]=useState<{balanceCheckpoints:BalanceCheckpoint[];expectedIncome:ExpectedIncome[];preorders:Preorder[];settings?:FinanceV2Settings}>({balanceCheckpoints:[],expectedIncome:[],preorders:[]});
@@ -62,7 +61,6 @@ export function FinanceV2Page({records,budgetLimits,financialCushion,initialScop
  const plannedPreorderDates=new Set(stored.preorders.map(item=>item.plannedDate||(item.expectedPaymentMonth?item.expectedPaymentMonth+'-01':'')).filter(Boolean));
  const selectedDatePayments=stored.preorders.flatMap(item=>(item.scheduledPayments||[]).filter(payment=>payment.date===selectedCalendarDate).map(payment=>({item,payment})));
  const selectedDatePreorders=stored.preorders.filter(item=>(item.plannedDate||(item.expectedPaymentMonth?item.expectedPaymentMonth+'-01':''))===selectedCalendarDate);
- const reserve=snapshot.actual.life.reserveTarget;
  const reserve=snapshot.actual.life.reserveTarget;
  const visibleRecords=useMemo(()=>{const ids=new Set(adaptLegacyTransactions(records).filter(operation=>operation.kind==='transfer'?operation.from===scope||operation.to===scope:operation.scope===scope).map(operation=>operation.id.slice(7)));return records.filter(record=>record.status==='paid'&&ids.has(record.id)).sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10)},[records,scope]);
  return <div className="finance-v2-page"><Heading eyebrow="Финансы" title={scope==='life'?'Жизнь':'Коллекция'} description={scope==='life'?'Баланс, свободная сумма и ожидаемые поступления.':'Фонд коллекции, предзаказы и календарь доплат.'}/>
