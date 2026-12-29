@@ -3,6 +3,7 @@ import { parseBackup } from './backup-validation.ts';
 import type { EntityTable } from 'dexie';
 import type { BaseRecord, EntityKind, EntityMap, FinanceSettings, Transaction } from '../types';
 import type { BalanceCheckpoint, ExpectedIncome, FinanceV2Settings, Preorder } from '../domain/finance-v2/types';
+import { normalizeBalanceCheckpoints } from '../domain/finance-v2/engine/checkpoint.ts';
 import { createExpectedIncomeReceiptOperation } from '../domain/finance-v2/engine/expected-income.ts';
 import { createPreorderPaymentOperation, createPreorderRefundOperation, preorderRemainingAmount } from '../domain/finance-v2/engine/preorder.ts';
 
@@ -113,17 +114,33 @@ export interface FinanceV2StoredData {
 }
 
 export async function getFinanceV2Data(): Promise<FinanceV2StoredData> {
-  const [balanceCheckpoints, expectedIncome, preorders, settings] = await Promise.all([
+  const [checkpointRows, expectedIncome, preorders, settings] = await Promise.all([
     db.balanceCheckpoints.toArray(),
     db.expectedIncome.toArray(),
     db.preorders.toArray(),
     db.financeV2Settings.get('main'),
   ]);
-  return { balanceCheckpoints, expectedIncome, preorders, settings };
+  return {
+    balanceCheckpoints: normalizeBalanceCheckpoints(checkpointRows),
+    expectedIncome,
+    preorders,
+    settings,
+  };
 }
 
 export async function saveBalanceCheckpoint(value: BalanceCheckpoint): Promise<void> {
-  await db.balanceCheckpoints.put(value);
+  const [checkpoint] = normalizeBalanceCheckpoints([value]);
+  if (!checkpoint) throw new Error('Не удалось сохранить сверку: проверь контур, дату и числовые значения.');
+
+  await db.transaction('rw', db.balanceCheckpoints, async () => {
+    const sameScope = await db.balanceCheckpoints.where('scope').equals(checkpoint.scope).toArray();
+    const existing = sameScope.find(row => row.date === checkpoint.date);
+    await db.balanceCheckpoints.put({
+      ...checkpoint,
+      // One checkpoint per contour/day. Re-saving that day updates rather than poisoning reads.
+      id: existing?.id ?? checkpoint.id,
+    });
+  });
 }
 
 export async function saveExpectedIncome(value: ExpectedIncome): Promise<void> {
