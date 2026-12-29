@@ -11,7 +11,7 @@ export const statuses:Record<EntityKind,[string,string][]>={
  transaction:[['planned','Запланировано'],['paid','Оплачено'],['cancelled','Отменено']]
 };
 export const priorities:[string,string][]=[['low','Низкий'],['normal','Обычный'],['high','Высокий'],['critical','Критический']];
-export const types:[string,string][]=[['plannedExpense','Плановый расход'],['expense','Расход'],['income','Доход'],['transfer','Перевод'],['refund','Возврат']];
+export const types:[string,string][]=[['plannedExpense','Плановый расход'],['expense','Расход'],['income','Доход'],['sideIncome','Халтура'],['transfer','Перевод'],['refund','Возврат']];
 
 export function formDefaults(kind:EntityKind,record?:AnyRecord):FormValues{
  const project=record&&'progressMode' in record?record:undefined;

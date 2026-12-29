@@ -54,7 +54,7 @@ export function financeTotals(
         : 'monthly';
     const account = (t.account || legacyAccount) as BudgetAccount;
 
-    if (t.type === 'income') {
+    if (t.type === 'income' || t.type === 'sideIncome') {
       free += amount;
       total += amount;
     } else if (t.type === 'refund') {

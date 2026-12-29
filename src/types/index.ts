@@ -3,7 +3,7 @@ export type Priority = 'low' | 'normal' | 'high' | 'critical';
 export type TaskStatus = 'todo' | 'inProgress' | 'waiting' | 'deferred' | 'done';
 export type IdeaStatus = 'new' | 'review' | 'promising' | 'converted' | 'rejected';
 export type WaitingStatus = 'waiting' | 'replied' | 'remind' | 'overdue' | 'done' | 'cancelled';
-export type TransactionType = 'plannedExpense' | 'expense' | 'income' | 'reserve' | 'refund' | 'transfer';
+export type TransactionType = 'plannedExpense' | 'expense' | 'income' | 'sideIncome' | 'reserve' | 'refund' | 'transfer';
 export type TransactionStatus = 'planned' | 'paid' | 'cancelled';
 
 export interface ReferenceLink { id: string; label: string; url: string }
