@@ -1584,3 +1584,7 @@ body{
 .budget-section .gauge-amount{color:#293451}
 .budget-section .gauge-amount span,.budget-section .gauge-detail{color:#727d98}
 @media(max-width:420px){.finance-v2-page .finance-v2-hero-actions button{flex:1}}
+
+.finance-v2-page .subtle-note{color:#747b97}
+.finance-v2-page .finance-v2-warning{color:#a95b78!important}
+.budget-small-grid.single{grid-template-columns:1fr}
