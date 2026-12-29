@@ -143,7 +143,10 @@ test('Finance V2 exposes separate Life and Collection budget editors and keeps r
   const finance=read('src/features/finance/FinanceV2Page.tsx');
   const app=read('src/App.tsx');
   const dashboard=read('src/features/dashboard/Dashboard.tsx');
-  assert.ok(finance.includes('Настроить бюджет'));
+  assert.ok(!finance.includes('Настроить бюджет'));
+  assert.ok(finance.includes('Настроить</button>'));
+  assert.ok(finance.includes('finance-v2-life-meter'));
+  assert.ok(finance.includes('finance-v2-hero collection'));
   assert.ok(finance.includes('Целевой бюджет Коллекции'));
   assert.ok(finance.includes('Оклад / зарплата, ₽'));
   assert.ok(finance.includes('Цель подушки настраивается отдельно'));
