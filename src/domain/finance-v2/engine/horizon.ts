@@ -14,8 +14,9 @@ export function calculateHorizon(
   input: FinanceV2HorizonInput,
   actualCollectionBalance: number,
   actualLifeBalance = 0,
+  actualLifeAvailable = actualLifeBalance,
 ): FinanceV2Horizon {
-  if (!Number.isFinite(actualCollectionBalance) || !Number.isFinite(actualLifeBalance)) {
+  if (!Number.isFinite(actualCollectionBalance) || !Number.isFinite(actualLifeBalance) || !Number.isFinite(actualLifeAvailable)) {
     throw new Error('Фактический баланс Коллекции для прогноза должен быть конечным числом.');
   }
 
@@ -28,7 +29,7 @@ export function calculateHorizon(
     .reduce((sum, item) => sum + item.remainingAmount, 0);
 
   return {
-    life: { projectedBalance: actualLifeBalance + expectedIncomeTotal },
+    life: { projectedBalance: actualLifeAvailable + expectedIncomeTotal },
     expectedIncome: {
       items: expectedIncome,
       total: expectedIncomeTotal,
