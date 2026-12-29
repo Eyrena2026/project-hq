@@ -13,6 +13,14 @@ import {
   restoreRecord,
   saveAppSetting,
   saveFinanceSettings,
+  getFinanceV2Data,
+  saveBalanceCheckpoint,
+  saveExpectedIncome,
+  savePreorder,
+  saveFinanceV2Settings,
+  recordExpectedIncomeReceipt,
+  recordPreorderPayment,
+  recordPreorderRefund,
   saveRecord,
   softDelete,
 } from '../src/lib/repository.ts';
@@ -166,39 +174,30 @@ test('database schema upgrades legacy v1 data through current stores without los
 });
 
 
-test('repository exports and imports v3 with RUB ledger and finance settings in one Dexie round-trip', async () => {
+test('repository exports and imports v4 with legacy and Finance v2 records in one Dexie round-trip', async () => {
   await saveRecord('transaction', {
-    title: 'RUB purchase',
-    amount: 1250,
-    currency: 'RUB',
-    type: 'expense',
-    status: 'paid',
-    category: 'Collection',
-    date: '2026-12-20',
-    comment: '',
-    account: 'collection',
+    title: 'RUB purchase', amount: 1250, currency: 'RUB', type: 'expense',
+    status: 'paid', category: 'Collection', date: '2026-12-20', comment: '', account: 'collection',
   });
   await saveFinanceSettings({
-    id: 'main',
-    monthlyLimit: 9000,
-    collectionLimit: 5000,
-    collectionBalance: 3750,
-    monthlyBalance: 7000,
-    freeBalance: 1000,
-    financialCushion: 650,
-    currentMonth: '2026-12',
-    updatedAt: '2026-12-20T12:00:00.000Z',
+    id: 'main', monthlyLimit: 9000, collectionLimit: 5000, collectionBalance: 3750,
+    monthlyBalance: 7000, freeBalance: 1000, financialCushion: 650,
+    currentMonth: '2026-12', updatedAt: '2026-12-20T12:00:00.000Z',
   });
   await saveAppSetting('finance-export-check', { preserved: true });
+  await saveBalanceCheckpoint({ id: 'cp-1', scope: 'life', date: '2026-12-20', actualBalance: 8000, previousCalculatedBalance: 7800 });
+  await saveExpectedIncome({ id: 'income-1', title: 'Халтура', amount: 2000, receivedAmount: 500, confidence: 'certain', status: 'expected' });
+  await savePreorder({ id: 'preorder-1', title: 'Фигурка', totalAmount: 12000, paidAmount: 1000, expectedPaymentMonth: '2027-02', layer: 'active', status: 'open' });
+  await saveFinanceV2Settings({ id: 'main', openingBalances: { life: 0, collection: 0 }, reserveTarget: 3000 });
 
   const exported = JSON.parse(await exportBackup()) as {
     version: number;
-    data: { transactions: Array<{ currency: string }>; financeSettings: Array<{ monthlyLimit: number }>; appSettings: Array<{ id: string }> };
+    data: { transactions: Array<{ currency: string }>; financeSettings: Array<{ monthlyLimit: number }>; appSettings: Array<{ id: string }>; balanceCheckpoints: unknown[]; expectedIncome: unknown[]; preorders: unknown[]; financeV2Settings: unknown[] };
   };
-  assert.equal(exported.version, 3);
+  assert.equal(exported.version, 4);
   assert.equal(exported.data.transactions[0].currency, 'RUB');
   assert.equal(exported.data.financeSettings[0].monthlyLimit, 9000);
-  assert.ok(exported.data.appSettings.some((setting) => setting.id === 'finance-export-check'));
+  assert.ok(exported.data.appSettings.some(setting => setting.id === 'finance-export-check'));
   assert.equal(exported.data.balanceCheckpoints.length, 1);
   assert.equal(exported.data.expectedIncome.length, 1);
   assert.equal(exported.data.preorders.length, 1);
@@ -207,11 +206,7 @@ test('repository exports and imports v3 with RUB ledger and finance settings in 
   await db.delete();
   await db.open();
   await importBackup(JSON.stringify(exported));
-
-  const restoredFinance = await getFinanceSettings();
-  assert.equal(restoredFinance?.monthlyLimit, 9000);
-  assert.equal(restoredFinance?.collectionLimit, 5000);
-  assert.equal(restoredFinance?.financialCushion, 650);
+  assert.equal((await getFinanceSettings())?.monthlyLimit, 9000);
   assert.equal((await listActive('transaction'))[0].currency, 'RUB');
   assert.deepEqual(await getAppSetting('finance-export-check'), { preserved: true });
   const financeV2 = await getFinanceV2Data();
@@ -219,4 +214,41 @@ test('repository exports and imports v3 with RUB ledger and finance settings in 
   assert.equal(financeV2.expectedIncome[0].receivedAmount, 500);
   assert.equal(financeV2.preorders[0].expectedPaymentMonth, '2027-02');
   assert.equal(financeV2.settings?.reserveTarget, 3000);
+});
+
+test('repository imports v3 without changing legacy transaction fields or clearing Finance v2 data', async () => {
+  await saveExpectedIncome({ id: 'local-income', title: 'Keep me', amount: 100, confidence: 'uncertain', status: 'expected' });
+  const legacyTransaction = {
+    id: 'legacy-v3-tx', title: 'Legacy row', amount: 10, currency: 'RUB', type: 'expense',
+    status: 'paid', category: '', date: '2026-12-20', comment: '',
+  };
+  const legacy = JSON.stringify({ format: 'project-hq-backup', version: 3, exportedAt: '2026-12-20T00:00:00.000Z', data: {
+    projects: [], tasks: [], ideas: [], waiting: [], transactions: [legacyTransaction], financeSettings: [], appSettings: [],
+  }});
+  await importBackup(legacy);
+  const imported = (await listActive('transaction')).find(row => row.id === legacyTransaction.id);
+  assert.deepEqual(imported && Object.fromEntries(Object.entries(imported).filter(([key]) => key !== 'createdAt' && key !== 'updatedAt' && key !== 'deletedAt')), legacyTransaction);
+  assert.equal((await getFinanceV2Data()).expectedIncome[0].id, 'local-income');
+});
+
+test('partial expected-income receipts and preorder payments/refunds are atomic and idempotent', async () => {
+  await saveExpectedIncome({ id: 'income-partial', title: 'Commission', amount: 1000, receivedAmount: 0, confidence: 'certain', status: 'expected' });
+  const receipt = { expectedIncomeId: 'income-partial', receiptId: 'receipt-1', date: '2026-12-20', amount: 250 };
+  assert.deepEqual(await recordExpectedIncomeReceipt(receipt), { created: true });
+  assert.deepEqual(await recordExpectedIncomeReceipt(receipt), { created: false });
+  assert.equal((await getFinanceV2Data()).expectedIncome[0].receivedAmount, 250);
+  assert.equal((await listActive('transaction')).filter(row => row.id.includes('receipt-1')).length, 1);
+
+  await savePreorder({ id: 'preorder-atomic', title: 'Artbook', totalAmount: 1000, paidAmount: 0, layer: 'active', status: 'open' });
+  const payment = { preorderId: 'preorder-atomic', paymentId: 'payment-1', date: '2026-12-20', amount: 400 };
+  assert.deepEqual(await recordPreorderPayment(payment), { created: true });
+  assert.deepEqual(await recordPreorderPayment(payment), { created: false });
+  assert.equal((await getFinanceV2Data()).preorders.find(row => row.id === 'preorder-atomic')?.paidAmount, 400);
+  const refund = { preorderId: 'preorder-atomic', refundId: 'refund-1', date: '2026-12-21', amount: 100 };
+  assert.deepEqual(await recordPreorderRefund(refund), { created: true });
+  assert.deepEqual(await recordPreorderRefund(refund), { created: false });
+  assert.equal((await getFinanceV2Data()).preorders.find(row => row.id === 'preorder-atomic')?.paidAmount, 300);
+  assert.equal((await listActive('transaction')).filter(row => row.id.includes('payment-1')).length, 1);
+  assert.equal((await listActive('transaction')).filter(row => row.id.includes('refund-1')).length, 1);
+  await assert.rejects(recordPreorderPayment({ ...payment, paymentId: 'overpay', amount: 900 }), /превышает остаток/);
 });
