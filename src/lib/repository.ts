@@ -239,7 +239,16 @@ export async function recordPreorderRefund(input: {
     };
     await db.transactions.add(transaction);
     const paidAmount = item.paidAmount - input.amount;
-    await db.preorders.put({ ...item, paidAmount, status: paidAmount < item.totalAmount ? 'open' : item.status });
+    let refundToAllocate = input.amount;
+    const scheduledPayments = [...(item.scheduledPayments ?? [])]
+      .sort((a, b) => b.date.localeCompare(a.date))
+      .map(payment => {
+        const scheduledPaid = payment.paidAmount ?? 0;
+        const reversed = Math.min(scheduledPaid, refundToAllocate);
+        refundToAllocate -= reversed;
+        return reversed > 0 ? { ...payment, paidAmount: scheduledPaid - reversed } : payment;
+      });
+    await db.preorders.put({ ...item, paidAmount, scheduledPayments, status: paidAmount < item.totalAmount ? 'open' : item.status });
     return { created: true };
   });
 }
