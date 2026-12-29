@@ -5,6 +5,7 @@ import {Capacitor} from '@capacitor/core';
 import {AzureIcon} from './components/AzureIcon';
 import {useAppController} from './app/useAppController';
 import {navItems} from './app/navigation';
+import {runBackHandlers} from './app/back-navigation';
 import {Dashboard} from './features/dashboard/Dashboard';
 import {ProjectDetail} from './features/projects/ProjectDetail';
 import {TaskDetail} from './features/records/TaskDetail';
@@ -26,15 +27,14 @@ function App(){
   childBackHandlerRef.current=handler;
   return ()=>{if(childBackHandlerRef.current===handler)childBackHandlerRef.current=null};
  },[]);
- const handleSystemBack=useCallback(()=>{
-  if(dialog){setDialog(null);return true;}
-  if(childBackHandlerRef.current?.())return true;
-  if(projectFolder){setProjectFolder(null);setSearch('');return true;}
-  if(ideaFolder){setIdeaFolder(null);setSearch('');return true;}
-  if(goBack())return true;
-  if(page!=='home'){resetToHome();return true;}
-  return false;
- },[dialog,projectFolder,ideaFolder,goBack,page,resetToHome,setDialog,setSearch]);
+ const handleSystemBack=useCallback(()=>runBackHandlers([
+  ()=>{if(dialog){setDialog(null);return true;}return false;},
+  ()=>childBackHandlerRef.current?.()??false,
+  ()=>{if(projectFolder){setProjectFolder(null);setSearch('');return true;}return false;},
+  ()=>{if(ideaFolder){setIdeaFolder(null);setSearch('');return true;}return false;},
+  ()=>goBack(),
+  ()=>{if(page!=='home'){resetToHome();return true;}return false;}
+ ]),[dialog,projectFolder,ideaFolder,goBack,page,resetToHome,setDialog,setSearch]);
  useEffect(()=>{
   if(Capacitor.getPlatform()!=='android')return;
   let cancelled=false;
