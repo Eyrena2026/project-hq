@@ -63,7 +63,7 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
   imagePointerStart.current={x:event.clientX,y:event.clientY};
   suppressImageClick.current=false;
  };
- const handleImagePointerMove=(event:React.PointerEvent<HTMLButtonElement>)=>{
+ const handleImagePointerMove=(event:ReactPointerEvent<HTMLButtonElement>)=>{
   const start=imagePointerStart.current;
   if(start&&!isShowcaseTap(event.clientX-start.x,event.clientY-start.y))suppressImageClick.current=true;
  };
