@@ -173,6 +173,22 @@ function validatePreorders(value: unknown): Preorder[] {
     if (!['future', 'available', 'active'].includes(String(row.layer))) throw new Error(`Слой предзаказа ${index + 1} неизвестен.`);
     if (!['open', 'completed', 'cancelled'].includes(String(row.status))) throw new Error(`Статус предзаказа ${index + 1} неизвестен.`);
     if (row.expectedPaymentMonth !== undefined && (typeof row.expectedPaymentMonth !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(row.expectedPaymentMonth))) throw new Error(`Месяц доплаты предзаказа ${index + 1} некорректен.`);
+    const validateDate = (value: unknown) => {
+      if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+      const parsed = new Date(value + 'T00:00:00.000Z');
+      return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
+    };
+    if (row.plannedDate !== undefined && !validateDate(row.plannedDate)) throw new Error(`Дата предзаказа ${index + 1} некорректна.`);
+    if (row.scheduledPayments !== undefined) {
+      if (!Array.isArray(row.scheduledPayments) || row.scheduledPayments.length > 100) throw new Error(`График доплат предзаказа ${index + 1} имеет неверный формат или слишком велик.`);
+      const paymentIds = new Set<string>();
+      for (const [paymentIndex, payment] of row.scheduledPayments.entries()) {
+        if (!isObject(payment) || typeof payment.id !== 'string' || !payment.id.trim() || paymentIds.has(payment.id) || !validateDate(payment.date)) throw new Error(`Запись графика доплат ${paymentIndex + 1} предзаказа ${index + 1} имеет неверный формат.`);
+        paymentIds.add(payment.id);
+        if (typeof payment.amount !== 'number' || !Number.isFinite(payment.amount) || payment.amount <= 0) throw new Error(`Сумма доплаты ${paymentIndex + 1} предзаказа ${index + 1} некорректна.`);
+        if (payment.paidAmount !== undefined && (typeof payment.paidAmount !== 'number' || !Number.isFinite(payment.paidAmount) || payment.paidAmount < 0 || payment.paidAmount > payment.amount)) throw new Error(`Оплаченная часть доплаты ${paymentIndex + 1} предзаказа ${index + 1} некорректна.`);
+      }
+    }
     if (row.description !== undefined && (typeof row.description !== 'string' || row.description.length > 4000)) throw new Error(`Описание предзаказа ${index + 1} слишком длинное или имеет неверный формат.`);
     if (row.contact !== undefined && (typeof row.contact !== 'string' || row.contact.length > 300)) throw new Error(`Контакт предзаказа ${index + 1} имеет неверный формат.`);
     if (row.photo !== undefined && (typeof row.photo !== 'string' || !row.photo.startsWith('data:image/') || row.photo.length > 12_000_000)) throw new Error(`Фото предзаказа ${index + 1} имеет неверный формат или слишком велико.`);
