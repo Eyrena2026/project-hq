@@ -154,3 +154,19 @@ test('active Finance V2 screen exposes editable contour budgets and home setting
   assert.ok(app.includes('financialCushion,setFinancialCushion,headerConfig'));
   assert.ok(dashboard.includes("onNavigate('finance')"));
 });
+
+
+test('preorder and scheduled-payment calendar cards share a strict two-column photo/details/actions layout',()=>{
+  const finance=read('src/features/finance/FinanceV2Page.tsx');
+  const css=read('src/styles.css');
+  assert.ok(finance.includes('className="collection-calendar-entry calendar-order-card"'));
+  assert.ok(finance.includes('className="collection-calendar-entry preorder calendar-order-card"'));
+  assert.equal((finance.match(/className="calendar-order-photo"/g)||[]).length,2);
+  assert.equal((finance.match(/className="calendar-order-content"/g)||[]).length,2);
+  assert.equal((finance.match(/className="calendar-order-actions"/g)||[]).length,2);
+  assert.ok(css.includes('.calendar-order-card{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important'));
+  assert.ok(css.includes('.calendar-order-photo>img{display:block;width:100%;height:100%;min-height:190px;object-fit:cover'));
+  assert.ok(css.includes('.calendar-order-content{grid-column:2;grid-row:1;display:flex!important;flex-direction:column'));
+  assert.ok(css.includes('@media(max-width:420px)'));
+  assert.ok(css.includes('@media(max-width:340px)'));
+});
