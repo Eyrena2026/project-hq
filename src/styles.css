@@ -1491,3 +1491,23 @@ body{
 .finance-sheet p{margin:0;color:#b8c8e5;font-size:12px}
 .finance-sheet-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:5px}
 @media(max-width:420px){.finance-v2-inline{max-width:53%;flex-wrap:wrap;justify-content:flex-end}.finance-v2-inline input{width:100px}.finance-v2-inline button{padding:7px}}
+
+/* Finance v2: compact due-month calendar and explicit partial-payment sheet */
+.finance-v2-hint{display:block;color:#b8c8e5;font-size:10px;line-height:1.5}
+.finance-v2-calendar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.finance-v2-calendar-month{position:relative;display:grid;gap:7px;min-width:0;padding:11px 9px;border:1px solid rgba(132,180,225,.2);border-radius:12px;background:rgba(12,18,49,.35);color:#dfe8fb;text-align:left}
+.finance-v2-calendar-month span{font-size:10px;text-transform:capitalize;color:#b8c8e5}
+.finance-v2-calendar-month b{font-size:12px;overflow-wrap:anywhere}
+.finance-v2-calendar-month i{position:absolute;right:9px;top:9px;width:7px;height:7px;border-radius:50%;background:#72c9f0;box-shadow:0 0 0 3px rgba(114,201,240,.16)}
+.finance-v2-calendar-month.selected{border-color:#77c7ef;background:rgba(54,126,173,.22);box-shadow:inset 0 0 0 1px rgba(119,199,239,.18)}
+.finance-v2-calendar-details{display:grid;gap:8px;padding-top:12px;border-top:1px solid rgba(132,180,225,.16)}
+.finance-v2-calendar-details>b{color:#f3f6ff;font-size:12px;text-transform:capitalize}
+.finance-v2-month-detail{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(132,180,225,.12);font-size:11px;color:#dfe8fb}
+.finance-v2-month-detail strong{color:#8de0fa;white-space:nowrap}
+.finance-v2-pay-button{flex:none;padding:9px 11px;border:1px solid rgba(141,224,250,.42);border-radius:10px;background:rgba(54,126,173,.2);color:#a9e9ff;font-size:11px;font-weight:700}
+.finance-v2-pay-button:disabled{opacity:.5}
+.finance-v2-payment-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.finance-v2-payment-summary>div{display:grid;gap:5px;min-width:0;padding:10px 8px;border-radius:11px;background:rgba(12,18,49,.48)}
+.finance-v2-payment-summary small{font-size:9px;color:#b8c8e5;line-height:1.35}
+.finance-v2-payment-summary b{font-size:12px;color:#8de0fa;overflow-wrap:anywhere}
+@media(max-width:390px){.finance-v2-calendar{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-v2-payment-summary{grid-template-columns:1fr}.finance-v2-row{flex-wrap:wrap}.finance-v2-pay-button{margin-left:auto}}
