@@ -26,7 +26,7 @@ export function Dashboard({data,budgetLimits,financialCushion,openTasks,late,sho
   horizon:{expectedIncome:storedFinanceV2.expectedIncome,preorders:storedFinanceV2.preorders}
  }),[data.transactions,storedFinanceV2,v2Settings,budgetLimits.monthly]);
  const lifeBalance=financeV2.actual.life.balance;
- const monthlyDetail='Доступно '+money(financeV2.actual.life.available)+' · в подушке '+money(Math.min(lifeBalance,financeV2.actual.life.reserveTarget));
+ const monthlyDetail='Свободно '+money(financeV2.actual.life.available)+' · цель подушки '+money(financeV2.actual.life.reserveTarget);
  const stats:{label:string;value:number;icon:AzureIconName;page:DashboardPage}[]=[{label:'Активные проекты',value:data.projects.filter(p=>p.status==='active').length,icon:'projects',page:'projects' as const},{label:'Открытые задачи',value:openTasks,icon:'tasks',page:'tasks' as const},{label:'Проверить ожидания',value:late,icon:'waiting',page:'waiting' as const},{label:'Идеи',value:data.ideas.length,icon:'ideas',page:'ideas' as const}];
  return <><ShowcaseGallery images={showcaseImages}/><PerformersPanel performers={performers} loaded={performersLoaded} onSave={onSavePerformers}/>
  <div className="stats-grid">{stats.map(s=>{return <button className="stat-card" key={s.page} onClick={()=>onNavigate(s.page)}><AzureIcon name={s.icon} size={42}/><div><strong>{s.value}</strong><span>{s.label}</span></div></button>})}</div>
@@ -34,7 +34,7 @@ export function Dashboard({data,budgetLimits,financialCushion,openTasks,late,sho
   <div className="section-heading"><h2>Бюджет</h2><button onClick={()=>onNavigate('finance')}>Настроить <ChevronRight size={15}/></button></div>
   <button type="button" className="budget-gauge-button" onClick={()=>onNavigate("life")}><BudgetGauge large title="Жизнь" remaining={lifeBalance} limit={0} detail={monthlyDetail}/></button>
   <div className="budget-small-grid">
-   <button type="button" className="budget-gauge-button" onClick={()=>onNavigate("life")}><div className="budget-gauge"><div className="budget-gauge-title">Общий остаток</div><div className="gauge-amount" style={{fontSize:22,margin:'24px 0 8px'}}>{money(financeV2.actual.totalBalance)}</div><div className="gauge-detail">Резерв внутри остатка</div></div></button>
+   <button type="button" className="budget-gauge-button" onClick={()=>onNavigate("life")}><div className="budget-gauge"><div className="budget-gauge-title">Общий остаток</div><div className="gauge-amount" style={{fontSize:22,margin:'24px 0 8px'}}>{money(financeV2.actual.totalBalance)}</div><div className="gauge-detail">Защищённая цель подушки</div></div></button>
    <button type="button" className="budget-gauge-button" onClick={()=>onNavigate("collection")}><BudgetGauge title="Бюджет коллекции" remaining={financeV2.actual.collection.balance} limit={snapshot.budgetLimits.collection} detail={financeV2.horizon.collection.remainingPayments>0?'К доплате '+money(financeV2.horizon.collection.remainingPayments):'Доплат пока нет'}/></button>
   </div>
  </section>
