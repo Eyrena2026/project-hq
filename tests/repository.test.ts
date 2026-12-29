@@ -187,7 +187,7 @@ test('repository exports and imports v4 with legacy and Finance v2 records in on
   await saveAppSetting('finance-export-check', { preserved: true });
   await saveBalanceCheckpoint({ id: 'cp-1', scope: 'life', date: '2026-12-20', actualBalance: 8000, previousCalculatedBalance: 7800 });
   await saveExpectedIncome({ id: 'income-1', title: 'Халтура', amount: 2000, receivedAmount: 500, confidence: 'certain', status: 'expected' });
-  await savePreorder({ id: 'preorder-1', title: 'Фигурка', totalAmount: 12000, paidAmount: 1000, expectedPaymentMonth: '2027-02', layer: 'active', status: 'open' });
+  await savePreorder({ id: 'preorder-1', title: 'Фигурка', totalAmount: 12000, paidAmount: 1000, expectedPaymentMonth: '2027-02', plannedDate: '2027-02-12', scheduledPayments: [{ id: 'schedule-1', date: '2027-02-20', amount: 3000, paidAmount: 500 }], layer: 'active', status: 'open' });
   await saveFinanceV2Settings({ id: 'main', openingBalances: { life: 0, collection: 0 }, reserveTarget: 3000 });
 
   const exported = JSON.parse(await exportBackup()) as {
@@ -213,6 +213,8 @@ test('repository exports and imports v4 with legacy and Finance v2 records in on
   assert.equal(financeV2.balanceCheckpoints[0].actualBalance, 8000);
   assert.equal(financeV2.expectedIncome[0].receivedAmount, 500);
   assert.equal(financeV2.preorders[0].expectedPaymentMonth, '2027-02');
+  assert.equal(financeV2.preorders[0].plannedDate, '2027-02-12');
+  assert.deepEqual(financeV2.preorders[0].scheduledPayments, [{ id: 'schedule-1', date: '2027-02-20', amount: 3000, paidAmount: 500 }]);
   assert.equal(financeV2.settings?.reserveTarget, 3000);
 });
 
