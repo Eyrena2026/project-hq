@@ -74,6 +74,14 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
  };
  return <>
   <section className="showcase-gallery" aria-label="Витрина">
+   <svg className="showcase-horn showcase-horn-left" viewBox="0 0 48 42" aria-hidden="true" focusable="false">
+    <path d="M7 38C1 31 1 19 6 9 9 4 13 2 17 2c-2 10 5 18 24 21-8 9-20 15-34 15Z" fill="#59bce9" stroke="#347da8" strokeWidth="2" strokeLinejoin="round"/>
+    <path d="M10 31C7 25 8 18 12 11c1 9 7 14 18 16-7 4-13 6-20 4Z" fill="#d9f5ff" opacity=".42"/>
+   </svg>
+   <svg className="showcase-horn showcase-horn-right" viewBox="0 0 48 42" aria-hidden="true" focusable="false">
+    <path d="M7 38C1 31 1 19 6 9 9 4 13 2 17 2c-2 10 5 18 24 21-8 9-20 15-34 15Z" fill="#59bce9" stroke="#347da8" strokeWidth="2" strokeLinejoin="round"/>
+    <path d="M10 31C7 25 8 18 12 11c1 9 7 14 18 16-7 4-13 6-20 4Z" fill="#d9f5ff" opacity=".42"/>
+   </svg>
    <div className="showcase-heading">
     <div><h2>{title}</h2><p>{description}</p></div>
    </div>
@@ -87,7 +95,13 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
      {images.length>1&&<>
       <button type="button" className="showcase-arrow showcase-arrow-left" onClick={event=>{event.stopPropagation();move(-1)}} aria-label="Предыдущее фото"><ChevronLeft size={24}/></button>
       <button type="button" className="showcase-arrow showcase-arrow-right" onClick={event=>{event.stopPropagation();move(1)}} aria-label="Следующее фото"><ChevronRight size={24}/></button>
-      <div className="showcase-counter" aria-label={'Изображение '+(activeIndex+1)+' из '+images.length}><span>{(activeIndex+1)+'/'+images.length}</span></div>
+      <div className="showcase-counter" aria-label={'Изображение '+(activeIndex+1)+' из '+images.length}>
+       <svg className="showcase-counter-shape" viewBox="0 0 68 64" aria-hidden="true" focusable="false">
+        <path d="M8 23Q8 15 16 13L26 10Q27 2 34 2Q41 2 42 10L52 13Q60 15 60 23V51Q60 60 51 60H17Q8 60 8 51Z" fill="#f4e4a7" stroke="#71899d" strokeWidth="2.2" strokeLinejoin="round"/>
+        <circle cx="34" cy="8" r="2.5" fill="#fff9df" stroke="#71899d" strokeWidth="1.2"/>
+       </svg>
+       <span>{(activeIndex+1)+'/'+images.length}</span>
+      </div>
       <div className="showcase-dots" aria-label="Выбор изображения">{images.map((image,index)=><button key={image.id} type="button" className={'showcase-dot'+(index===activeIndex?' active':'')} onClick={event=>{event.stopPropagation();setActiveIndex(index)}} aria-label={'Показать фото '+(index+1)} aria-current={index===activeIndex?'true':undefined}/>)}</div>
      </>}
      </div>
