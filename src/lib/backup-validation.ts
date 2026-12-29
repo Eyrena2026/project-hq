@@ -137,7 +137,7 @@ function validateBalanceCheckpoints(value: unknown): BalanceCheckpoint[] {
   for (const [index, row] of rows.entries()) {
     if (row.scope !== 'life' && row.scope !== 'collection') throw new Error(`Контур контрольной точки ${index + 1} неизвестен.`);
     const date = String(row.date);
-    const parsed = /^\\d{4}-\\d{2}-\\d{2}$/.test(date) ? new Date(date + 'T00:00:00.000Z') : null;
+    const parsed = /^\d{4}-\d{2}-\d{2}$/.test(date) ? new Date(date + 'T00:00:00.000Z') : null;
     if (!parsed || Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) throw new Error(`Дата контрольной точки ${index + 1} некорректна.`);
     for (const field of ['actualBalance', 'previousCalculatedBalance']) {
       if (typeof row[field] !== 'number' || !Number.isFinite(row[field])) throw new Error(`Поле «${field}» контрольной точки ${index + 1} имеет неверный формат.`);
@@ -170,7 +170,7 @@ function validatePreorders(value: unknown): Preorder[] {
     }
     if (!['future', 'available', 'active'].includes(String(row.layer))) throw new Error(`Слой предзаказа ${index + 1} неизвестен.`);
     if (!['open', 'completed', 'cancelled'].includes(String(row.status))) throw new Error(`Статус предзаказа ${index + 1} неизвестен.`);
-    if (row.expectedPaymentMonth !== undefined && (typeof row.expectedPaymentMonth !== 'string' || !/^\\d{4}-(0[1-9]|1[0-2])$/.test(row.expectedPaymentMonth))) throw new Error(`Месяц доплаты предзаказа ${index + 1} некорректен.`);
+    if (row.expectedPaymentMonth !== undefined && (typeof row.expectedPaymentMonth !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(row.expectedPaymentMonth))) throw new Error(`Месяц доплаты предзаказа ${index + 1} некорректен.`);
   }
   return rows as unknown as Preorder[];
 }
