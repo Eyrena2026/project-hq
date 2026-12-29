@@ -1,5 +1,19 @@
 import type { ActualOperation, Preorder, PreorderWithRemainingAmount } from '../types';
 
+export function calculatePreorderActivationAmounts(input: {
+  totalAmount: number; quantity?: number; advanceAmount: number; advanceMode?: Preorder['advanceMode'];
+}): { total: number; advanceTotal: number; remainder: number } {
+  const quantity = input.quantity ?? 1;
+  if (!Number.isFinite(input.totalAmount) || input.totalAmount < 0) throw new Error('Полная стоимость заказа должна быть конечной и неотрицательной.');
+  if (!Number.isInteger(quantity) || quantity < 1) throw new Error('Количество товара должно быть целым числом не меньше 1.');
+  if (!Number.isFinite(input.advanceAmount) || input.advanceAmount < 0) throw new Error('Аванс должен быть неотрицательной конечной суммой.');
+  const mode = input.advanceMode ?? 'total';
+  if (mode === 'percent' && input.advanceAmount > 100) throw new Error('Процент аванса не может превышать 100%.');
+  const advanceTotal = mode === 'per-unit' ? input.advanceAmount * quantity : mode === 'percent' ? input.totalAmount * input.advanceAmount / 100 : input.advanceAmount;
+  if (advanceTotal > input.totalAmount + 0.001) throw new Error('Аванс превышает полную стоимость заказа.');
+  return { total: input.totalAmount, advanceTotal: Math.min(input.totalAmount, advanceTotal), remainder: Math.max(0, input.totalAmount - advanceTotal) };
+}
+
 export function preorderRemainingAmount(preorder: Pick<Preorder, 'totalAmount' | 'paidAmount'>): number {
   if (!Number.isFinite(preorder.totalAmount) || preorder.totalAmount < 0) {
     throw new Error('Полная стоимость предзаказа должна быть конечной и неотрицательной.');

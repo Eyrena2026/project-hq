@@ -52,6 +52,8 @@ export interface PreorderScheduledPayment {
   paidAmount?: number;
 }
 
+export type PreorderAdvanceMode = 'total' | 'per-unit' | 'percent';
+
 export interface Preorder {
   id: string;
   title: string;
@@ -61,7 +63,9 @@ export interface Preorder {
   /** RUB unit price; legacy records derive it from totalAmount / quantity. */
   unitPrice?: number;
   paidAmount: number;
+  /** Raw advance input; legacy records without a mode are treated as total amounts. */
   advanceAmount?: number;
+  advanceMode?: PreorderAdvanceMode;
   topUpDate?: string;
   expectedPaymentMonth?: string;
   plannedDate?: string;
