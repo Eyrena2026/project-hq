@@ -222,7 +222,7 @@ export async function recordPreorderRefund(input: {
       date: input.date, comment: 'Возврат по предзаказу ' + item.id, account: 'collection',
     };
     await db.transactions.add(transaction);
-    await db.preorders.put({ ...item, paidAmount: item.paidAmount - input.amount });
+    const paidAmount = item.paidAmount - input.amount;\n    await db.preorders.put({ ...item, paidAmount, status: paidAmount < item.totalAmount ? 'open' : item.status });
     return { created: true };
   });
 }
