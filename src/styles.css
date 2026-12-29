@@ -1946,3 +1946,10 @@ body{
 .preorder-photo-crop-controls label{display:grid;gap:5px;font-size:11px;color:var(--muted,#aebbd0)}
 .preorder-photo-crop-controls input[type=range]{width:100%;accent-color:#58c8f0}
 .calendar-order-photo>img{transform-origin:center center}
+
+
+/* Android edge-to-edge: keep dashboard content below the system status bar. */
+@media(max-width:420px){
+ .app-shell:not(.finance-shell){padding-top:calc(16px + max(env(safe-area-inset-top,0px),24px))}
+ .topbar.azure-masthead{margin:0 -14px 20px}
+}
