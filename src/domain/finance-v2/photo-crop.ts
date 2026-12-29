@@ -1,4 +1,4 @@
-import {getCropImageLayout,moveCropPosition,getPinchZoom} from '../../lib/image-crop';
+import {getCropImageLayout,moveCropPosition,getPinchZoom} from '../../lib/image-crop.ts';
 
 export const PREORDER_CROP_FRAME_ASPECT_RATIO=4/5;
 export const PREORDER_CROP_BASE_ZOOM=1.15;
