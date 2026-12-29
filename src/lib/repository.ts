@@ -149,6 +149,36 @@ export async function saveExpectedIncome(value: ExpectedIncome): Promise<void> {
   await db.expectedIncome.put(value);
 }
 
+export async function deleteExpectedIncome(id: string): Promise<void> {
+  await db.expectedIncome.delete(id);
+}
+
+export async function recordScheduledPreorderPayment(input: { preorderId: string; paymentId: string; receiptId: string; date: string; amount: number }): Promise<{ created: boolean }> {
+  if (!input.preorderId.trim() || !input.paymentId.trim() || !input.receiptId.trim() || !isValidCheckpointDate(input.date) || !Number.isFinite(input.amount) || input.amount <= 0) throw new Error('Проверь сумму и данные подтверждения доплаты.');
+  const operationId = 'preorder:' + input.preorderId + ':scheduled-payment:' + input.paymentId + ':' + input.receiptId;
+  return db.transaction('rw', [db.preorders, db.transactions, db.balanceCheckpoints, db.financeV2Settings], async () => {
+    if (await db.transactions.get(operationId)) return { created: false };
+    const item = await db.preorders.get(input.preorderId);
+    if (!item || item.status !== 'open' || item.layer !== 'active') throw new Error('Активный предзаказ для доплаты не найден.');
+    const payments = [...(item.scheduledPayments ?? [])];
+    const index = payments.findIndex(payment => payment.id === input.paymentId);
+    if (index < 0) throw new Error('Эта доплата больше не найдена в графике.');
+    const payment = payments[index];
+    const due = Math.max(0, payment.amount - (payment.paidAmount ?? 0));
+    if (input.amount > due + 0.001) throw new Error('Сумма оплаты превышает остаток назначенной доплаты.');
+    const [transactions, checkpoints, settings] = await Promise.all([db.transactions.toArray(), db.balanceCheckpoints.toArray(), db.financeV2Settings.get('main')]);
+    const actual = calculateActual({ openingBalances: settings?.openingBalances ?? { life: 0, collection: 0 }, operations: adaptLegacyTransactions(transactions.filter(row => !row.deletedAt)), checkpoints: normalizeBalanceCheckpoints(checkpoints), monthlyLimit: 0, reserveTarget: settings?.reserveTarget ?? 0, reserveBalance: settings?.reserveBalance ?? 0 });
+    if (input.amount > actual.collection.balance + 0.001) throw new Error('В фонде коллекции недостаточно фактических средств для этой доплаты.');
+    const timestamp = now();
+    const transaction: Transaction = { id: operationId, createdAt: timestamp, updatedAt: timestamp, deletedAt: null, title: 'Доплата · ' + item.title, amount: input.amount, currency: 'RUB', type: 'expense', status: 'paid', category: 'Коллекция', date: input.date, comment: 'Оплата по графику ' + payment.id + ' · предзаказ ' + item.id, account: 'collection' };
+    payments[index] = { ...payment, paidAmount: (payment.paidAmount ?? 0) + input.amount };
+    const paidAmount = item.paidAmount + input.amount;
+    await db.transactions.add(transaction);
+    await db.preorders.put({ ...item, paidAmount, scheduledPayments: payments, status: paidAmount >= item.totalAmount ? 'completed' : 'open' });
+    return { created: true };
+  });
+}
+
 export async function savePreorder(value: Preorder): Promise<void> {
   await db.preorders.put(value);
 }
