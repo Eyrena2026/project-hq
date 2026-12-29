@@ -11,16 +11,16 @@ export function Empty({title,description,action}:{title:string;description:strin
 
 export function BudgetGauge({title,remaining,limit,large=false,detail,overage=0,tone='blue'}:{title:string;remaining:number;limit:number;large?:boolean;detail?:string;overage?:number;tone?:'blue'|'pink'}){
  const hasLimit=Number.isFinite(limit)&&limit>0;
- const pct=hasLimit?Math.max(0,Math.min(100,Math.round(remaining/limit*100))):0;
- const arcPct=hasLimit?pct:(remaining>0?100:0);
+ const pct=hasLimit?Math.round(remaining/limit*100):0;
+ const arcPct=hasLimit?Math.max(0,Math.min(100,pct)):(remaining>0?100:0);
  return <div className={'budget-gauge budget-gauge-'+tone+(large?' budget-gauge-large':'')}>
   <div className="budget-gauge-title">{title}</div>
-  <svg className="gauge-svg" viewBox="0 0 180 104" role="img" aria-label={title+': осталось '+money(remaining)+(hasLimit?' из '+money(limit):', без заданного лимита')}>
+  <svg className="gauge-svg" viewBox="0 0 180 104" role="img" aria-label={title+': факт '+money(remaining)+(hasLimit?' из бюджета '+money(limit):', бюджет не задан')}>
    <path className="gauge-track" d="M 18 90 A 72 72 0 0 1 162 90" pathLength="100"/>
    <path className="gauge-progress" d="M 18 90 A 72 72 0 0 1 162 90" pathLength="100" strokeDasharray={arcPct+' 100'}/> {overage>0&&<path className="gauge-surplus" d="M 25 90 A 65 65 0 0 1 155 90" pathLength="100" strokeDasharray={Math.min(100,overage/Math.max(1,limit)*100)+' 100'}/>} 
    <text className="gauge-percent" x="90" y="76" textAnchor="middle">{hasLimit?pct+'%':'∞'}</text>
   </svg>
-  <div className="gauge-amount">{money(remaining)} <span>{hasLimit?'/ '+money(limit):'без лимита'}</span></div>
+  <div className="gauge-amount">{money(remaining)} <span>{hasLimit?'/ '+money(limit):'без бюджета'}</span></div>
   {detail&&<div className="gauge-detail">{detail}</div>}
  </div>;
 }

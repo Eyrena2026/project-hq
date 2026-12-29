@@ -1857,3 +1857,40 @@ body{
 .preorder-total-preview b{color:#91e3fb}
 @media(max-width:420px){.collection-calendar-entry:not(.preorder){grid-template-columns:72px minmax(0,1fr) 112px;gap:7px;padding:8px}.collection-calendar-entry:not(.preorder)>img{width:72px;height:90px;flex-basis:72px}.collection-calendar-entry-actions .collection-calendar-submit{padding:8px 6px;font-size:10px}.collection-calendar-entry.preorder{grid-template-columns:minmax(0,1fr) 116px;gap:8px;padding:9px}.collection-calendar-preorder-main{gap:8px}.collection-calendar-preorder-main>img{width:96px;height:126px;flex-basis:96px}.collection-calendar-preorder-info b{font-size:12px}.collection-calendar-preorder-actions{gap:5px}.collection-calendar-preorder-actions>.secondary-button,.collection-calendar-preorder-actions .collection-calendar-submit{padding:7px 5px;font-size:10px}}
 @media(max-width:360px){.collection-calendar-entry.preorder{grid-template-columns:minmax(0,1fr)}.collection-calendar-preorder-actions{display:flex;flex-direction:row;flex-wrap:wrap;padding-top:7px;border-top:1px solid #f0d9e5}.collection-calendar-preorder-actions>.secondary-button,.collection-calendar-preorder-actions .collection-calendar-submit{width:auto;flex:1 1 100px}}
+
+
+/* Finance V2: horizontal, compact cards without changing window or mascot palettes. */
+.expected-income-row{align-items:center;flex-wrap:nowrap;gap:7px}
+.expected-income-info{flex:1 1 auto;min-width:0;gap:3px}
+.expected-income-info>b,.expected-income-info>small,.expected-income-info>strong{overflow-wrap:anywhere}
+.expected-income-actions{width:auto;flex:0 0 auto;flex-wrap:nowrap;align-items:center;gap:4px}
+.expected-income-actions .expected-income-receive{flex:0 1 auto;max-width:none;gap:4px}
+.expected-income-actions .expected-income-receive input{width:68px;min-width:0;padding:7px 5px;font-size:10px}
+.expected-income-actions .expected-income-receive button{width:30px;min-width:30px;padding:7px;justify-content:center}
+.expected-income-actions .income-icon-action{width:29px;min-width:29px;padding:6px;justify-content:center}
+.collection-calendar-entry:not(.preorder)>img{flex:0 0 82px;width:82px;height:98px}
+.collection-calendar-entry.preorder{display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:stretch;gap:10px}
+.collection-calendar-preorder-main{align-items:flex-start;min-width:0}
+.collection-calendar-preorder-main>img{flex:0 0 104px;width:104px;height:132px}
+.collection-calendar-preorder-info{min-width:0;overflow-wrap:anywhere}
+.collection-calendar-preorder-actions{display:flex;flex-direction:column;align-items:stretch;justify-content:center;flex-wrap:nowrap;gap:6px;padding:0 0 0 9px;border-top:0;border-left:1px solid #f0d9e5}
+.collection-calendar-preorder-actions>.secondary-button,.collection-calendar-preorder-actions .collection-calendar-submit{width:100%;min-width:0;flex:0 0 auto;justify-content:center;padding:8px 6px;font-size:10px;white-space:normal}
+.collection-calendar-preorder-actions .finance-v2-inline{display:flex;flex:0 0 auto;flex-direction:column;max-width:100%;width:100%;gap:5px}
+.collection-calendar-preorder-actions .finance-v2-inline input,.collection-calendar-preorder-actions .finance-v2-inline button{width:100%;min-width:0}
+.collection-remaining-metric{text-align:center;justify-items:center}
+.collection-remaining-metric>b{width:100%;text-align:center}
+@media(max-width:420px){
+ .collection-calendar-entry.preorder{grid-template-columns:minmax(0,1fr) 92px;gap:7px;padding:8px}
+ .collection-calendar-preorder-main{gap:8px}
+ .collection-calendar-preorder-main>img{flex-basis:76px;width:76px;height:100px}
+ .collection-calendar-preorder-actions{padding-left:7px;gap:5px}
+ .collection-calendar-preorder-actions>.secondary-button,.collection-calendar-preorder-actions .collection-calendar-submit{padding:7px 4px;font-size:9px}
+ .expected-income-actions .expected-income-receive input{width:58px}
+ .expected-income-actions .income-icon-action{width:26px;min-width:26px;padding:5px}
+}
+@media(max-width:340px){
+ .expected-income-row{gap:4px}
+ .expected-income-actions{gap:2px}
+ .expected-income-actions .expected-income-receive input{width:48px}
+ .expected-income-info>small{font-size:9px}
+}

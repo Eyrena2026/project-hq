@@ -2,7 +2,7 @@ import {useEffect,useMemo,useState} from 'react';
 import {CalendarDays,ChevronRight,Plus} from 'lucide-react';
 import {AzureIcon, type AzureIconName} from '../../components/AzureIcon';
 import {BudgetGauge,Empty,ShowcaseGallery} from '../../components/common';
-import {dateLabel,money} from '../../lib/format';
+import {dateLabel,money,todayDate} from '../../lib/format';
 import {adaptLegacyTransactions} from '../../domain/finance-v2/adapters/legacy-finance-adapter.ts';
 import {prepareFinanceSnapshotV2} from '../../domain/finance-v2/snapshot.ts';
 import type {FinanceV2Settings} from '../../domain/finance-v2/types';
@@ -20,18 +20,17 @@ export function Dashboard({data,budgetLimits,financialCushion,openTasks,late,sho
  useEffect(()=>{let active=true;void getFinanceV2Data().then(value=>{if(active)setStoredFinanceV2(value)}).catch(error=>console.warn('Unable to load Finance v2 dashboard snapshot',error));return()=>{active=false}},[]);
  const v2Settings:FinanceV2Settings=storedFinanceV2.settings||{id:'main',openingBalances:{life:0,collection:0},reserveTarget:financialCushion};
  const financeV2=useMemo(()=>prepareFinanceSnapshotV2({
-  actual:{openingBalances:v2Settings.openingBalances,operations:adaptLegacyTransactions(data.transactions),checkpoints:storedFinanceV2.balanceCheckpoints,monthlyLimit:budgetLimits.monthly,reserveTarget:v2Settings.reserveTarget,reserveBalance:v2Settings.reserveBalance??0},
+  actual:{openingBalances:v2Settings.openingBalances,operations:adaptLegacyTransactions(data.transactions),checkpoints:storedFinanceV2.balanceCheckpoints,monthlyLimit:budgetLimits.monthly,budgetMonth:todayDate().slice(0,7),reserveTarget:v2Settings.reserveTarget,reserveBalance:v2Settings.reserveBalance??0},
   horizon:{expectedIncome:storedFinanceV2.expectedIncome,preorders:storedFinanceV2.preorders}
  }),[data.transactions,storedFinanceV2,v2Settings,budgetLimits.monthly]);
- const lifeAvailable=financeV2.actual.life.available;
- const lifeDetail='Подушка '+money(financeV2.actual.life.reserveBalance)+' / '+money(financeV2.actual.life.reserveTarget)+' · прогноз '+money(financeV2.horizon.life.projectedBalance);
+ const lifeDetail='Подушка '+money(financeV2.actual.life.reserveBalance)+' / '+money(financeV2.actual.life.reserveTarget);
  const stats:{label:string;value:number;icon:AzureIconName;page:DashboardPage}[]=[{label:'Активные проекты',value:data.projects.filter(p=>p.status==='active').length,icon:'projects',page:'projects' as const},{label:'Открытые задачи',value:openTasks,icon:'tasks',page:'tasks' as const},{label:'Проверить ожидания',value:late,icon:'waiting',page:'waiting' as const},{label:'Идеи',value:data.ideas.length,icon:'ideas',page:'ideas' as const}];
  return <><ShowcaseGallery images={showcaseImages}/><PerformersPanel performers={performers} loaded={performersLoaded} onSave={onSavePerformers}/>
  <div className="stats-grid">{stats.map(s=>{return <button className="stat-card" key={s.page} onClick={()=>onNavigate(s.page)}><AzureIcon name={s.icon} size={42}/><div><strong>{s.value}</strong><span>{s.label}</span></div></button>})}</div>
  <section className="budget-section">
   <div className="section-heading"><h2>Бюджет</h2><button type="button" aria-label="Открыть настройки бюджета" onClick={()=>onNavigate('finance')}>Настройки <ChevronRight size={15}/></button></div>
   <div className="budget-small-grid">
-   <button type="button" className="budget-gauge-button" aria-label="Открыть контур Жизни" onClick={()=>onNavigate("life")}><BudgetGauge title="Жизнь" remaining={lifeAvailable} limit={budgetLimits.monthly} detail={lifeDetail}/></button>
+   <button type="button" className="budget-gauge-button" aria-label="Открыть контур Жизни" onClick={()=>onNavigate("life")}><BudgetGauge title="Жизнь" remaining={financeV2.actual.life.balance} limit={financeV2.actual.life.budget} detail={lifeDetail}/></button>
    <button type="button" className="budget-gauge-button" aria-label="Открыть контур Коллекции" onClick={()=>onNavigate("collection")}><BudgetGauge tone="pink" title="Коллекция" remaining={financeV2.actual.collection.balance} limit={budgetLimits.collection} detail={'Доплаты '+money(financeV2.horizon.collection.remainingPayments)}/></button>
   </div>
  </section>

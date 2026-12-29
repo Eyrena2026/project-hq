@@ -12,3 +12,16 @@ test('collection paid preorder counter excludes completed, cancelled and non-act
 
 
 test('preorder quantity persists unit price and recalculated total',async()=>{await savePreorder({id:'qty-preorder',title:'Print',totalAmount:600,unitPrice:200,quantity:3,paidAmount:0,layer:'available',status:'open'});const item=(await getFinanceV2Data()).preorders[0];assert.equal(item.quantity,3);assert.equal(item.unitPrice,200);assert.equal(item.totalAmount,item.unitPrice! * item.quantity!)});
+
+
+test('side income increases both Life fact and the current month salary budget',()=>{
+ const a=calculateActual({openingBalances:{life:1000,collection:0},operations:[{id:'side-1',date:'2026-12-12',amount:350,kind:'sideIncome',scope:'life'}],monthlyLimit:2000,budgetMonth:'2026-12',reserveTarget:0});
+ assert.equal(a.life.balance,1350);
+ assert.equal(a.life.monthlyLimit,2000);
+ assert.equal(a.life.budget,2350);
+});
+test('Life reconciliation changes fact only and does not replace salary plus side-income budget',()=>{
+ const a=calculateActual({openingBalances:{life:1000,collection:0},operations:[{id:'side-2',date:'2026-12-05',amount:400,kind:'sideIncome',scope:'life'}],checkpoints:[{id:'check',scope:'life',date:'2026-12-20',actualBalance:1250,previousCalculatedBalance:1400}],monthlyLimit:2000,budgetMonth:'2026-12',reserveTarget:0});
+ assert.equal(a.life.balance,1250);
+ assert.equal(a.life.budget,2400);
+});
