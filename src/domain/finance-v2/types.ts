@@ -45,12 +45,21 @@ export interface ExpectedIncome {
   status: ExpectedIncomeStatus;
 }
 
+export interface PreorderScheduledPayment {
+  id: string;
+  date: string;
+  amount: number;
+  paidAmount?: number;
+}
+
 export interface Preorder {
   id: string;
   title: string;
   totalAmount: number;
   paidAmount: number;
   expectedPaymentMonth?: string;
+  plannedDate?: string;
+  scheduledPayments?: PreorderScheduledPayment[];
   description?: string;
   photo?: string;
   link?: string;
