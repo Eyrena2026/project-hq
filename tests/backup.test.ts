@@ -283,6 +283,13 @@ test('backup v4 preserves optional preorder card details', () => {
   assert.deepEqual(parsed.preorders[0], preorder);
 });
 
+test('backup v4 rejects completed preorders that are not fully paid', () => {
+  assert.throws(() => parseBackup(backup(4, {
+    appSettings: [], preorders: [{ id: 'p1', title: 'Artbook', totalAmount: 12000, paidAmount: 5000, layer: 'active', status: 'completed' }],
+    financeV2Settings: [{ id: 'main', openingBalances: { life: 0, collection: 0 }, reserveTarget: 0 }],
+  })), /отмечен оплаченным/);
+});
+
 test('backup v4 rejects unsafe preorder links and oversized or malformed photos', () => {
   const base = { id: 'preorder-1', title: 'Artbook', totalAmount: 12000, paidAmount: 0, layer: 'future', status: 'open' };
   for (const override of [
