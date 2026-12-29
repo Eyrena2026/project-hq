@@ -1,4 +1,4 @@
-import {useCallback,useEffect,useRef,useState,type KeyboardEvent as ReactKeyboardEvent,type ReactNode,type TouchEvent as ReactTouchEvent} from 'react';
+import {useCallback,useEffect,useRef,useState,type KeyboardEvent as ReactKeyboardEvent,type ReactNode,type PointerEvent as ReactPointerEvent,type TouchEvent as ReactTouchEvent} from 'react';
 import {ChevronLeft,ChevronRight,Image as ImageIcon,Search,X} from 'lucide-react';
 import {money} from '../lib/format';
 import {getNextShowcaseIndex,getShowcaseSwipeDirection,isShowcaseTap} from '../lib/showcase-carousel';
@@ -36,7 +36,7 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
  const move=useCallback((direction:number)=>{if(images.length<2)return;setActiveIndex(current=>getNextShowcaseIndex(current,direction,images.length))},[images.length]);
  const onTouchStart=(event:ReactTouchEvent<HTMLDivElement>)=>{touchStart.current=event.changedTouches[0]?.clientX??null};
  const onTouchEnd=(event:ReactTouchEvent<HTMLDivElement>)=>{const start=touchStart.current;touchStart.current=null;if(start===null)return;const delta=(event.changedTouches[0]?.clientX??start)-start;const direction=getShowcaseSwipeDirection(delta);if(direction!==null)move(direction)};
- const onKeyDown=(event:ReactKeyboardEvent<HTMLDivElement>)=>{if(event.key==='ArrowRight'){event.preventDefault();move(1)}else if(event.key==='ArrowLeft'){event.preventDefault();move(-1)}};
+ const onKeyDown=(event:ReactKeyboardEvent<HTMLDivElement>)=>{if(lightboxOpen)return;if(event.key==='ArrowRight'){event.preventDefault();move(1)}else if(event.key==='ArrowLeft'){event.preventDefault();move(-1)}};
  const closeLightbox=useCallback(()=>{
   setLightboxOpen(false);
   if(window.history.state?.showcaseLightbox===true)window.history.back();
@@ -59,7 +59,7 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
   return onRegisterBackHandler(()=>{closeLightbox();return true});
  },[lightboxOpen,onRegisterBackHandler,closeLightbox]);
  const current=images[activeIndex];
- const handleImagePointerDown=(event:React.PointerEvent<HTMLButtonElement>)=>{
+ const handleImagePointerDown=(event:ReactPointerEvent<HTMLButtonElement>)=>{
   imagePointerStart.current={x:event.clientX,y:event.clientY};
   suppressImageClick.current=false;
  };
