@@ -26,7 +26,7 @@ interface ActualOperationBase {
 
 export type ActualOperation =
   | (ActualOperationBase & {
-      kind: 'income' | 'expense' | 'refund';
+      kind: 'income' | 'sideIncome' | 'expense' | 'refund';
       scope: FinanceV2Scope;
     })
   | (ActualOperationBase & {
@@ -83,6 +83,8 @@ export interface FinanceV2ActualInput {
   operations: readonly ActualOperation[];
   checkpoints?: readonly BalanceCheckpoint[];
   monthlyLimit: number;
+  /** Month key used to add side-income receipts to this month's salary budget. */
+  budgetMonth?: string;
   reserveTarget: number;
   reserveBalance?: number;
 }
@@ -91,6 +93,8 @@ export interface FinanceV2Actual {
   life: {
     balance: number;
     monthlyLimit: number;
+    /** Base salary plus paid side-income receipts in budgetMonth. */
+    budget: number;
     reserveTarget: number;
     reserveBalance: number;
     available: number;

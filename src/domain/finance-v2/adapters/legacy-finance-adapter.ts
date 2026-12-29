@@ -21,12 +21,12 @@ export function adaptLegacyTransactions(transactions: readonly Transaction[]): A
     if (transaction.status !== 'paid') continue;
     const amount = Math.max(0, Number(transaction.amount) || 0);
 
-    if (transaction.type === 'income') {
+    if (transaction.type === 'income' || transaction.type === 'sideIncome') {
       operations.push({
         id: 'legacy:' + transaction.id,
         date: transaction.date,
         amount,
-        kind: 'income',
+        kind: transaction.type === 'sideIncome' ? 'sideIncome' : 'income',
         scope: legacyScope(transaction.account, transaction.category),
       });
     } else if (transaction.type === 'expense' || transaction.type === 'plannedExpense') {

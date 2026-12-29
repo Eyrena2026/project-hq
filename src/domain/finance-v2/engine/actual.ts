@@ -54,7 +54,7 @@ function applyOperation(balance: number, operation: ActualOperation, scope: Fina
     return balance;
   }
   if (operation.scope !== scope) return balance;
-  if (operation.kind === 'income' || operation.kind === 'refund') return balance + operation.amount;
+  if (operation.kind === 'income' || operation.kind === 'sideIncome' || operation.kind === 'refund') return balance + operation.amount;
   return balance - operation.amount;
 }
 
@@ -95,6 +95,10 @@ export function calculateActual(input: FinanceV2ActualInput): FinanceV2Actual {
 
   const life = calculateScopeBalance('life', input.openingBalances.life, operations, checkpoints);
   const collection = calculateScopeBalance('collection', input.openingBalances.collection, operations, checkpoints);
+  const budgetMonth = input.budgetMonth ?? new Date().toISOString().slice(0, 7);
+  if (!/^\d{4}-\d{2}$/.test(budgetMonth)) throw new Error('Месяц бюджета должен иметь формат YYYY-MM.');
+  const sideIncomeTotal = operations.reduce((sum, operation) => sum + (operation.kind === 'sideIncome' && operation.scope === 'life' && operation.date.slice(0, 7) === budgetMonth ? operation.amount : 0), 0);
+  const lifeBudget = input.monthlyLimit + sideIncomeTotal;
   const available = Math.max(0, life.balance - reserveBalance);
   const reserveDeficit = Math.max(0, input.reserveTarget - reserveBalance);
 
@@ -102,6 +106,7 @@ export function calculateActual(input: FinanceV2ActualInput): FinanceV2Actual {
     life: {
       balance: life.balance,
       monthlyLimit: input.monthlyLimit,
+      budget: lifeBudget,
       reserveTarget: input.reserveTarget,
       reserveBalance,
       available,
