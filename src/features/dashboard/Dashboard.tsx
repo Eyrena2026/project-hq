@@ -34,7 +34,7 @@ export function Dashboard({data,budgetLimits,financialCushion,openTasks,late,sho
  <section className="budget-section">
   <div className="section-heading"><h2>Бюджет</h2><button onClick={()=>onNavigate('finance')}>Настроить <ChevronRight size={15}/></button></div>
   <button type="button" className="budget-gauge-button" onClick={()=>onNavigate("life")}><BudgetGauge large title="Свободно" remaining={lifeAvailable} limit={lifeBalance} detail={lifeDetail}/></button>
-  <div className="budget-small-grid">
+  <div className="budget-small-grid single">
    <button type="button" className="budget-gauge-button" onClick={()=>onNavigate("collection")}><BudgetGauge title="Коллекция" remaining={financeV2.actual.collection.balance} limit={snapshot.budgetLimits.collection} detail={financeV2.horizon.collection.remainingPayments>0?'К доплате '+money(financeV2.horizon.collection.remainingPayments):'Доплат пока нет'}/></button>
   </div>
  </section>
