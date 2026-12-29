@@ -79,16 +79,18 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
    </div>
    <div className="showcase-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onKeyDown={onKeyDown} tabIndex={images.length>1?0:undefined} role="group" aria-roledescription="карусель" aria-label="Фотографии витрины">
     {current?<>
-     <div className="showcase-backdrop" aria-hidden="true"><img src={current.src} alt="" draggable={false}/></div>
+     <div className="showcase-frame">
+      <div className="showcase-backdrop" aria-hidden="true"><img src={current.src} alt="" draggable={false}/></div>
      <button type="button" className="showcase-image-trigger" onPointerDown={handleImagePointerDown} onPointerMove={handleImagePointerMove} onPointerUp={handleImagePointerUp} onPointerCancel={handleImagePointerUp} onClick={handleImageClick} aria-label="Открыть изображение на весь экран">
       <img className="showcase-image" src={current.src} alt={current.name||'Изображение витрины'} draggable={false}/>
      </button>
      {images.length>1&&<>
       <button type="button" className="showcase-arrow showcase-arrow-left" onClick={event=>{event.stopPropagation();move(-1)}} aria-label="Предыдущее фото"><ChevronLeft size={24}/></button>
       <button type="button" className="showcase-arrow showcase-arrow-right" onClick={event=>{event.stopPropagation();move(1)}} aria-label="Следующее фото"><ChevronRight size={24}/></button>
-      <div className="showcase-counter">{activeIndex+1} / {images.length}</div>
+      <div className="showcase-counter" aria-label={'Изображение '+(activeIndex+1)+' из '+images.length}><span>{(activeIndex+1)+'/'+images.length}</span></div>
       <div className="showcase-dots" aria-label="Выбор изображения">{images.map((image,index)=><button key={image.id} type="button" className={'showcase-dot'+(index===activeIndex?' active':'')} onClick={event=>{event.stopPropagation();setActiveIndex(index)}} aria-label={'Показать фото '+(index+1)} aria-current={index===activeIndex?'true':undefined}/>)}</div>
      </>}
+     </div>
     </>:<div className="showcase-empty">
      <div className="showcase-empty-icon"><ImageIcon size={34}/></div><h3>{emptyTitle}</h3>
      <p>{emptyDescription}</p>
