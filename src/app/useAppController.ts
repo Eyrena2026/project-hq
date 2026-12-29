@@ -216,7 +216,7 @@ export function useAppController(){
  useEffect(()=>{void refresh().catch(()=>{})},[refresh]);
  useEffect(()=>{if(!toast)return;const t=window.setTimeout(()=>setToast(''),2400);return()=>window.clearTimeout(t)},[toast]);
 
- const add=(kind:EntityKind,financePreset?:{type:Transaction['type'];status:Transaction['status'];account:Transaction['account'];title:string;category:string})=>setDialog({kind,financePreset});
+ const add=(kind:EntityKind,financePreset?:{type:Transaction['type'];status:Transaction['status'];account:Transaction['account'];targetAccount?:Transaction['targetAccount'];title:string;category:string})=>setDialog({kind,financePreset});
  const edit=(kind:EntityKind,record:AnyRecord)=>setDialog({kind,record});
  const openProject=(project:Project)=>{setSelectedProjectId(project.id);setPage('projectDetail')};
  const openTask=(task:Task)=>{setSelectedTaskId(task.id);setTaskReturnPage(page);setPage('taskDetail')};
