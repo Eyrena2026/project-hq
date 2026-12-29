@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState,type KeyboardEvent as ReactKeyboardEvent,type ReactNode,type TouchEvent as ReactTouchEvent} from 'react';
 import {ChevronLeft,ChevronRight,Image as ImageIcon,Search} from 'lucide-react';
 import {money} from '../lib/format';
+import {getNextShowcaseIndex,getShowcaseSwipeDirection} from '../lib/showcase-carousel';
 import type {ShowcaseImage} from '../types';
 
 export function Heading({title,description,eyebrow='Раздел',action}:{title:string;description?:string;eyebrow?:string;action?:ReactNode}){return <div className="section-heading page-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1>{description&&<p>{description}</p>}</div>{action}</div>}
@@ -29,9 +30,9 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
  const [activeIndex,setActiveIndex]=useState(0);
  const touchStart=useRef<number|null>(null);
  useEffect(()=>{setActiveIndex(current=>Math.min(current,Math.max(0,images.length-1)))},[images.length]);
- const move=(direction:number)=>{if(images.length<2)return;setActiveIndex(current=>(current+direction+images.length)%images.length)};
+ const move=(direction:number)=>{if(images.length<2)return;setActiveIndex(current=>getNextShowcaseIndex(current,direction,images.length))};
  const onTouchStart=(event:ReactTouchEvent<HTMLDivElement>)=>{touchStart.current=event.changedTouches[0]?.clientX??null};
- const onTouchEnd=(event:ReactTouchEvent<HTMLDivElement>)=>{const start=touchStart.current;touchStart.current=null;if(start===null)return;const delta=(event.changedTouches[0]?.clientX??start)-start;if(Math.abs(delta)>44)move(delta<0?1:-1)};
+ const onTouchEnd=(event:ReactTouchEvent<HTMLDivElement>)=>{const start=touchStart.current;touchStart.current=null;if(start===null)return;const delta=(event.changedTouches[0]?.clientX??start)-start;const direction=getShowcaseSwipeDirection(delta);if(direction!==null)move(direction)};
  const onKeyDown=(event:ReactKeyboardEvent<HTMLDivElement>)=>{if(event.key==='ArrowRight'){event.preventDefault();move(1)}else if(event.key==='ArrowLeft'){event.preventDefault();move(-1)}};
  const current=images[activeIndex];
  return <section className="showcase-gallery" aria-label="Витрина">
@@ -40,6 +41,7 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
   </div>
   <div className="showcase-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onKeyDown={onKeyDown} tabIndex={images.length>1?0:undefined} role="group" aria-roledescription="карусель" aria-label="Фотографии витрины">
    {current?<>
+    <div className="showcase-backdrop" aria-hidden="true"><img src={current.src} alt="" draggable={false}/></div>
     <img className="showcase-image" src={current.src} alt={current.name||'Изображение витрины'} draggable={false}/>
     {images.length>1&&<>
      <button type="button" className="showcase-arrow showcase-arrow-left" onClick={()=>move(-1)} aria-label="Предыдущее фото"><ChevronLeft size={24}/></button>
