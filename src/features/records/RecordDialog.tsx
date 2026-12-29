@@ -2,7 +2,7 @@ import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {X} from 'lucide-react';
 import {compressImage} from '../../lib/images';
 import {validateFinanceOperation} from '../../domain/finance/validate-operation';
-import {getCollectionBalanceForValidation} from '../../domain/finance-v2/collection-validation.ts';
+import {getCollectionBalanceForValidation,getLifeBalanceForValidation} from '../../domain/finance-v2/collection-validation.ts';
 import {getFinanceV2Data,listActive,now,saveRecord} from '../../lib/repository';
 import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction,ReferenceLink} from '../../types';
 import {normalizeReferenceInput,safeReferenceHref} from './ReferenceLinksPanel';
@@ -39,12 +39,14 @@ export function RecordDialog({kind,record,projects,transactions,monthlyLimit,ini
   await saveRecord('waiting',{...common,createdAt,title:form.title.trim(),description:form.description,projectId:form.projectId||undefined,responsible:form.responsible,status:form.status as WaitingItem['status'],lastContactAt:form.lastContactAt||undefined,expectedAt:form.expectedAt||undefined,nextCheckAt:form.nextCheckAt||undefined,notes:form.notes,photos,references:savedReferences});
  }else{
   const payload={...common,createdAt,title:form.title.trim()||'Финансовая операция',projectId:form.projectId||undefined,amount:Number(form.amount)||0,currency:'RUB' as const,type:form.type as Transaction['type'],status:form.status as Transaction['status'],category:form.category,date:form.date,comment:form.comment,account:(form.account as Transaction['account']||(form.type==='income'?'free':'monthly')),targetAccount:form.type==='transfer'?(form.targetAccount as Transaction['targetAccount']):undefined};
-  let collectionBalance:number|undefined;
-  if(payload.status==='paid'&&(payload.type==='expense'||payload.type==='plannedExpense'||payload.type==='transfer')&&payload.account==='collection'){
+  let collectionBalance:number|undefined,lifeBalance:number|undefined;
+  if(payload.status==='paid'&&(payload.type==='expense'||payload.type==='plannedExpense'||payload.type==='transfer')){
    const [latestTransactions,financeV2]=await Promise.all([listActive('transaction'),getFinanceV2Data()]);
-   collectionBalance=getCollectionBalanceForValidation({transactions:latestTransactions,financeV2,monthlyLimit,excludeTransactionId:payload.id});
+   const input={transactions:latestTransactions,financeV2,monthlyLimit,excludeTransactionId:payload.id};
+   if(payload.account==='collection')collectionBalance=getCollectionBalanceForValidation(input);
+   else if(payload.account==='free')lifeBalance=getLifeBalanceForValidation(input);
   }
-  const validation=validateFinanceOperation({transactions,operation:{...payload,id:payload.id||'pending',updatedAt:now()},monthlyLimit,createdAt,collectionBalance});
+  const validation=validateFinanceOperation({transactions,operation:{...payload,id:payload.id||'pending',updatedAt:now()},monthlyLimit,createdAt,collectionBalance,lifeBalance});
   if(!validation.valid){setError(validation.error);setSaving(false);return}
   await saveRecord('transaction',payload);
  }

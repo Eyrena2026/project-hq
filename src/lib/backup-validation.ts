@@ -172,6 +172,8 @@ function validatePreorders(value: unknown): Preorder[] {
     if (row.status === 'completed' && (row.paidAmount as number) < (row.totalAmount as number)) throw new Error(`Предзаказ ${index + 1} отмечен оплаченным до полной оплаты.`);
     if (!['future', 'available', 'active'].includes(String(row.layer))) throw new Error(`Слой предзаказа ${index + 1} неизвестен.`);
     if (!['open', 'completed', 'cancelled'].includes(String(row.status))) throw new Error(`Статус предзаказа ${index + 1} неизвестен.`);
+    if (row.advanceAmount !== undefined && (typeof row.advanceAmount !== 'number' || !Number.isFinite(row.advanceAmount) || row.advanceAmount < 0 || row.advanceAmount > (row.totalAmount as number))) throw new Error(`Аванс предзаказа ${index + 1} имеет неверный формат.`);
+    if (row.topUpDate !== undefined && !validateDate(row.topUpDate)) throw new Error(`Дата доплаты предзаказа ${index + 1} некорректна.`);
     if (row.expectedPaymentMonth !== undefined && (typeof row.expectedPaymentMonth !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(row.expectedPaymentMonth))) throw new Error(`Месяц доплаты предзаказа ${index + 1} некорректен.`);
     const validateDate = (value: unknown) => {
       if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
@@ -211,6 +213,7 @@ function validateFinanceV2Settings(value: unknown): FinanceV2Settings[] {
       throw new Error('Начальные балансы Finance v2 имеют неверный формат.');
     }
     if (typeof row.reserveTarget !== 'number' || !Number.isFinite(row.reserveTarget) || row.reserveTarget < 0) throw new Error('Цель подушки Finance v2 имеет неверный формат.');
+    if (row.reserveBalance !== undefined && (typeof row.reserveBalance !== 'number' || !Number.isFinite(row.reserveBalance) || row.reserveBalance < 0)) throw new Error('Фактическая сумма подушки Finance v2 имеет неверный формат.');
   }
   return rows as unknown as FinanceV2Settings[];
 }

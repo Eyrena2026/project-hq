@@ -47,13 +47,13 @@ export function validateFinanceOperation({
   }
 
   const source = operation.account;
-  if (source !== 'free' && source !== 'monthly' && source !== 'collection') {
+  if (source !== 'free' && source !== 'collection') {
     return { valid: false, error: 'Выбери бюджет, из которого списать средства.' };
   }
 
   if (operation.type === 'transfer') {
     const destination = operation.targetAccount;
-    if (destination !== 'free' && destination !== 'monthly' && destination !== 'collection') {
+    if (destination !== 'free' && destination !== 'collection') {
       return { valid: false, error: 'Выбери бюджет, в который перевести средства.' };
     }
     if (destination === source) {

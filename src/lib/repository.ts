@@ -3,7 +3,9 @@ import { parseBackup } from './backup-validation.ts';
 import type { EntityTable } from 'dexie';
 import type { BaseRecord, EntityKind, EntityMap, FinanceSettings, Transaction } from '../types';
 import type { BalanceCheckpoint, ExpectedIncome, FinanceV2Settings, Preorder } from '../domain/finance-v2/types';
-import { normalizeBalanceCheckpoints } from '../domain/finance-v2/engine/checkpoint.ts';
+import { normalizeBalanceCheckpoints, isValidCheckpointDate } from '../domain/finance-v2/engine/checkpoint.ts';
+import { adaptLegacyTransactions } from '../domain/finance-v2/adapters/legacy-finance-adapter.ts';
+import { calculateActual } from '../domain/finance-v2/engine/actual.ts';
 import { createExpectedIncomeReceiptOperation } from '../domain/finance-v2/engine/expected-income.ts';
 import { createPreorderPaymentOperation, createPreorderRefundOperation, preorderRemainingAmount } from '../domain/finance-v2/engine/preorder.ts';
 
@@ -217,6 +219,34 @@ export async function recordPreorderPayment(input: {
       scheduledPayments,
       status: paidAmount >= item.totalAmount ? 'completed' : 'open',
     });
+    return { created: true };
+  });
+}
+
+export async function recordPreorderActivation(input: { preorderId: string; activationId: string; date: string; advanceAmount: number; topUpDate: string }): Promise<{ created: boolean }> {
+  if (!input.preorderId.trim() || !input.activationId.trim() || !isValidCheckpointDate(input.date) || (input.topUpDate && !isValidCheckpointDate(input.topUpDate))) throw new Error('Проверь даты и идентификаторы активации предзаказа.');
+  if (!Number.isFinite(input.advanceAmount) || input.advanceAmount < 0) throw new Error('Аванс должен быть неотрицательной суммой.');
+  const operationId = 'preorder:' + input.preorderId + ':activation:' + input.activationId;
+  return db.transaction('rw', [db.preorders, db.transactions, db.balanceCheckpoints, db.financeV2Settings], async () => {
+    if (await db.transactions.get(operationId)) return { created: false };
+    const item = await db.preorders.get(input.preorderId);
+    if (!item || item.status !== 'open') throw new Error('Предзаказ для активации не найден.');
+    if (item.layer !== 'available') return { created: false };
+    const remaining = preorderRemainingAmount(item);
+    if (input.advanceAmount > remaining) throw new Error('Аванс превышает остаток предзаказа.');
+    const scheduled = (item.scheduledPayments ?? []).reduce((sum, payment) => sum + Math.max(0, payment.amount - (payment.paidAmount ?? 0)), 0);
+    const dueAmount = remaining - input.advanceAmount;
+    if (scheduled > dueAmount + 0.001) throw new Error('Существующий график доплат превышает остаток после аванса.');
+    const newDueAmount = Math.max(0, dueAmount - scheduled);
+    if (newDueAmount > 0 && (!input.topUpDate || input.topUpDate <= input.date)) throw new Error('Укажи дату доплаты позже даты активации.');
+    const [transactions, checkpoints, settings] = await Promise.all([db.transactions.toArray(), db.balanceCheckpoints.toArray(), db.financeV2Settings.get('main')]);
+    const actual = calculateActual({ openingBalances: settings?.openingBalances ?? { life: 0, collection: 0 }, operations: adaptLegacyTransactions(transactions.filter(row => !row.deletedAt)), checkpoints: normalizeBalanceCheckpoints(checkpoints), monthlyLimit: 0, reserveTarget: settings?.reserveTarget ?? 0, reserveBalance: settings?.reserveBalance ?? 0 });
+    if (input.advanceAmount > actual.collection.balance + 0.001) throw new Error('В фонде коллекции недостаточно средств для аванса.');
+    const timestamp = now();
+    if (input.advanceAmount > 0) await db.transactions.add({ id: operationId, createdAt: timestamp, updatedAt: timestamp, deletedAt: null, title: 'Аванс · ' + item.title, amount: input.advanceAmount, currency: 'RUB', type: 'expense', status: 'paid', category: 'Коллекция', date: input.date, comment: 'Активация предзаказа ' + item.id, account: 'collection' });
+    const scheduledPayments = [...(item.scheduledPayments ?? [])];
+    if (newDueAmount > 0) scheduledPayments.push({ id: input.activationId + ':due', date: input.topUpDate, amount: newDueAmount });
+    await db.preorders.put({ ...item, layer: 'active', paidAmount: item.paidAmount + input.advanceAmount, advanceAmount: input.advanceAmount, topUpDate: input.topUpDate || undefined, expectedPaymentMonth: input.topUpDate ? input.topUpDate.slice(0, 7) : item.expectedPaymentMonth, scheduledPayments, status: item.paidAmount + input.advanceAmount >= item.totalAmount ? 'completed' : 'open' });
     return { created: true };
   });
 }
