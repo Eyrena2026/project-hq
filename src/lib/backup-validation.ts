@@ -47,7 +47,7 @@ function validateBackupRows(name: string, value: unknown, required: string[] = [
       throw new Error(`Идентификатор «${item.id}» повторяется в разделе «${name}» резервной копии.`);
     }
     ids.add(item.id);
-    for (const field of ['title', 'description', 'category', 'content', 'responsible', 'notes', 'comment', 'date', 'status', 'type', 'currency', 'createdAt', 'updatedAt', 'projectId', 'startDate', 'dueDate', 'lastContactAt', 'expectedAt', 'nextCheckAt', 'priority', 'progressMode', 'completedAt', 'cover']) {
+    for (const field of ['title', 'description', 'category', 'content', 'responsible', 'notes', 'comment', 'date', 'status', 'type', 'currency', 'createdAt', 'updatedAt', 'projectId', 'startDate', 'dueDate', 'lastContactAt', 'expectedAt', 'nextCheckAt', 'priority', 'progressMode', 'completedAt', 'cover', 'description', 'photo', 'link', 'contact']) {
       if (item[field] !== undefined && typeof item[field] !== 'string') {
         throw new Error(`Поле «${field}» в разделе «${name}» имеет неверный формат.`);
       }
@@ -171,6 +171,14 @@ function validatePreorders(value: unknown): Preorder[] {
     if (!['future', 'available', 'active'].includes(String(row.layer))) throw new Error(`Слой предзаказа ${index + 1} неизвестен.`);
     if (!['open', 'completed', 'cancelled'].includes(String(row.status))) throw new Error(`Статус предзаказа ${index + 1} неизвестен.`);
     if (row.expectedPaymentMonth !== undefined && (typeof row.expectedPaymentMonth !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(row.expectedPaymentMonth))) throw new Error(`Месяц доплаты предзаказа ${index + 1} некорректен.`);
+    if (row.description !== undefined && (typeof row.description !== 'string' || row.description.length > 4000)) throw new Error(`Описание предзаказа ${index + 1} слишком длинное или имеет неверный формат.`);
+    if (row.contact !== undefined && (typeof row.contact !== 'string' || row.contact.length > 300)) throw new Error(`Контакт предзаказа ${index + 1} имеет неверный формат.`);
+    if (row.photo !== undefined && (typeof row.photo !== 'string' || !row.photo.startsWith('data:image/') || row.photo.length > 12_000_000)) throw new Error(`Фото предзаказа ${index + 1} имеет неверный формат или слишком велико.`);
+    if (row.link !== undefined) {
+      if (typeof row.link !== 'string' || row.link.length > 2048) throw new Error(`Ссылка предзаказа ${index + 1} имеет неверный формат.`);
+      let parsed: URL; try { parsed = new URL(row.link); } catch { throw new Error(`Ссылка предзаказа ${index + 1} имеет неверный формат.`); }
+      if (!['https:', 'http:'].includes(parsed.protocol)) throw new Error(`Ссылка предзаказа ${index + 1} должна использовать HTTP(S).`);
+    }
   }
   return rows as unknown as Preorder[];
 }
