@@ -1,7 +1,7 @@
 import {useCallback,useEffect,useRef,useState,type KeyboardEvent as ReactKeyboardEvent,type ReactNode,type TouchEvent as ReactTouchEvent} from 'react';
 import {ChevronLeft,ChevronRight,Image as ImageIcon,Search,X} from 'lucide-react';
 import {money} from '../lib/format';
-import {getNextShowcaseIndex,getShowcaseSwipeDirection} from '../lib/showcase-carousel';
+import {getNextShowcaseIndex,getShowcaseSwipeDirection,isShowcaseTap} from '../lib/showcase-carousel';
 import type {ShowcaseImage} from '../types';
 
 export function Heading({title,description,eyebrow='Раздел',action}:{title:string;description?:string;eyebrow?:string;action?:ReactNode}){return <div className="section-heading page-heading"><div><div className="eyebrow">{eyebrow}</div><h1>{title}</h1>{description&&<p>{description}</p>}</div>{action}</div>}
@@ -65,7 +65,7 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
  };
  const handleImagePointerMove=(event:React.PointerEvent<HTMLButtonElement>)=>{
   const start=imagePointerStart.current;
-  if(start&&Math.hypot(event.clientX-start.x,event.clientY-start.y)>10)suppressImageClick.current=true;
+  if(start&&!isShowcaseTap(event.clientX-start.x,event.clientY-start.y))suppressImageClick.current=true;
  };
  const handleImagePointerUp=()=>{imagePointerStart.current=null};
  const handleImageClick=()=>{
@@ -98,8 +98,8 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
   {lightboxOpen&&current&&<div className="showcase-lightbox" role="dialog" aria-modal="true" aria-label="Полноэкранный просмотр изображения" onClick={event=>{if(event.target===event.currentTarget)closeLightbox()}}>
    <div className="showcase-lightbox-backdrop" aria-hidden="true"><img src={current.src} alt="" draggable={false}/></div>
    <button type="button" className="showcase-lightbox-close" onClick={event=>{event.stopPropagation();closeLightbox()}} aria-label="Закрыть полноэкранный просмотр"><X size={24}/></button>
-   <div className="showcase-lightbox-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onClick={event=>event.stopPropagation()}>
-    <img className="showcase-lightbox-image" src={current.src} alt={current.name||'Изображение витрины'} draggable={false}/>
+   <div className="showcase-lightbox-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+    <img className="showcase-lightbox-image" src={current.src} alt={current.name||'Изображение витрины'} draggable={false} onClick={event=>event.stopPropagation()}/>
     {images.length>1&&<>
      <button type="button" className="showcase-lightbox-arrow showcase-lightbox-arrow-left" onClick={event=>{event.stopPropagation();move(-1)}} aria-label="Предыдущее фото"><ChevronLeft size={28}/></button>
      <button type="button" className="showcase-lightbox-arrow showcase-lightbox-arrow-right" onClick={event=>{event.stopPropagation();move(1)}} aria-label="Следующее фото"><ChevronRight size={28}/></button>
