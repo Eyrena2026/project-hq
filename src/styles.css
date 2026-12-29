@@ -1984,3 +1984,72 @@ body{
 .showcase-lightbox-arrow-left{left:8px}.showcase-lightbox-arrow-right{right:8px}
 .showcase-lightbox-counter{position:absolute;z-index:2;left:50%;bottom:10px;transform:translateX(-50%);padding:5px 9px;border:1px solid rgba(255,255,255,.3);border-radius:999px;background:rgba(20,29,46,.58);color:#fff;font-size:11px;font-variant-numeric:tabular-nums;backdrop-filter:blur(7px)}
 @media(prefers-reduced-motion:no-preference){.showcase-lightbox-close,.showcase-lightbox-arrow{transition:background .15s ease,transform .15s ease}.showcase-lightbox-close:active{transform:scale(.96)}.showcase-lightbox-arrow:active{transform:translateY(-50%) scale(.96)}}
+
+
+/* Unified Azure masthead: artwork and wordmark share one seamless card. */
+.azure-header-composition{
+ border:1px solid rgba(123,139,211,.48);
+ border-radius:27px 22px 29px 21px;
+}
+.azure-header-composition .brand-row{
+ height:36%;
+ border:0;
+ border-radius:0;
+ background:linear-gradient(
+  180deg,
+  rgba(17,25,62,0) 0%,
+  rgba(17,25,62,.34) 24%,
+  rgba(17,25,62,.78) 62%,
+  rgba(17,25,62,.96) 100%
+ );
+ -webkit-backdrop-filter:none;
+ backdrop-filter:none;
+}
+.azure-header-art img{
+ object-position:50% 15%;
+}
+.azure-header-composition .brand-title{
+ font-size:clamp(18px,4.9cqw,22px);
+ line-height:1.08;
+ letter-spacing:.005em;
+}
+.azure-header-composition .brand-title .azure-script{
+ font-size:1.12em;
+ line-height:1.08;
+ vertical-align:baseline;
+ margin-inline:.08em;
+ padding:0 .26em .12em 0;
+}
+.azure-header-composition .brand-title .azure-script::after{
+ bottom:0;
+}
+.topbar.azure-masthead{
+ border:0;
+ outline:0;
+ box-shadow:none;
+}
+.header-preview{
+ border:0;
+ outline:0;
+ box-shadow:none;
+ border-radius:27px 22px 29px 21px;
+}
+@media(max-width:420px){
+ .topbar.azure-masthead{
+  margin:calc(-1 * max(env(safe-area-inset-top,0px),24px)) -14px 20px;
+ }
+ .azure-header-composition{
+  border-radius:27px 22px 29px 21px;
+ }
+ .azure-header-composition .brand-row{
+  border-radius:0;
+ }
+ .header-preview .azure-header-composition{
+  border-radius:27px 22px 29px 21px;
+ }
+}
+@media(min-width:421px){
+ .topbar.azure-masthead{
+  margin-top:-16px;
+ }
+}
