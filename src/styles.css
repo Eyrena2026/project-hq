@@ -1511,3 +1511,76 @@ body{
 .finance-v2-payment-summary small{font-size:9px;color:#b8c8e5;line-height:1.35}
 .finance-v2-payment-summary b{font-size:12px;color:#8de0fa;overflow-wrap:anywhere}
 @media(max-width:390px){.finance-v2-calendar{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-v2-payment-summary{grid-template-columns:1fr}.finance-v2-row{flex-wrap:wrap}.finance-v2-pay-button{margin-left:auto}}
+
+
+/* Finance v2 light surface: keep Life and Collection visually aligned with the dashboard. */
+.finance-v2-page{color:#292d50}
+.finance-v2-page .page-heading h1{color:#292d50}
+.finance-v2-page .page-heading p{color:#686d8d}
+.finance-v2-page .eyebrow{color:#398ac7}
+.finance-v2-page .finance-v2-hero,
+.finance-v2-page .finance-v2-panel{
+ border:1px solid rgba(92,125,184,.22);
+ background:linear-gradient(145deg,#fff 0%,#f4f5fc 72%,#eaf3fc 100%);
+ color:#292d50;
+ box-shadow:0 10px 24px rgba(38,38,67,.09),0 2px 6px rgba(72,105,178,.06),inset 0 1px 0 rgba(255,255,255,.96);
+}
+.finance-v2-page .finance-v2-hero>span{color:#5486b9}
+.finance-v2-page .finance-v2-hero>strong{color:#292d50}
+.finance-v2-page .finance-v2-hero p{color:#6b7190}
+.finance-v2-page .finance-v2-two>div,
+.finance-v2-page .finance-v2-payment-summary>div{background:linear-gradient(145deg,#f4f7fd,#eaf1fb)}
+.finance-v2-page .finance-v2-two small{color:#69708d}
+.finance-v2-page .finance-v2-two b,
+.finance-v2-page .finance-v2-payment-summary b{color:#398ac7}
+.finance-v2-page .finance-v2-panel-head{color:#292d50}
+.finance-v2-page .finance-v2-panel label{color:#555d7c}
+.finance-v2-page .finance-v2-panel input,
+.finance-v2-page .finance-v2-inline input{border:1px solid #d8deed;background:#fff;color:#292d50}
+.finance-v2-page .finance-v2-row{border-top:1px solid #e4e8f2}
+.finance-v2-page .finance-v2-row b{color:#292d50}
+.finance-v2-page .finance-v2-row small{color:#777d99}
+.finance-v2-page .finance-v2-row strong{color:#398ac7}
+.finance-v2-page .finance-v2-inline button,
+.finance-v2-page .finance-v2-pay-button{border:1px solid #b8d8f3;background:#eaf5ff;color:#287bb8}
+.finance-v2-page .finance-v2-calendar-month{border-color:#dce4f2;background:#fff;color:#292d50}
+.finance-v2-page .finance-v2-calendar-month span{color:#737995}
+.finance-v2-page .finance-v2-calendar-month.selected{border-color:#82bce9;background:#eaf5ff}
+.finance-v2-page .finance-v2-calendar-details{border-color:#e2e7f1}
+.finance-v2-page .finance-v2-calendar-details>b,
+.finance-v2-page .finance-v2-month-detail{color:#424967}
+.finance-v2-page .finance-v2-month-detail{border-color:#e7eaf2}
+.finance-v2-page .finance-v2-month-detail strong{color:#398ac7}
+.finance-v2-page .finance-v2-hint{color:#747b97}
+.finance-v2-page .finance-v2-life-meter{height:10px;margin:4px 0 14px;border-radius:20px;background:#e1e9f4;overflow:hidden}
+.finance-v2-page .finance-v2-life-meter i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#8bc9f3,#4e9edc);box-shadow:0 0 8px #68b4e866}
+.finance-v2-page .finance-v2-life-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.finance-v2-page .finance-v2-life-summary>div{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:linear-gradient(145deg,#f5f8fd,#edf3fb)}
+.finance-v2-page .finance-v2-life-summary small{color:#737995;font-size:11px}
+.finance-v2-page .finance-v2-life-summary b{color:#398ac7;font-size:16px}
+.finance-v2-page .finance-v2-hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.finance-v2-page .finance-v2-hero-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.finance-v2-page .finance-v2-row.transaction{color:#292d50}
+.finance-v2-page .finance-v2-row.transaction:hover{background:#f6f9fe}
+.finance-v2-page .finance-v2-error{color:#bd456c!important}
+.finance-sheet{border-color:#d8e2f1;background:linear-gradient(145deg,#fff,#f1f4fb);color:#292d50;box-shadow:0 18px 50px rgba(27,38,72,.22)}
+.finance-sheet-grip{background:#b5c9df}
+.finance-sheet h2,.finance-sheet>b{color:#292d50}
+.finance-sheet p,.finance-sheet label{color:#606987}
+.finance-sheet input,.finance-sheet select{border-color:#d8deed;background:#fff;color:#292d50}
+.finance-sheet .finance-v2-payment-summary>div{background:#eef4fb}
+.finance-scope-tabs{border-color:#dbe3f0;background:#eef3fb}
+.finance-scope-tabs button{color:#58617f}
+.finance-scope-tabs button.active{background:linear-gradient(135deg,#8cc8f0,#6d9fdf);color:#183454}
+.budget-section .budget-gauge{
+ border-color:rgba(111,154,205,.28);
+ background:linear-gradient(145deg,#fff 0%,#f0f5fc 72%,#e7f2fc 100%);
+ box-shadow:0 10px 22px rgba(38,70,112,.10),inset 0 1px 0 #fff;
+}
+.budget-section .budget-gauge-title{color:#3b4c70}
+.budget-section .gauge-track{stroke:#dce6f2}
+.budget-section .gauge-progress{stroke:#75b9e9;filter:drop-shadow(0 0 4px #75b9e955)}
+.budget-section .gauge-percent{fill:#398ac7}
+.budget-section .gauge-amount{color:#293451}
+.budget-section .gauge-amount span,.budget-section .gauge-detail{color:#727d98}
+@media(max-width:420px){.finance-v2-page .finance-v2-hero-actions button{flex:1}}
