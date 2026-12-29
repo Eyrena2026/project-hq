@@ -50,7 +50,7 @@ export function FinanceV2Page({records,budgetLimits,financialCushion,initialScop
  const preorderPreviewUnitPrice=Math.max(0,Number(preorderAmount)||0);
  const preorderPreviewRawTotal=preorderPreviewUnitPrice*preorderPreviewQuantity;
  const preorderPreviewTotal=Number.isFinite(preorderPreviewRawTotal)?preorderPreviewRawTotal:Number.MAX_SAFE_INTEGER;
- const preorderPreviewAdvance=Math.max(0,Number(preorderAdvance)||0);
+ const preorderPreviewAdvanceRaw=Number(preorderAdvance); const preorderPreviewAdvance=Number.isFinite(preorderPreviewAdvanceRaw)?Math.max(0,preorderPreviewAdvanceRaw):0;
  const preorderAdvancePreview=calculatePreorderActivationAmounts({totalAmount:preorderPreviewTotal,quantity:preorderPreviewQuantity,advanceAmount:preorderPreviewAdvance,advanceMode:preorderAdvanceMode});
  const preorderAdvanceExceedsRemaining=preorderAdvancePreview.advanceTotal>Math.max(0,preorderPreviewTotal-(editingPreorder?.paidAmount??0))+0.001;
  const refresh=async()=>setStored(await getFinanceV2Data());
