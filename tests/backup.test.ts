@@ -268,3 +268,35 @@ test('backup v4 rejects duplicate checkpoint dates, malformed layers and missing
   assert.throws(() => parseBackup(backup(4, { ...baseData, preorders: [{ id: 'p', title: 'X', totalAmount: 10, paidAmount: 0, layer: 'unknown', status: 'open' }] })), /Слой предзаказа/);
   assert.throws(() => parseBackup(backup(4, { appSettings: [] })), /отсутствует раздел/);
 });
+
+test('backup v4 preserves optional preorder card details', () => {
+  const preorder = {
+    id: 'preorder-1', title: 'Artbook', totalAmount: 12000, paidAmount: 1500,
+    layer: 'active', status: 'open', expectedPaymentMonth: '2027-02',
+    description: 'Limited edition artbook', photo: 'data:image/jpeg;base64,AAAA',
+    link: 'https://example.com/preorder', contact: '@artist',
+  };
+  const parsed = parseBackup(backup(4, {
+    appSettings: [], preorders: [preorder],
+    financeV2Settings: [{ id: 'main', openingBalances: { life: 0, collection: 0 }, reserveTarget: 5000 }],
+  }));
+  assert.deepEqual(parsed.preorders[0], preorder);
+});
+
+test('backup v4 rejects unsafe preorder links and oversized or malformed photos', () => {
+  const base = { id: 'preorder-1', title: 'Artbook', totalAmount: 12000, paidAmount: 0, layer: 'future', status: 'open' };
+  for (const override of [
+    { link: 'javascript:alert(1)' },
+    { link: 'file:///etc/passwd' },
+    { link: 'x'.repeat(2049) },
+    { photo: 'https://example.com/image.jpg' },
+    { photo: 'data:image/png;base64,' + 'x'.repeat(12_000_001) },
+    { description: 'x'.repeat(4001) },
+    { contact: 'x'.repeat(301) },
+  ]) {
+    assert.throws(() => parseBackup(backup(4, {
+      appSettings: [], preorders: [{ ...base, ...override }],
+      financeV2Settings: [{ id: 'main', openingBalances: { life: 0, collection: 0 }, reserveTarget: 0 }],
+    })));
+  }
+});
