@@ -9,9 +9,9 @@ export function Stat({label,value,icon,tone='blue'}:{label:string;value:string|n
 
 export function Empty({title,description,action}:{title:string;description:string;action?:ReactNode}){return <div className="empty-state"><h3>{title}</h3><p>{description}</p>{action}</div>}
 
-export function BudgetGauge({title,remaining,limit,large=false,detail,overage=0}:{title:string;remaining:number;limit:number;large?:boolean;detail?:string;overage?:number}){
+export function BudgetGauge({title,remaining,limit,large=false,detail,overage=0,tone='blue'}:{title:string;remaining:number;limit:number;large?:boolean;detail?:string;overage?:number;tone?:'blue'|'pink'}){
  const pct=limit>0?Math.max(0,Math.min(100,Math.round(remaining/limit*100))):0;
- return <div className={'budget-gauge '+(large?'budget-gauge-large':'')}>
+ return <div className={'budget-gauge budget-gauge-'+tone+(large?' budget-gauge-large':'')}>
   <div className="budget-gauge-title">{title}</div>
   <svg className="gauge-svg" viewBox="0 0 180 104" role="img" aria-label={title+': осталось '+money(remaining)+(limit>0?' из '+money(limit):', лимит не задан')}>
    <path className="gauge-track" d="M 18 90 A 72 72 0 0 1 162 90" pathLength="100"/>
