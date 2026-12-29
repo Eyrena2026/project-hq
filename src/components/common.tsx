@@ -1,5 +1,5 @@
-import {useEffect,useRef,useState,type KeyboardEvent as ReactKeyboardEvent,type ReactNode,type TouchEvent as ReactTouchEvent} from 'react';
-import {ChevronLeft,ChevronRight,Image as ImageIcon,Search} from 'lucide-react';
+import {useCallback,useEffect,useRef,useState,type KeyboardEvent as ReactKeyboardEvent,type ReactNode,type TouchEvent as ReactTouchEvent} from 'react';
+import {ChevronLeft,ChevronRight,Image as ImageIcon,Search,X} from 'lucide-react';
 import {money} from '../lib/format';
 import {getNextShowcaseIndex,getShowcaseSwipeDirection} from '../lib/showcase-carousel';
 import type {ShowcaseImage} from '../types';
@@ -26,35 +26,88 @@ export function BudgetGauge({title,remaining,limit,large=false,detail,overage=0,
  </div>;
 }
 
-export function ShowcaseGallery({images,title='Витрина',description='Изображения, которые хочется держать на виду.',emptyTitle='Витрина пока пуста',emptyDescription='Добавь арты, фотографии коллекции и другие изображения.'}:{images:ShowcaseImage[];title?:string;description?:string;emptyTitle?:string;emptyDescription?:string}){
+export function ShowcaseGallery({images,title='Витрина',description='Изображения, которые хочется держать на виду.',emptyTitle='Витрина пока пуста',emptyDescription='Добавь арты, фотографии коллекции и другие изображения.',onRegisterBackHandler}:{images:ShowcaseImage[];title?:string;description?:string;emptyTitle?:string;emptyDescription?:string;onRegisterBackHandler?:(handler:()=>boolean)=>()=>void}){
  const [activeIndex,setActiveIndex]=useState(0);
+ const [lightboxOpen,setLightboxOpen]=useState(false);
  const touchStart=useRef<number|null>(null);
+ const imagePointerStart=useRef<{x:number;y:number}|null>(null);
+ const suppressImageClick=useRef(false);
  useEffect(()=>{setActiveIndex(current=>Math.min(current,Math.max(0,images.length-1)))},[images.length]);
- const move=(direction:number)=>{if(images.length<2)return;setActiveIndex(current=>getNextShowcaseIndex(current,direction,images.length))};
+ const move=useCallback((direction:number)=>{if(images.length<2)return;setActiveIndex(current=>getNextShowcaseIndex(current,direction,images.length))},[images.length]);
  const onTouchStart=(event:ReactTouchEvent<HTMLDivElement>)=>{touchStart.current=event.changedTouches[0]?.clientX??null};
  const onTouchEnd=(event:ReactTouchEvent<HTMLDivElement>)=>{const start=touchStart.current;touchStart.current=null;if(start===null)return;const delta=(event.changedTouches[0]?.clientX??start)-start;const direction=getShowcaseSwipeDirection(delta);if(direction!==null)move(direction)};
  const onKeyDown=(event:ReactKeyboardEvent<HTMLDivElement>)=>{if(event.key==='ArrowRight'){event.preventDefault();move(1)}else if(event.key==='ArrowLeft'){event.preventDefault();move(-1)}};
+ const closeLightbox=useCallback(()=>{
+  setLightboxOpen(false);
+  if(window.history.state?.showcaseLightbox===true)window.history.back();
+ },[]);
+ useEffect(()=>{
+  if(!lightboxOpen)return;
+  window.history.pushState({...window.history.state,showcaseLightbox:true},'');
+  const onPopState=()=>setLightboxOpen(false);
+  const onWindowKeyDown=(event:KeyboardEvent)=>{
+   if(event.key==='Escape'){event.preventDefault();closeLightbox()}
+   else if(event.key==='ArrowRight'){event.preventDefault();move(1)}
+   else if(event.key==='ArrowLeft'){event.preventDefault();move(-1)}
+  };
+  window.addEventListener('popstate',onPopState);
+  window.addEventListener('keydown',onWindowKeyDown);
+  return()=>{window.removeEventListener('popstate',onPopState);window.removeEventListener('keydown',onWindowKeyDown)};
+ },[lightboxOpen,closeLightbox,move]);
+ useEffect(()=>{
+  if(!lightboxOpen||!onRegisterBackHandler)return;
+  return onRegisterBackHandler(()=>{closeLightbox();return true});
+ },[lightboxOpen,onRegisterBackHandler,closeLightbox]);
  const current=images[activeIndex];
- return <section className="showcase-gallery" aria-label="Витрина">
-  <div className="showcase-heading">
-   <div><h2>{title}</h2><p>{description}</p></div>
-  </div>
-  <div className="showcase-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onKeyDown={onKeyDown} tabIndex={images.length>1?0:undefined} role="group" aria-roledescription="карусель" aria-label="Фотографии витрины">
-   {current?<>
-    <div className="showcase-backdrop" aria-hidden="true"><img src={current.src} alt="" draggable={false}/></div>
-    <img className="showcase-image" src={current.src} alt={current.name||'Изображение витрины'} draggable={false}/>
+ const handleImagePointerDown=(event:React.PointerEvent<HTMLButtonElement>)=>{
+  imagePointerStart.current={x:event.clientX,y:event.clientY};
+  suppressImageClick.current=false;
+ };
+ const handleImagePointerMove=(event:React.PointerEvent<HTMLButtonElement>)=>{
+  const start=imagePointerStart.current;
+  if(start&&Math.hypot(event.clientX-start.x,event.clientY-start.y)>10)suppressImageClick.current=true;
+ };
+ const handleImagePointerUp=()=>{imagePointerStart.current=null};
+ const handleImageClick=()=>{
+  if(suppressImageClick.current){suppressImageClick.current=false;return}
+  setLightboxOpen(true);
+ };
+ return <>
+  <section className="showcase-gallery" aria-label="Витрина">
+   <div className="showcase-heading">
+    <div><h2>{title}</h2><p>{description}</p></div>
+   </div>
+   <div className="showcase-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onKeyDown={onKeyDown} tabIndex={images.length>1?0:undefined} role="group" aria-roledescription="карусель" aria-label="Фотографии витрины">
+    {current?<>
+     <div className="showcase-backdrop" aria-hidden="true"><img src={current.src} alt="" draggable={false}/></div>
+     <button type="button" className="showcase-image-trigger" onPointerDown={handleImagePointerDown} onPointerMove={handleImagePointerMove} onPointerUp={handleImagePointerUp} onPointerCancel={handleImagePointerUp} onClick={handleImageClick} aria-label="Открыть изображение на весь экран">
+      <img className="showcase-image" src={current.src} alt={current.name||'Изображение витрины'} draggable={false}/>
+     </button>
+     {images.length>1&&<>
+      <button type="button" className="showcase-arrow showcase-arrow-left" onClick={event=>{event.stopPropagation();move(-1)}} aria-label="Предыдущее фото"><ChevronLeft size={24}/></button>
+      <button type="button" className="showcase-arrow showcase-arrow-right" onClick={event=>{event.stopPropagation();move(1)}} aria-label="Следующее фото"><ChevronRight size={24}/></button>
+      <div className="showcase-counter">{activeIndex+1} / {images.length}</div>
+      <div className="showcase-dots" aria-label="Выбор изображения">{images.map((image,index)=><button key={image.id} type="button" className={'showcase-dot'+(index===activeIndex?' active':'')} onClick={event=>{event.stopPropagation();setActiveIndex(index)}} aria-label={'Показать фото '+(index+1)} aria-current={index===activeIndex?'true':undefined}/>)}</div>
+     </>}
+    </>:<div className="showcase-empty">
+     <div className="showcase-empty-icon"><ImageIcon size={34}/></div><h3>{emptyTitle}</h3>
+     <p>{emptyDescription}</p>
+    </div>}
+   </div>
+  </section>
+  {lightboxOpen&&current&&<div className="showcase-lightbox" role="dialog" aria-modal="true" aria-label="Полноэкранный просмотр изображения" onClick={event=>{if(event.target===event.currentTarget)closeLightbox()}}>
+   <div className="showcase-lightbox-backdrop" aria-hidden="true"><img src={current.src} alt="" draggable={false}/></div>
+   <button type="button" className="showcase-lightbox-close" onClick={event=>{event.stopPropagation();closeLightbox()}} aria-label="Закрыть полноэкранный просмотр"><X size={24}/></button>
+   <div className="showcase-lightbox-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onClick={event=>event.stopPropagation()}>
+    <img className="showcase-lightbox-image" src={current.src} alt={current.name||'Изображение витрины'} draggable={false}/>
     {images.length>1&&<>
-     <button type="button" className="showcase-arrow showcase-arrow-left" onClick={()=>move(-1)} aria-label="Предыдущее фото"><ChevronLeft size={24}/></button>
-     <button type="button" className="showcase-arrow showcase-arrow-right" onClick={()=>move(1)} aria-label="Следующее фото"><ChevronRight size={24}/></button>
-     <div className="showcase-counter">{activeIndex+1} / {images.length}</div>
-     <div className="showcase-dots" aria-label="Выбор изображения">{images.map((image,index)=><button key={image.id} type="button" className={'showcase-dot'+(index===activeIndex?' active':'')} onClick={()=>setActiveIndex(index)} aria-label={'Показать фото '+(index+1)} aria-current={index===activeIndex?'true':undefined}/>)}</div>
+     <button type="button" className="showcase-lightbox-arrow showcase-lightbox-arrow-left" onClick={event=>{event.stopPropagation();move(-1)}} aria-label="Предыдущее фото"><ChevronLeft size={28}/></button>
+     <button type="button" className="showcase-lightbox-arrow showcase-lightbox-arrow-right" onClick={event=>{event.stopPropagation();move(1)}} aria-label="Следующее фото"><ChevronRight size={28}/></button>
+     <div className="showcase-lightbox-counter">{activeIndex+1} / {images.length}</div>
     </>}
-   </>:<div className="showcase-empty">
-    <div className="showcase-empty-icon"><ImageIcon size={34}/></div><h3>{emptyTitle}</h3>
-    <p>{emptyDescription}</p>
-   </div>}
-  </div>
- </section>;
+   </div>
+  </div>}
+ </>;
 }
 
 export function SearchField({value,onChange}:{value:string;onChange:(s:string)=>void}){return <label className="search-box"><Search size={17}/><input value={value} onChange={e=>onChange(e.target.value)} placeholder="Поиск…"/></label>}
