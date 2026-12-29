@@ -143,6 +143,7 @@ test('Finance V2 exposes separate Life and Collection budget editors and keeps r
   const finance=read('src/features/finance/FinanceV2Page.tsx');
   const app=read('src/App.tsx');
   const dashboard=read('src/features/dashboard/Dashboard.tsx');
+  const css=read('src/styles.css');
   assert.ok(finance.includes('Настроить бюджет</button>'));
   assert.ok(finance.includes('onClick={openBudgetSettings}'));
   assert.ok(finance.includes('Настроить</button>'));
