@@ -44,7 +44,7 @@ export function RecordDialog({kind,record,projects,transactions,monthlyLimit,ini
   if(payload.status==='paid'&&(payload.type==='expense'||payload.type==='plannedExpense'||payload.type==='transfer')&&payload.account==='collection'){
    const [latestTransactions,financeV2]=await Promise.all([listActive('transaction'),getFinanceV2Data()]);
    const settings=financeV2.settings;
-   const snapshot=prepareFinanceSnapshotV2({actual:{openingBalances:settings?.openingBalances??{life:0,collection:0},operations:adaptLegacyTransactions(latestTransactions),checkpoints:financeV2.balanceCheckpoints,monthlyLimit,reserveTarget:settings?.reserveTarget??0},horizon:{expectedIncome:financeV2.expectedIncome,preorders:financeV2.preorders}});
+   const snapshot=prepareFinanceSnapshotV2({actual:{openingBalances:settings?.openingBalances??{life:0,collection:0},operations:adaptLegacyTransactions(latestTransactions.filter(item=>item.id!==payload.id)),checkpoints:financeV2.balanceCheckpoints,monthlyLimit,reserveTarget:settings?.reserveTarget??0},horizon:{expectedIncome:financeV2.expectedIncome,preorders:financeV2.preorders}});
    collectionBalance=snapshot.actual.collection.balance;
   }
   const validation=validateFinanceOperation({transactions,operation:{...payload,id:payload.id||'pending',updatedAt:now()},monthlyLimit,createdAt,collectionBalance});
