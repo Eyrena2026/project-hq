@@ -9,7 +9,7 @@ import {TaskDetail} from './features/records/TaskDetail';
 import {IdeaDetail} from './features/records/IdeaDetail';
 import {WaitingDetail} from './features/records/WaitingDetail';
 import {RecordList as ListPage} from './features/records/RecordList';
-import {FinancePage} from './features/finance/FinancePage';
+import {FinanceV2Page} from './features/finance/FinanceV2Page';
 import {RecordDialog} from './features/records/RecordDialog';
 import {HeaderComposition} from './features/personalization/HeaderComposition';
 import {PersonalizationPage} from './features/personalization/PersonalizationPage';
@@ -51,7 +51,7 @@ function App(){
     </>}
    </>}
    {page==='waiting'&&<ListPage kind="waiting" title="Ожидание" description="Заказы, ответы и внешние зависимости." records={data.waiting} search={search} setSearch={setSearch} onAdd={()=>add('waiting')} onEdit={r=>edit('waiting',r)} onOpen={r=>{if('responsible' in r)openWaiting(r)}} onDelete={id=>remove('waiting',id)}/>}
-   {page==='finance'&&<FinancePage records={data.transactions} projects={data.projects} budgetLimits={budgetLimits} financialCushion={financialCushion} onCushionChange={setFinancialCushion} onBudgetChange={setBudgetLimits} onAdd={()=>add('transaction')} onEdit={r=>edit('transaction',r)} onDelete={id=>remove('transaction',id)}/>}
+   {(page==='finance'||page==='life'||page==='collection')&&<FinanceV2Page records={data.transactions} budgetLimits={budgetLimits} financialCushion={financialCushion} initialScope={page==='collection'?'collection':'life'} onAdd={()=>add('transaction')} onEdit={r=>edit('transaction',r)} onSaved={afterSave} onBudgetChange={setBudgetLimits}/ >}
    {page==='more'&&<MorePage onSettings={()=>setPage('settings')} onTrash={()=>setPage('trash')}/>}{page==='archive'&&<ArchivePage projects={data.projects.filter(p=>p.status==='completed'||p.status==='archived')} onOpenProject={openProject}/>}{page==='trash'&&<TrashPage records={data.deleted} onRestore={restore}/>}
    {page==='settings'&&<SettingsPage onExport={exportData} onImport={importData} onPersonalization={()=>setPage('personalization')}/>}{page==='personalization'&&<PersonalizationPage config={headerConfig} onSave={saveHeaderConfig} logoConfig={logoConfig} onSaveLogo={saveLogoConfig} showcaseImages={showcaseImages} onSaveShowcase={saveShowcaseImages} loaded={personalizationLoaded} onBack={()=>setPage('settings')}/>}
   </>}</main>
