@@ -50,7 +50,7 @@ function App(){
   return()=>{cancelled=true;removeListener?.()};
  },[handleSystemBack]);
  return <div className="app-shell">
-  <header className="topbar azure-masthead"><HeaderComposition config={headerConfig} logoConfig={logoConfig}/></header>
+  {page!=='finance'&&page!=='life'&&page!=='collection'&&<header className="topbar azure-masthead"><HeaderComposition config={headerConfig} logoConfig={logoConfig}/></header>}
   <main className="main-content">{loading?<div className="loading-state">Поднимаю наши проекты…</div>:<>
    {page==='home'&&<Dashboard data={data} budgetLimits={budgetLimits} financialCushion={financialCushion} openTasks={openTasks} late={late} showcaseImages={showcaseImages} performers={performers} performersLoaded={performersLoaded} onSavePerformers={savePerformers} onNavigate={setPage} onAdd={add} onEdit={edit} onOpenProject={openProject}/>}
    {page==='projects'&&<>
