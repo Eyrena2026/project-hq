@@ -1832,3 +1832,28 @@ body{
  .collection-calendar-preorder-actions .collection-calendar-submit{width:auto;flex:1 1 120px}
  .collection-calendar-preorder-actions .finance-v2-inline{flex:1 1 100%}
 }
+
+
+/* Finance review: horizontal compact order rows, legible photos, and short help. */
+.collection-calendar-entry:not(.preorder){display:grid;grid-template-columns:82px minmax(0,1fr) 132px;align-items:center;gap:10px;padding:10px}
+.collection-calendar-entry:not(.preorder)>img{width:82px;height:100px;flex:0 0 82px;object-fit:cover;border-radius:10px}
+.collection-calendar-entry:not(.preorder)>div:nth-child(2){display:grid;gap:4px;min-width:0}
+.collection-calendar-entry-actions{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.collection-calendar-entry-actions>.secondary-button,.collection-calendar-entry-actions .collection-calendar-submit{width:100%;justify-content:center}
+.collection-calendar-entry.preorder{display:grid;grid-template-columns:minmax(0,1fr) 132px;align-items:center;gap:12px;padding:11px}
+.collection-calendar-preorder-main{display:flex;align-items:center;gap:12px;min-width:0}
+.collection-calendar-preorder-main>img{width:116px;height:148px;flex:0 0 116px;object-fit:cover;border-radius:11px}
+.collection-calendar-preorder-actions{display:grid;align-content:center;gap:6px;min-width:0;padding:0;border:0}
+.collection-calendar-preorder-actions>.secondary-button,.collection-calendar-preorder-actions .collection-calendar-submit{width:100%;justify-content:center;min-width:0}
+.collection-calendar-preorder-actions .finance-v2-inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;min-width:0}
+.collection-calendar-preorder-actions .finance-v2-inline input{width:100%;min-width:0}
+.collection-remaining-metric{text-align:center;justify-items:center;align-content:center}
+.collection-remaining-metric>b{text-align:center;width:100%;font-variant-numeric:tabular-nums}
+.finance-help{position:relative;display:inline-block;margin-left:4px;vertical-align:middle}
+.finance-help>summary{display:inline-grid;place-items:center;width:15px;height:15px;border:1px solid currentColor;border-radius:50%;font-size:10px;font-weight:800;cursor:pointer;list-style:none;opacity:.8}
+.finance-help>summary::-webkit-details-marker{display:none}
+.finance-help>span{position:absolute;z-index:20;right:0;top:21px;width:min(220px,68vw);padding:9px 10px;border:1px solid #536b8d;border-radius:9px;background:#1d2942;color:#e7efff;font-size:10px;line-height:1.4;box-shadow:0 8px 24px #0005}
+.preorder-total-preview{margin:-4px 0 4px;color:#b8cbe7;font-size:11px}
+.preorder-total-preview b{color:#91e3fb}
+@media(max-width:420px){.collection-calendar-entry:not(.preorder){grid-template-columns:72px minmax(0,1fr) 112px;gap:7px;padding:8px}.collection-calendar-entry:not(.preorder)>img{width:72px;height:90px;flex-basis:72px}.collection-calendar-entry-actions .collection-calendar-submit{padding:8px 6px;font-size:10px}.collection-calendar-entry.preorder{grid-template-columns:minmax(0,1fr) 116px;gap:8px;padding:9px}.collection-calendar-preorder-main{gap:8px}.collection-calendar-preorder-main>img{width:96px;height:126px;flex-basis:96px}.collection-calendar-preorder-info b{font-size:12px}.collection-calendar-preorder-actions{gap:5px}.collection-calendar-preorder-actions>.secondary-button,.collection-calendar-preorder-actions .collection-calendar-submit{padding:7px 5px;font-size:10px}}
+@media(max-width:360px){.collection-calendar-entry.preorder{grid-template-columns:minmax(0,1fr)}.collection-calendar-preorder-actions{display:flex;flex-direction:row;flex-wrap:wrap;padding-top:7px;border-top:1px solid #f0d9e5}.collection-calendar-preorder-actions>.secondary-button,.collection-calendar-preorder-actions .collection-calendar-submit{width:auto;flex:1 1 100px}}
