@@ -137,3 +137,19 @@ test('dashboard life and collection gauges use the Finance v2 balance hierarchy'
   assert.ok(css.includes('.budget-small-grid.single{grid-template-columns:1fr}'));
   assert.ok(css.includes('.budget-section .gauge-progress{stroke:#75b9e9'));
 });
+
+
+test('active Finance V2 screen exposes editable contour budgets and home settings opens the editor',()=>{
+  const finance=read('src/features/finance/FinanceV2Page.tsx');
+  const app=read('src/App.tsx');
+  const dashboard=read('src/features/dashboard/Dashboard.tsx');
+  assert.ok(finance.includes('Настроить бюджет'));
+  assert.ok(finance.includes('Целевой бюджет Коллекции'));
+  assert.ok(finance.includes('Оклад / зарплата — бюджет «Жизни»'));
+  assert.ok(finance.includes('Цель финансовой подушки'));
+  assert.ok(finance.includes('onBudgetChange({monthly,collection})'));
+  assert.ok(finance.includes('onCushionChange(reserveTarget)'));
+  assert.ok(app.includes('initialOpenBudgetSettings={page===\'finance\'}'));
+  assert.ok(app.includes('onCushionChange={setFinancialCushion}'));
+  assert.ok(dashboard.includes("onNavigate('finance')"));
+});
