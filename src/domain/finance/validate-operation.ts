@@ -34,6 +34,7 @@ export function validateFinanceOperation({
   operation,
   monthlyLimit,
   createdAt,
+  collectionBalance,
 }: FinanceOperationValidationInput): FinanceOperationValidation {
   if (!(Number.isFinite(operation.amount) && operation.amount > 0)) {
     return { valid: false, error: 'Укажи сумму больше нуля.' };
