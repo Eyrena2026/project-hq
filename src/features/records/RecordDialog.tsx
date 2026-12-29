@@ -2,8 +2,7 @@ import {useEffect,useRef,useState,type FormEvent} from 'react';
 import {X} from 'lucide-react';
 import {compressImage} from '../../lib/images';
 import {validateFinanceOperation} from '../../domain/finance/validate-operation';
-import {adaptLegacyTransactions} from '../../domain/finance-v2/adapters/legacy-finance-adapter.ts';
-import {prepareFinanceSnapshotV2} from '../../domain/finance-v2/snapshot.ts';
+import {getCollectionBalanceForValidation} from '../../domain/finance-v2/collection-validation.ts';
 import {getFinanceV2Data,listActive,now,saveRecord} from '../../lib/repository';
 import type {AnyRecord,EntityKind,Project,Task,Idea,WaitingItem,Transaction,ReferenceLink} from '../../types';
 import {normalizeReferenceInput,safeReferenceHref} from './ReferenceLinksPanel';
@@ -43,9 +42,7 @@ export function RecordDialog({kind,record,projects,transactions,monthlyLimit,ini
   let collectionBalance:number|undefined;
   if(payload.status==='paid'&&(payload.type==='expense'||payload.type==='plannedExpense'||payload.type==='transfer')&&payload.account==='collection'){
    const [latestTransactions,financeV2]=await Promise.all([listActive('transaction'),getFinanceV2Data()]);
-   const settings=financeV2.settings;
-   const snapshot=prepareFinanceSnapshotV2({actual:{openingBalances:settings?.openingBalances??{life:0,collection:0},operations:adaptLegacyTransactions(latestTransactions.filter(item=>item.id!==payload.id)),checkpoints:financeV2.balanceCheckpoints,monthlyLimit,reserveTarget:settings?.reserveTarget??0},horizon:{expectedIncome:financeV2.expectedIncome,preorders:financeV2.preorders}});
-   collectionBalance=snapshot.actual.collection.balance;
+   collectionBalance=getCollectionBalanceForValidation({transactions:latestTransactions,financeV2,monthlyLimit,excludeTransactionId:payload.id});
   }
   const validation=validateFinanceOperation({transactions,operation:{...payload,id:payload.id||'pending',updatedAt:now()},monthlyLimit,createdAt,collectionBalance});
   if(!validation.valid){setError(validation.error);setSaving(false);return}
