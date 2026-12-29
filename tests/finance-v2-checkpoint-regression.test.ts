@@ -54,14 +54,15 @@ test('empty checkpoint input is rejected while explicit zero and decimal values 
 test('malformed and duplicate legacy checkpoints are filtered before snapshot calculation', async () => {
   await db.balanceCheckpoints.bulkPut([
     { id: 'valid-old', scope: 'life', date: '2026-12-28', actualBalance: 700, previousCalculatedBalance: 600 },
-    { id: 'valid-latest', scope: 'life', date: '2026-12-29', actualBalance: 900, previousCalculatedBalance: 700 },
+    { id: 'valid-latest', scope: 'life', date: '2026-12-29', actualBalance: 800, previousCalculatedBalance: 700 },
+    { id: 'valid-latest-z', scope: 'life', date: '2026-12-29', actualBalance: 900, previousCalculatedBalance: 800 },
     { id: 'invalid-date', scope: 'life', date: 'not-a-date', actualBalance: 999, previousCalculatedBalance: 900 },
     { id: 'invalid-number', scope: 'life', date: '2026-12-30', actualBalance: Number.NaN, previousCalculatedBalance: 900 },
     { id: 'invalid-scope', scope: 'wallet', date: '2026-12-31', actualBalance: 1000, previousCalculatedBalance: 900 },
   ] as never[]);
 
   const stored = await getFinanceV2Data();
-  assert.deepEqual(stored.balanceCheckpoints.map(item => item.id), ['valid-latest']);
+  assert.deepEqual(stored.balanceCheckpoints.map(item => item.id), ['valid-old', 'valid-latest-z']);
   assert.doesNotThrow(() => prepareFinanceSnapshotV2({
     actual: {
       openingBalances: { life: 0, collection: 500 },
