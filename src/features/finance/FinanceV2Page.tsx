@@ -10,7 +10,6 @@ import {getFinanceV2Data,saveBalanceCheckpoint,saveExpectedIncome,savePreorder,s
 import type {Transaction} from '../../types';
 
 type Scope='life'|'collection';
-type FinancePreset={type:Transaction['type'];status:Transaction['status'];account:Transaction['account'];title:string;category:string};
 type Props={records:Transaction[];budgetLimits:{monthly:number;collection:number};financialCushion:number;initialScope:Scope;onAdd:()=>void;onAddCollectionTopUp:()=>void;onEdit:(r:Transaction)=>void;onSaved:()=>void|Promise<void>;onBudgetChange:(v:{monthly:number;collection:number})=>void};
 const monthLabel=(value:string)=>{const [year,month]=value.split('-').map(Number);return new Date(year,month-1,1).toLocaleDateString('ru-RU',{month:'long',year:'numeric'});};
 export function FinanceV2Page({records,budgetLimits,financialCushion,initialScope,onAdd,onAddCollectionTopUp,onEdit,onSaved,onBudgetChange}:Props){
