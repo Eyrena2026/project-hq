@@ -27,7 +27,7 @@ export function adaptLegacyTransactions(transactions: readonly Transaction[]): A
         date: transaction.date,
         amount,
         kind: 'income',
-        scope: 'life',
+        scope: legacyScope(transaction.account, transaction.category),
       });
     } else if (transaction.type === 'expense' || transaction.type === 'plannedExpense') {
       operations.push({
