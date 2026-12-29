@@ -1,0 +1,3 @@
+export function clampPhotoCropPosition(value:number):number{return Number.isFinite(value)?Math.max(0,Math.min(100,value)):50}
+export function movePhotoCropPosition(startPosition:number,delta:number,extent:number):number{if(!Number.isFinite(extent)||extent<=0)return clampPhotoCropPosition(startPosition);return clampPhotoCropPosition(startPosition-(delta/extent)*100)}
+export function scalePhotoCrop(startScale:number,distance:number,startDistance:number):number{if(!Number.isFinite(startDistance)||startDistance<=0)return Math.max(1,Math.min(3,startScale));return Math.max(1,Math.min(3,startScale*(distance/startDistance)))}
