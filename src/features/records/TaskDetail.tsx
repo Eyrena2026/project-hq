@@ -5,7 +5,7 @@ import {recordLabels as words} from '../../domain/labels';
 import type {Project,Task} from '../../types';
 import {ReferenceLinksPanel} from './ReferenceLinksPanel';
 
-export function TaskDetail({task,project,onBack,onEdit,onOpenProject}:{task:Task;project?:Project;onBack:()=>void;onEdit:()=>void;onOpenProject:(project:Project)=>void;onRegisterBackHandler:(handler:()=>boolean)=>()=>void}){
+export function TaskDetail({task,project,onBack,onEdit,onOpenProject,onRegisterBackHandler}:{task:Task;project?:Project;onBack:()=>void;onEdit:()=>void;onOpenProject:(project:Project)=>void;onRegisterBackHandler:(handler:()=>boolean)=>()=>void}){
  const photos=(task.photos||[]).map((src,index)=>({id:task.id+'-photo-'+index,src,name:'Фотоотчёт '+(index+1)}));
  return <>
   <div className="project-detail-toolbar"><button className="secondary-button" onClick={onBack}><ArrowLeft size={16}/>Назад</button><button className="primary-button small" onClick={onEdit}><Pencil size={15}/>Редактировать</button></div>
