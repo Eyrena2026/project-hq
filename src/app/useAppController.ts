@@ -42,6 +42,7 @@ export function useAppController(){
   setPageState(previous);
   return true;
  },[]);
+ const resetToHome=useCallback(()=>{pageHistory.current=[];setPageState('home')},[]);
  const hasLoadedData=useRef(false);
  const [data,setData]=useState({projects:[] as Project[],tasks:[] as Task[],ideas:[] as Idea[],waiting:[] as WaitingItem[],transactions:[] as Transaction[],deleted:[] as {kind:EntityKind;record:AnyRecord}[]});
  const [loading,setLoading]=useState(true),[search,setSearch]=useState(''),[dialog,setDialog]=useState<{kind:EntityKind;record?:AnyRecord;financePreset?:{type:Transaction['type'];status:Transaction['status'];account:Transaction['account'];title:string;category:string}}|null>(null),[toast,setToast]=useState(''),[selectedProjectId,setSelectedProjectId]=useState<string|null>(null),[selectedTaskId,setSelectedTaskId]=useState<string|null>(null),[selectedIdeaId,setSelectedIdeaId]=useState<string|null>(null),[selectedWaitingId,setSelectedWaitingId]=useState<string|null>(null),[taskReturnPage,setTaskReturnPage]=useState<AppPage>('tasks'),[detailReturnPage,setDetailReturnPage]=useState<AppPage>('ideas');
@@ -269,5 +270,5 @@ export function useAppController(){
  const openTasks=data.tasks.filter(t=>t.status!=='done').length;
  const late=data.waiting.filter(w=>w.status!=='done'&&w.status!=='cancelled'&&isPast(w.nextCheckAt)).length;
  const kind=pageKinds[page];
- return {page,setPage,goBack,data,loading,search,setSearch,dialog,setDialog,toast,selectedProjectId,selectedTaskId,selectedIdeaId,selectedWaitingId,taskReturnPage,detailReturnPage,budgetLimits,setBudgetLimits,financialCushion,setFinancialCushion,headerConfig,logoConfig,showcaseImages,performers,performersLoaded,personalizationLoaded,savePerformers,saveHeaderConfig,saveLogoConfig,saveShowcaseImages,refresh,add,edit,openProject,afterSave,saveProjectShowcase,remove,restore,exportData,importData,openTasks,late,kind,openTask,openIdea,openWaiting};
+ return {page,setPage,goBack,resetToHome,data,loading,search,setSearch,dialog,setDialog,toast,selectedProjectId,selectedTaskId,selectedIdeaId,selectedWaitingId,taskReturnPage,detailReturnPage,budgetLimits,setBudgetLimits,financialCushion,setFinancialCushion,headerConfig,logoConfig,showcaseImages,performers,performersLoaded,personalizationLoaded,savePerformers,saveHeaderConfig,saveLogoConfig,saveShowcaseImages,refresh,add,edit,openProject,afterSave,saveProjectShowcase,remove,restore,exportData,importData,openTasks,late,kind,openTask,openIdea,openWaiting};
 }
