@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {clampPhotoCropPosition,movePhotoCropPosition,scalePhotoCrop,photoCropImageSizePercent,photoCropOverflow} from '../src/domain/finance-v2/photo-crop.ts';
+import {clampPhotoCropPosition,movePhotoCropPosition,scalePhotoCrop,photoCropImageLayout,photoCropOverflow} from '../src/domain/finance-v2/photo-crop.ts';
 
 test('photo crop drag is measured against the real image overflow and clamps cleanly',()=>{
  assert.equal(movePhotoCropPosition(50,15,30),0);
