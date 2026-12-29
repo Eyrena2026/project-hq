@@ -153,9 +153,8 @@ function validateBalanceCheckpoints(value: unknown): BalanceCheckpoint[] {
 function validateExpectedIncome(value: unknown): ExpectedIncome[] {
   const rows = validateBackupRows('ожидаемые поступления', value, ['title', 'confidence', 'status']) as unknown as Record<string, unknown>[];
   for (const [index, row] of rows.entries()) {
-    for (const field of ['amount', 'receivedAmount']) {
-      if (row[field] !== undefined && (typeof row[field] !== 'number' || !Number.isFinite(row[field]) || row[field] < 0)) throw new Error(`Сумма «${field}» ожидаемого поступления ${index + 1} некорректна.`);
-    }
+    if (typeof row.amount !== 'number' || !Number.isFinite(row.amount) || row.amount < 0) throw new Error(`Сумма ожидаемого поступления ${index + 1} некорректна.`);
+    if (row.receivedAmount !== undefined && (typeof row.receivedAmount !== 'number' || !Number.isFinite(row.receivedAmount) || row.receivedAmount < 0)) throw new Error(`Сумма «receivedAmount» ожидаемого поступления ${index + 1} некорректна.`);
     if (row.confidence !== 'certain' && row.confidence !== 'uncertain') throw new Error(`Уверенность поступления ${index + 1} неизвестна.`);
     if (!['expected', 'received', 'cancelled'].includes(String(row.status))) throw new Error(`Статус поступления ${index + 1} неизвестен.`);
     if (row.expectedDate !== undefined && typeof row.expectedDate !== 'string') throw new Error('Дата ожидаемого поступления имеет неверный формат.');
