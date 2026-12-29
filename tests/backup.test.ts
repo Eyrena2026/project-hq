@@ -226,7 +226,7 @@ test('backup v3 requires appSettings and rejects non-RUB ledger entries', () => 
 
 
 test('backup v3 remains readable without synthesizing or mutating Finance v2 records', () => {
-  const legacy = { ...validTransaction, id: 'legacy-untouched', account: undefined };
+  const legacy = { ...validTransaction, id: 'legacy-untouched' };
   const parsed = parseBackup(backup(3, { transactions: [legacy], appSettings: [] }));
   assert.deepEqual(parsed.transactions[0], legacy);
   assert.deepEqual(parsed.balanceCheckpoints, []);

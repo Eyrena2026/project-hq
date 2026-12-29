@@ -34,7 +34,7 @@ export function Dashboard({data,budgetLimits,financialCushion,openTasks,late,sho
   <div className="section-heading"><h2>Бюджет</h2><button onClick={()=>onNavigate('finance')}>Настроить <ChevronRight size={15}/></button></div>
   <button type="button" className="budget-gauge-button" onClick={()=>onNavigate("life")}><BudgetGauge large title="Жизнь" remaining={lifeBalance} limit={0} detail={monthlyDetail}/></button>
   <div className="budget-small-grid">
-   <button type="button" className="budget-gauge budget-gauge-button" onClick={()=>onNavigate("life")}><div className="budget-gauge-title">Общий остаток</div><div className="gauge-amount" style={{fontSize:22,margin:'24px 0 8px'}}>{money(financeV2.actual.totalBalance)}</div><div className="gauge-detail">Резерв внутри остатка</div></button>
+   <button type="button" className="budget-gauge-button" onClick={()=>onNavigate("life")}><div className="budget-gauge"><div className="budget-gauge-title">Общий остаток</div><div className="gauge-amount" style={{fontSize:22,margin:'24px 0 8px'}}>{money(financeV2.actual.totalBalance)}</div><div className="gauge-detail">Резерв внутри остатка</div></div></button>
    <button type="button" className="budget-gauge-button" onClick={()=>onNavigate("collection")}><BudgetGauge title="Бюджет коллекции" remaining={financeV2.actual.collection.balance} limit={snapshot.budgetLimits.collection} detail={financeV2.horizon.collection.remainingPayments>0?'К доплате '+money(financeV2.horizon.collection.remainingPayments):'Доплат пока нет'}/></button>
   </div>
  </section>
