@@ -277,7 +277,7 @@ test('backup v4 preserves optional preorder card details', () => {
     link: 'https://example.com/preorder', contact: '@artist',
   };
   const parsed = parseBackup(backup(4, {
-    appSettings: [], preorders: [preorder],
+    appSettings: [], balanceCheckpoints: [], expectedIncome: [], preorders: [preorder],
     financeV2Settings: [{ id: 'main', openingBalances: { life: 0, collection: 0 }, reserveTarget: 5000 }],
   }));
   assert.deepEqual(parsed.preorders[0], preorder);
@@ -285,7 +285,7 @@ test('backup v4 preserves optional preorder card details', () => {
 
 test('backup v4 rejects completed preorders that are not fully paid', () => {
   assert.throws(() => parseBackup(backup(4, {
-    appSettings: [], preorders: [{ id: 'p1', title: 'Artbook', totalAmount: 12000, paidAmount: 5000, layer: 'active', status: 'completed' }],
+    appSettings: [], balanceCheckpoints: [], expectedIncome: [], preorders: [{ id: 'p1', title: 'Artbook', totalAmount: 12000, paidAmount: 5000, layer: 'active', status: 'completed' }],
     financeV2Settings: [{ id: 'main', openingBalances: { life: 0, collection: 0 }, reserveTarget: 0 }],
   })), /отмечен оплаченным/);
 });
@@ -302,7 +302,7 @@ test('backup v4 rejects unsafe preorder links and oversized or malformed photos'
     { contact: 'x'.repeat(301) },
   ]) {
     assert.throws(() => parseBackup(backup(4, {
-      appSettings: [], preorders: [{ ...base, ...override }],
+      appSettings: [], balanceCheckpoints: [], expectedIncome: [], preorders: [{ ...base, ...override }],
       financeV2Settings: [{ id: 'main', openingBalances: { life: 0, collection: 0 }, reserveTarget: 0 }],
     })));
   }
