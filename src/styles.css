@@ -1588,3 +1588,67 @@ body{
 .finance-v2-page .subtle-note{color:#747b97}
 .finance-v2-page .finance-v2-warning{color:#a95b78!important}
 .budget-small-grid.single{grid-template-columns:1fr}
+
+/* Finance v2 preorder cards and compact due calendar. */
+.finance-v2-calendar.compact{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:7px;
+}
+.finance-v2-calendar.compact .compact-month{
+ min-height:66px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ padding:7px 4px;
+ border:1px solid #e0e7f2;
+ border-radius:12px;
+ background:linear-gradient(145deg,#fff,#f3f7fc);
+ color:#414b6b;
+}
+.finance-v2-calendar.compact .compact-month span{font-size:12px;font-weight:700;text-transform:capitalize}
+.finance-v2-calendar.compact .compact-month i{display:block;width:6px;height:6px;border-radius:50%;background:#66b7ec;box-shadow:0 0 0 3px #66b7ec22}
+.finance-v2-calendar.compact .compact-month small{font-size:10px;color:#478ec4;font-weight:700}
+.finance-v2-calendar.compact .compact-month.selected{border-color:#7bbce9;background:#eaf5ff;box-shadow:0 0 0 2px #8bc9f333}
+.finance-v2-calendar-details.compact-details{margin-top:10px;padding:10px 12px;border:1px solid #e2e8f2;border-radius:12px;background:#f8faff}
+.finance-v2-preorder-card{
+ display:flex;
+ gap:12px;
+ padding:12px;
+ margin-top:9px;
+ border:1px solid rgba(92,125,184,.20);
+ border-radius:16px;
+ background:linear-gradient(145deg,#fff 0%,#f6f8fd 72%,#edf4fc 100%);
+ box-shadow:0 7px 17px rgba(38,70,112,.07),inset 0 1px 0 #fff;
+}
+.finance-v2-preorder-photo{flex:0 0 92px;width:92px;height:112px;object-fit:cover;border-radius:11px;background:#e8edf6}
+.finance-v2-preorder-content{flex:1;min-width:0}
+.finance-v2-preorder-title{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.finance-v2-preorder-title>b{font-size:14px;color:#292d50;overflow-wrap:anywhere}
+.finance-v2-preorder-status{flex:0 0 auto;padding:4px 7px;border-radius:20px;background:#e8f4ff;color:#347eae;font-size:9px;font-weight:700}
+.finance-v2-preorder-status.complete{background:#e8f5ed;color:#39835c}
+.finance-v2-preorder-status.cancelled{background:#fbeef1;color:#a65a70}
+.finance-v2-preorder-content>p{margin:7px 0;color:#6b7290;font-size:11px;line-height:1.45}
+.finance-v2-preorder-meta{display:grid;gap:4px;margin-top:8px}
+.finance-v2-preorder-meta>strong{font-size:15px;color:#2e719f}
+.finance-v2-preorder-meta>span,.finance-v2-preorder-meta>small{font-size:10px;color:#737b98}
+.finance-v2-preorder-meta>a{display:inline-flex;align-items:center;gap:4px;width:max-content;color:#398ac7;font-size:11px;text-decoration:none}
+.finance-v2-preorder-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:10px}
+.finance-v2-preorder-actions .secondary-button,.finance-v2-preorder-actions .finance-v2-pay-button{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;font-size:10px}
+.finance-v2-photo-picker input{padding:8px;background:#fff}
+.finance-v2-photo-picker img{display:block;width:100%;max-height:180px;object-fit:contain;border:1px solid #dce5f1;border-radius:12px;background:#f5f8fc}
+.finance-v2-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.finance-sheet.preorder-editor{max-height:min(88vh,820px);overflow-y:auto}
+.finance-quick-note{grid-column:1/-1;padding:10px 12px;border-radius:11px;background:#eef5fd;color:#667493;font-size:11px}
+.finance-advanced-fields{grid-column:1/-1;border:1px solid #e0e6f1;border-radius:12px;background:#f8faff}
+.finance-advanced-fields summary{padding:12px;color:#4f6b8e;font-size:12px;font-weight:700;cursor:pointer}
+.finance-advanced-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px 12px}
+.finance-advanced-grid .form-field{min-width:0}
+@media(max-width:390px){
+ .finance-v2-calendar.compact{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .finance-v2-calendar.compact .compact-month{min-height:58px}
+ .finance-v2-preorder-photo{flex-basis:76px;width:76px;height:100px}
+ .finance-v2-form-grid,.finance-advanced-grid{grid-template-columns:1fr}
+}
