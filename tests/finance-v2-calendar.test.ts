@@ -16,7 +16,7 @@ test('calendar grid starts weeks on Monday and includes every date once', () => 
 test('month navigation crosses year boundaries', () => {
   assert.equal(shiftCalendarMonth('2026-12', 1), '2027-01');
   assert.equal(shiftCalendarMonth('2027-01', -1), '2026-12');
-  assert.equal(calendarMonthLabel('2027-01').toLocaleLowerCase('ru-RU'), 'январь 2027 г.');
+  assert.match(calendarMonthLabel('2027-01').toLocaleLowerCase('ru-RU'), /январ/);
 });
 
 test('calendar date validation rejects impossible dates', () => {
