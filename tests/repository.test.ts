@@ -251,4 +251,11 @@ test('partial expected-income receipts and preorder payments/refunds are atomic 
   assert.equal((await listActive('transaction')).filter(row => row.id.includes('payment-1')).length, 1);
   assert.equal((await listActive('transaction')).filter(row => row.id.includes('refund-1')).length, 1);
   await assert.rejects(recordPreorderPayment({ ...payment, paymentId: 'overpay', amount: 900 }), /превышает остаток/);
+  await savePreorder({ id: 'preorder-available', title: 'Limited figure', totalAmount: 2000, paidAmount: 0, layer: 'available', status: 'open' });
+  const firstPayment = { preorderId: 'preorder-available', paymentId: 'available-payment', date: '2026-12-22', amount: 350 };
+  assert.deepEqual(await recordPreorderPayment(firstPayment), { created: true });
+  const promoted = (await getFinanceV2Data()).preorders.find(row => row.id === 'preorder-available');
+  assert.equal(promoted?.layer, 'active');
+  assert.equal(promoted?.paidAmount, 350);
+  assert.equal(promoted?.totalAmount === undefined ? undefined : promoted.totalAmount - (promoted.paidAmount || 0), 1650);
 });
