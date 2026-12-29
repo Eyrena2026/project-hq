@@ -51,6 +51,10 @@ export interface Preorder {
   totalAmount: number;
   paidAmount: number;
   expectedPaymentMonth?: string;
+  description?: string;
+  photo?: string;
+  link?: string;
+  contact?: string;
   layer: PreorderLayer;
   status: PreorderStatus;
 }
