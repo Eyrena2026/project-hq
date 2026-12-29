@@ -31,7 +31,7 @@ export function useAppController(){
  const [page,setPage]=useState<AppPage>('home');
  const hasLoadedData=useRef(false);
  const [data,setData]=useState({projects:[] as Project[],tasks:[] as Task[],ideas:[] as Idea[],waiting:[] as WaitingItem[],transactions:[] as Transaction[],deleted:[] as {kind:EntityKind;record:AnyRecord}[]});
- const [loading,setLoading]=useState(true),[search,setSearch]=useState(''),[dialog,setDialog]=useState<{kind:EntityKind;record?:AnyRecord}|null>(null),[toast,setToast]=useState(''),[selectedProjectId,setSelectedProjectId]=useState<string|null>(null),[selectedTaskId,setSelectedTaskId]=useState<string|null>(null),[selectedIdeaId,setSelectedIdeaId]=useState<string|null>(null),[selectedWaitingId,setSelectedWaitingId]=useState<string|null>(null),[taskReturnPage,setTaskReturnPage]=useState<AppPage>('tasks'),[detailReturnPage,setDetailReturnPage]=useState<AppPage>('ideas');
+ const [loading,setLoading]=useState(true),[search,setSearch]=useState(''),[dialog,setDialog]=useState<{kind:EntityKind;record?:AnyRecord;financePreset?:{type:Transaction['type'];status:Transaction['status'];account:Transaction['account'];title:string;category:string}}|null>(null),[toast,setToast]=useState(''),[selectedProjectId,setSelectedProjectId]=useState<string|null>(null),[selectedTaskId,setSelectedTaskId]=useState<string|null>(null),[selectedIdeaId,setSelectedIdeaId]=useState<string|null>(null),[selectedWaitingId,setSelectedWaitingId]=useState<string|null>(null),[taskReturnPage,setTaskReturnPage]=useState<AppPage>('tasks'),[detailReturnPage,setDetailReturnPage]=useState<AppPage>('ideas');
  const [legacyFinancePreferences]=useState(()=>{
   try{return readFinancePreferences(window.localStorage)}
   catch{return {budgetLimits:normalizeBudgetLimits(null),financialCushion:0}}
@@ -196,7 +196,7 @@ export function useAppController(){
  useEffect(()=>{void refresh().catch(()=>{})},[refresh]);
  useEffect(()=>{if(!toast)return;const t=window.setTimeout(()=>setToast(''),2400);return()=>window.clearTimeout(t)},[toast]);
 
- const add=(kind:EntityKind)=>setDialog({kind});
+ const add=(kind:EntityKind,financePreset?:{type:Transaction['type'];status:Transaction['status'];account:Transaction['account'];title:string;category:string})=>setDialog({kind,financePreset});
  const edit=(kind:EntityKind,record:AnyRecord)=>setDialog({kind,record});
  const openProject=(project:Project)=>{setSelectedProjectId(project.id);setPage('projectDetail')};
  const openTask=(task:Task)=>{setSelectedTaskId(task.id);setTaskReturnPage(page);setPage('taskDetail')};
