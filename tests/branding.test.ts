@@ -151,5 +151,6 @@ test('active Finance V2 screen exposes editable contour budgets and home setting
   assert.ok(finance.includes('onCushionChange(reserveTarget)'));
   assert.ok(app.includes('initialOpenBudgetSettings={page===\'finance\'}'));
   assert.ok(app.includes('onCushionChange={setFinancialCushion}'));
+  assert.ok(app.includes('financialCushion,setFinancialCushion,headerConfig'));
   assert.ok(dashboard.includes("onNavigate('finance')"));
 });
