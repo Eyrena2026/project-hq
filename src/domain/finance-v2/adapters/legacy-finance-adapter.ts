@@ -27,7 +27,7 @@ export function adaptLegacyTransactions(transactions: readonly Transaction[]): A
         date: transaction.date,
         amount,
         kind: transaction.type === 'sideIncome' ? 'sideIncome' : 'income',
-        scope: legacyScope(transaction.account, transaction.category),
+        scope: transaction.type === 'sideIncome' ? 'life' : legacyScope(transaction.account, transaction.category),
       });
     } else if (transaction.type === 'expense' || transaction.type === 'plannedExpense') {
       operations.push({
