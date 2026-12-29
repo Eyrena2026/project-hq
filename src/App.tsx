@@ -21,7 +21,7 @@ import {ArchivePage,MorePage,SettingsPage,TrashPage} from './features/navigation
 function App(){
  const [projectFolder,setProjectFolder]=useState<'shopping'|'creative'|'comfort'|null>(null);
  const [ideaFolder,setIdeaFolder]=useState<'shopping'|'creative'|'comfort'|null>(null);
- const {page,setPage,goBack,resetToHome,data,loading,search,setSearch,dialog,setDialog,toast,selectedProjectId,selectedTaskId,selectedIdeaId,selectedWaitingId,budgetLimits,setBudgetLimits,financialCushion,setFinancialCushion,headerConfig,logoConfig,showcaseImages,performers,performersLoaded,personalizationLoaded,savePerformers,saveHeaderConfig,saveLogoConfig,saveShowcaseImages,add,edit,openProject,afterSave,saveProjectShowcase,remove,restore,exportData,importData,openTasks,late,openTask,openIdea,openWaiting}=useAppController();
+ const {page,setPage,goBack,resetToHome,data,loading,search,setSearch,dialog,setDialog,toast,selectedProjectId,selectedTaskId,selectedIdeaId,selectedWaitingId,budgetLimits,setBudgetLimits,financialCushion,headerConfig,logoConfig,showcaseImages,performers,performersLoaded,personalizationLoaded,savePerformers,saveHeaderConfig,saveLogoConfig,saveShowcaseImages,add,edit,openProject,afterSave,saveProjectShowcase,remove,restore,exportData,importData,openTasks,late,openTask,openIdea,openWaiting}=useAppController();
  const childBackHandlerRef=useRef<(()=>boolean)|null>(null);
  const registerChildBackHandler=useCallback((handler:()=>boolean)=>{
   childBackHandlerRef.current=handler;

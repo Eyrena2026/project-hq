@@ -153,7 +153,7 @@ test('Finance V2 exposes separate Life and Collection budget editors and keeps r
   assert.ok(!finance.includes('finance-v2-target-budget'));
   assert.ok(!finance.includes('collectionTargetDraft'));
   assert.ok(app.includes("initialOpenBudgetSettings={page==='finance'}"));
-  assert.ok(app.includes('financialCushion,setFinancialCushion,headerConfig'));
+  assert.ok(app.includes('financialCushion,headerConfig'));
   assert.ok(dashboard.includes("onNavigate('finance')"));
 });
 
