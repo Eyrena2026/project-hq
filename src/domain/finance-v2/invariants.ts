@@ -8,11 +8,11 @@ export function financeV2InvariantViolations(snapshot: FinanceSnapshotV2): strin
   if (actual.totalBalance !== expectedTotal) {
     violations.push('totalBalance должен равняться сумме Жизни и Коллекции.');
   }
-  if (actual.life.available !== Math.max(0, actual.life.balance - actual.life.reserveTarget)) {
-    violations.push('available не соответствует балансу Жизни и цели подушки.');
+  if (actual.life.available !== Math.max(0, actual.life.balance - actual.life.reserveBalance)) {
+    violations.push('available не соответствует балансу Жизни и фактическому конверту подушки.');
   }
-  if (actual.life.reserveDeficit !== Math.max(0, actual.life.reserveTarget - actual.life.balance)) {
-    violations.push('reserveDeficit не соответствует дефициту подушки.');
+  if (actual.life.reserveDeficit !== Math.max(0, actual.life.reserveTarget - actual.life.reserveBalance)) {
+    violations.push('reserveDeficit не соответствует разнице цели и фактического конверта подушки.');
   }
 
   const expectedRemaining = horizon.collection.preorders

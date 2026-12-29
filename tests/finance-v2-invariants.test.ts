@@ -13,6 +13,7 @@ test('snapshot satisfies total, reserve and projected-balance invariants', () =>
       operations: [{ id: 'transfer', date: '2026-01-02', kind: 'transfer', from: 'life', to: 'collection', amount: 100 }],
       monthlyLimit: 500,
       reserveTarget: 800,
+      reserveBalance: 600,
     },
     horizon: {
       expectedIncome: [],

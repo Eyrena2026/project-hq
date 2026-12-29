@@ -30,7 +30,7 @@ test('uses the operation date and excludes later calendar dates', () => {
   const result = validate([income], expense);
   assert.deepEqual(result, {
     valid: false,
-    error: 'Недостаточно средств в свободных средствах. Сначала пополни его переводом.',
+    error: 'Недостаточно средств в контуре Жизни. Сначала пополни его переводом.',
   });
 });
 
@@ -50,10 +50,10 @@ test('editing replaces the original operation instead of counting it twice', () 
 
 test('checks the selected account after prior transfers', () => {
   const income = transaction({ id: 'income', amount: 500 });
-  const move = transaction({ id: 'move', amount: 300, type: 'transfer', account: 'free', targetAccount: 'monthly', createdAt: '2026-12-01T10:00:00.000Z' });
-  const monthlyExpense = transaction({ id: 'monthly-expense', amount: 250, type: 'expense', account: 'monthly', createdAt: '2026-12-01T11:00:00.000Z' });
-  const collectionExpense = { ...monthlyExpense, id: 'collection-expense', account: 'collection' as const };
-  assert.equal(validate([income, move], monthlyExpense).valid, true);
+  const move = transaction({ id: 'move', amount: 300, type: 'transfer', account: 'free', targetAccount: 'collection', createdAt: '2026-12-01T10:00:00.000Z' });
+  const legacyMonthlyExpense = transaction({ id: 'monthly-expense', amount: 250, type: 'expense', account: 'monthly', createdAt: '2026-12-01T11:00:00.000Z' });
+  const collectionExpense = transaction({ id: 'collection-expense', amount: 350, type: 'expense', account: 'collection', createdAt: '2026-12-01T11:00:00.000Z' });
+  assert.equal(validate([income, move], legacyMonthlyExpense).valid, false);
   assert.equal(validate([income, move], collectionExpense).valid, false);
 });
 

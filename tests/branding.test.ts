@@ -127,7 +127,7 @@ test('dashboard life and collection gauges use the Finance v2 balance hierarchy'
   assert.ok(dashboard.includes('title="Коллекция"'));
   assert.ok(dashboard.includes('<div className="budget-small-grid">'));
   assert.ok(dashboard.includes('<BudgetGauge tone="pink" title="Коллекция"'));
-  assert.ok(css.includes('.budget-gauge-pink .gauge-progress{stroke:#e89ac2'));
+  assert.ok(css.includes('.budget-gauge-pink .gauge-progress{stroke:#78b9e8'));
   assert.ok(css.includes('.budget-small-grid .gauge-svg{max-width:148px'));
   assert.ok(!dashboard.includes('Общий остаток'));
   assert.ok(!dashboard.includes('Защищённая цель подушки'));
