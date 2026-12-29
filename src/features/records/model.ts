@@ -2,7 +2,7 @@ import {todayDate} from '../../lib/format';
 import type {AnyRecord,EntityKind} from '../../types';
 
 export type FormValues=Record<string,string>;
-export const accountOptions:[string,string][]=[['free','Свободные средства'],['monthly','Месячный бюджет'],['collection','Бюджет коллекции']];
+export const accountOptions:[string,string][]=[['free','Жизнь · свободные средства'],['collection','Коллекция']];
 export const statuses:Record<EntityKind,[string,string][]>={
  project:[['planned','Запланирован'],['active','Активен'],['paused','На паузе'],['waiting','Ожидает'],['completed','Завершён']],
  task:[['todo','К выполнению'],['inProgress','В работе'],['waiting','Ожидает'],['deferred','Отложено'],['done','Выполнено']],
@@ -42,7 +42,7 @@ export function formDefaults(kind:EntityKind,record?:AnyRecord):FormValues{
   type:transaction?.type||'plannedExpense',
   date:transaction?.date||todayDate(),
   comment:transaction?.comment||'',
-  account:transaction?.account||(transaction?.category?.trim().toLocaleLowerCase('ru-RU')==='коллекция'?'collection':transaction?.type==='income'?'free':'monthly'),
-  targetAccount:transaction?.targetAccount||'monthly'
+  account:transaction?.account==='collection'||transaction?.category?.trim().toLocaleLowerCase('ru-RU')==='коллекция'?'collection':'free',
+  targetAccount:transaction?.targetAccount==='collection'?'collection':'free'
  };
 }

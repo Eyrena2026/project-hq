@@ -57,6 +57,8 @@ export interface Preorder {
   title: string;
   totalAmount: number;
   paidAmount: number;
+  advanceAmount?: number;
+  topUpDate?: string;
   expectedPaymentMonth?: string;
   plannedDate?: string;
   scheduledPayments?: PreorderScheduledPayment[];
@@ -78,6 +80,7 @@ export interface FinanceV2ActualInput {
   checkpoints?: readonly BalanceCheckpoint[];
   monthlyLimit: number;
   reserveTarget: number;
+  reserveBalance?: number;
 }
 
 export interface FinanceV2Actual {
@@ -85,6 +88,7 @@ export interface FinanceV2Actual {
     balance: number;
     monthlyLimit: number;
     reserveTarget: number;
+    reserveBalance: number;
     available: number;
     reserveDeficit: number;
     lastCheckpointDate?: string;
@@ -102,6 +106,7 @@ export interface FinanceV2HorizonInput {
 }
 
 export interface FinanceV2Horizon {
+  life: { projectedBalance: number };
   expectedIncome: {
     items: ExpectedIncome[];
     total: number;
@@ -130,4 +135,5 @@ export interface FinanceV2Settings {
   id: 'main';
   openingBalances: FinanceV2OpeningBalances;
   reserveTarget: number;
+  reserveBalance?: number;
 }

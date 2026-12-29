@@ -16,6 +16,19 @@ export interface CollectionValidationData {
  * not used as a fallback: checkpoints/opening balances may exist without a
  * corresponding legacy transaction.
  */
+export function getLifeBalanceForValidation({
+  transactions, financeV2, monthlyLimit, excludeTransactionId,
+}: { transactions: Transaction[]; financeV2: CollectionValidationData; monthlyLimit: number; excludeTransactionId?: string }): number {
+  const settings = financeV2.settings;
+  const snapshot = prepareFinanceSnapshotV2({ actual: {
+    openingBalances: settings?.openingBalances ?? { life: 0, collection: 0 },
+    operations: adaptLegacyTransactions(transactions.filter(item => !excludeTransactionId || item.id !== excludeTransactionId)),
+    checkpoints: financeV2.balanceCheckpoints, monthlyLimit,
+    reserveTarget: settings?.reserveTarget ?? 0, reserveBalance: settings?.reserveBalance ?? 0,
+  }, horizon: { expectedIncome: financeV2.expectedIncome, preorders: financeV2.preorders } });
+  return snapshot.actual.life.available;
+}
+
 export function getCollectionBalanceForValidation({
   transactions,
   financeV2,
@@ -37,6 +50,7 @@ export function getCollectionBalanceForValidation({
       checkpoints: financeV2.balanceCheckpoints,
       monthlyLimit,
       reserveTarget: settings?.reserveTarget ?? 0,
+      reserveBalance: settings?.reserveBalance ?? 0,
     },
     horizon: {
       expectedIncome: financeV2.expectedIncome,

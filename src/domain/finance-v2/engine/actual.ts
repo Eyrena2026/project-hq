@@ -86,6 +86,8 @@ export function calculateActual(input: FinanceV2ActualInput): FinanceV2Actual {
   assertFiniteNumber(input.openingBalances.collection, 'Начальный баланс Коллекции');
   assertNonNegative(input.monthlyLimit, 'Месячный ориентир');
   assertNonNegative(input.reserveTarget, 'Цель подушки');
+  const reserveBalance = input.reserveBalance ?? 0;
+  assertNonNegative(reserveBalance, 'Фактическая сумма подушки');
 
   // Persisted checkpoints are normalized before calculation; malformed legacy rows are ignored.
   const checkpoints = normalizeBalanceCheckpoints(input.checkpoints ?? []);
@@ -93,14 +95,15 @@ export function calculateActual(input: FinanceV2ActualInput): FinanceV2Actual {
 
   const life = calculateScopeBalance('life', input.openingBalances.life, operations, checkpoints);
   const collection = calculateScopeBalance('collection', input.openingBalances.collection, operations, checkpoints);
-  const available = Math.max(0, life.balance - input.reserveTarget);
-  const reserveDeficit = Math.max(0, input.reserveTarget - life.balance);
+  const available = Math.max(0, life.balance - reserveBalance);
+  const reserveDeficit = Math.max(0, input.reserveTarget - reserveBalance);
 
   return {
     life: {
       balance: life.balance,
       monthlyLimit: input.monthlyLimit,
       reserveTarget: input.reserveTarget,
+      reserveBalance,
       available,
       reserveDeficit,
       ...(life.lastCheckpointDate ? { lastCheckpointDate: life.lastCheckpointDate } : {}),
