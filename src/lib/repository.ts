@@ -1,8 +1,10 @@
 import { db } from '../db/database.ts';
 import { parseBackup } from './backup-validation.ts';
 import type { EntityTable } from 'dexie';
-import type { BaseRecord, EntityKind, EntityMap, FinanceSettings } from '../types';
+import type { BaseRecord, EntityKind, EntityMap, FinanceSettings, Transaction } from '../types';
 import type { BalanceCheckpoint, ExpectedIncome, FinanceV2Settings, Preorder } from '../domain/finance-v2/types';
+import { createExpectedIncomeReceiptOperation } from '../domain/finance-v2/engine/expected-income.ts';
+import { createPreorderPaymentOperation, createPreorderRefundOperation, preorderRemainingAmount } from '../domain/finance-v2/engine/preorder.ts';
 
 type EntityTables = { [K in EntityKind]: EntityTable<EntityMap[K], 'id'> };
 const tables: EntityTables = {
@@ -134,4 +136,76 @@ export async function savePreorder(value: Preorder): Promise<void> {
 
 export async function saveFinanceV2Settings(value: FinanceV2Settings): Promise<void> {
   await db.financeV2Settings.put(value);
+}
+
+export async function recordExpectedIncomeReceipt(input: {
+  expectedIncomeId: string; receiptId: string; date: string; amount: number;
+}): Promise<{ created: boolean }> {
+  const operation = createExpectedIncomeReceiptOperation(input);
+  return db.transaction('rw', [db.expectedIncome, db.transactions], async () => {
+    if (await db.transactions.get(operation.id)) return { created: false };
+    const item = await db.expectedIncome.get(input.expectedIncomeId);
+    if (!item || item.status !== 'expected') throw new Error('Ожидаемое поступление больше недоступно.');
+    const remaining = Math.max(0, item.amount - (item.receivedAmount ?? 0));
+    if (input.amount > remaining) throw new Error('Сумма получения превышает остаток ожидания.');
+    const timestamp = now();
+    const transaction: Transaction = {
+      id: operation.id, createdAt: timestamp, updatedAt: timestamp, deletedAt: null,
+      title: 'Получено · ' + item.title, amount: input.amount, currency: 'RUB',
+      type: 'income', status: 'paid', category: 'Ожидаемое поступление',
+      date: input.date, comment: 'Частичное получение ожидания ' + item.id, account: 'free',
+    };
+    const receivedAmount = (item.receivedAmount ?? 0) + input.amount;
+    await db.transactions.add(transaction);
+    await db.expectedIncome.put({
+      ...item, receivedAmount,
+      status: receivedAmount >= item.amount ? 'received' : 'expected',
+    });
+    return { created: true };
+  });
+}
+
+export async function recordPreorderPayment(input: {
+  preorderId: string; paymentId: string; date: string; amount: number;
+}): Promise<{ created: boolean }> {
+  const operation = createPreorderPaymentOperation(input);
+  return db.transaction('rw', [db.preorders, db.transactions], async () => {
+    if (await db.transactions.get(operation.id)) return { created: false };
+    const item = await db.preorders.get(input.preorderId);
+    if (!item || item.status !== 'open' || item.layer !== 'active') throw new Error('Активный предзаказ не найден.');
+    const remaining = preorderRemainingAmount(item);
+    if (input.amount > remaining) throw new Error('Сумма оплаты превышает остаток предзаказа.');
+    const timestamp = now();
+    const transaction: Transaction = {
+      id: operation.id, createdAt: timestamp, updatedAt: timestamp, deletedAt: null,
+      title: 'Оплата · ' + item.title, amount: input.amount, currency: 'RUB',
+      type: 'expense', status: 'paid', category: 'Коллекция',
+      date: input.date, comment: 'Оплата предзаказа ' + item.id, account: 'collection',
+    };
+    await db.transactions.add(transaction);
+    await db.preorders.put({ ...item, paidAmount: item.paidAmount + input.amount });
+    return { created: true };
+  });
+}
+
+export async function recordPreorderRefund(input: {
+  preorderId: string; refundId: string; date: string; amount: number;
+}): Promise<{ created: boolean }> {
+  const operation = createPreorderRefundOperation(input);
+  return db.transaction('rw', [db.preorders, db.transactions], async () => {
+    if (await db.transactions.get(operation.id)) return { created: false };
+    const item = await db.preorders.get(input.preorderId);
+    if (!item) throw new Error('Предзаказ не найден.');
+    if (input.amount > item.paidAmount) throw new Error('Сумма возврата превышает фактически оплаченную сумму.');
+    const timestamp = now();
+    const transaction: Transaction = {
+      id: operation.id, createdAt: timestamp, updatedAt: timestamp, deletedAt: null,
+      title: 'Возврат · ' + item.title, amount: input.amount, currency: 'RUB',
+      type: 'refund', status: 'paid', category: 'Коллекция',
+      date: input.date, comment: 'Возврат по предзаказу ' + item.id, account: 'collection',
+    };
+    await db.transactions.add(transaction);
+    await db.preorders.put({ ...item, paidAmount: item.paidAmount - input.amount });
+    return { created: true };
+  });
 }
