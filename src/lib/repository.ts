@@ -200,7 +200,8 @@ export async function recordPreorderPayment(input: {
       date: input.date, comment: 'Оплата предзаказа ' + item.id, account: 'collection',
     };
     await db.transactions.add(transaction);
-    const paidAmount = item.paidAmount + input.amount;\n    await db.preorders.put({ ...item, layer: 'active', paidAmount, status: paidAmount >= item.totalAmount ? 'completed' : 'open' });
+    const paidAmount = item.paidAmount + input.amount;
+    await db.preorders.put({ ...item, layer: 'active', paidAmount, status: paidAmount >= item.totalAmount ? 'completed' : 'open' });
     return { created: true };
   });
 }
@@ -222,7 +223,8 @@ export async function recordPreorderRefund(input: {
       date: input.date, comment: 'Возврат по предзаказу ' + item.id, account: 'collection',
     };
     await db.transactions.add(transaction);
-    const paidAmount = item.paidAmount - input.amount;\n    await db.preorders.put({ ...item, paidAmount, status: paidAmount < item.totalAmount ? 'open' : item.status });
+    const paidAmount = item.paidAmount - input.amount;
+    await db.preorders.put({ ...item, paidAmount, status: paidAmount < item.totalAmount ? 'open' : item.status });
     return { created: true };
   });
 }
