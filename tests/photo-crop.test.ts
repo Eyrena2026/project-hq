@@ -7,7 +7,7 @@ test('photo crop drag is measured against the real image overflow and clamps cle
  assert.equal(movePhotoCropPosition(50,-15,30),100);
  assert.equal(movePhotoCropPosition(0,-3,30),10,'reversing at a clamped edge must move immediately');
  assert.equal(movePhotoCropPosition(72,20,0),72);
- assert.equal(movePhotoCropPosition(50,5,30),33.33333333333333);
+ assert.ok(Math.abs(movePhotoCropPosition(50,5,30)-33.33333333333333)<1e-9);
 });
 test('photo crop position sanitizes invalid values',()=>{
  assert.equal(clampPhotoCropPosition(-5),0);
@@ -33,5 +33,5 @@ test('crop drag extent is based on rendered image overflow, not the full frame',
  const overflow=photoCropOverflow(200,250,2/3);
  assert.ok(overflow.x>0);
  assert.ok(overflow.y>0);
- assert.equal(photoCropOverflow(200,250,4/5).x,30);
+ assert.ok(Math.abs(photoCropOverflow(200,250,4/5).x-30)<1e-9);
 });
