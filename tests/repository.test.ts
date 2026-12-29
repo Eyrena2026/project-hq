@@ -239,15 +239,17 @@ test('partial expected-income receipts and preorder payments/refunds are atomic 
   assert.equal((await getFinanceV2Data()).expectedIncome[0].receivedAmount, 250);
   assert.equal((await listActive('transaction')).filter(row => row.id.includes('receipt-1')).length, 1);
 
-  await savePreorder({ id: 'preorder-atomic', title: 'Artbook', totalAmount: 1000, paidAmount: 0, layer: 'active', status: 'open' });
+  await savePreorder({ id: 'preorder-atomic', title: 'Artbook', totalAmount: 1000, paidAmount: 0, plannedDate: '2026-12-22', scheduledPayments: [{ id: 'scheduled-1', date: '2026-12-22', amount: 400 }], layer: 'active', status: 'open' });
   const payment = { preorderId: 'preorder-atomic', paymentId: 'payment-1', date: '2026-12-20', amount: 400 };
   assert.deepEqual(await recordPreorderPayment(payment), { created: true });
   assert.deepEqual(await recordPreorderPayment(payment), { created: false });
   assert.equal((await getFinanceV2Data()).preorders.find(row => row.id === 'preorder-atomic')?.paidAmount, 400);
+  assert.equal((await getFinanceV2Data()).preorders.find(row => row.id === 'preorder-atomic')?.scheduledPayments?.[0].paidAmount, 400);
   const refund = { preorderId: 'preorder-atomic', refundId: 'refund-1', date: '2026-12-21', amount: 100 };
   assert.deepEqual(await recordPreorderRefund(refund), { created: true });
   assert.deepEqual(await recordPreorderRefund(refund), { created: false });
   assert.equal((await getFinanceV2Data()).preorders.find(row => row.id === 'preorder-atomic')?.paidAmount, 300);
+  assert.equal((await getFinanceV2Data()).preorders.find(row => row.id === 'preorder-atomic')?.scheduledPayments?.[0].paidAmount, 300);
   assert.equal((await listActive('transaction')).filter(row => row.id.includes('payment-1')).length, 1);
   assert.equal((await listActive('transaction')).filter(row => row.id.includes('refund-1')).length, 1);
   await assert.rejects(recordPreorderPayment({ ...payment, paymentId: 'overpay', amount: 900 }), /превышает остаток/);
