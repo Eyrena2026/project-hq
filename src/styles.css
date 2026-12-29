@@ -2036,7 +2036,7 @@ body{
 }
 @media(max-width:420px){
  .topbar.azure-masthead{
-  margin:calc(-1 * max(env(safe-area-inset-top,0px),24px)) -14px 20px;
+  margin:calc(0px - max(env(safe-area-inset-top,0px),24px)) -14px 20px;
  }
  .azure-header-composition{
   border-radius:27px 22px 29px 21px;
