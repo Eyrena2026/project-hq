@@ -1937,3 +1937,12 @@ body{
  .calendar-order-info>small{font-size:8px}
  .calendar-order-actions>button,.calendar-order-actions>.secondary-button,.calendar-order-actions>.collection-calendar-submit{font-size:8px}
 }
+
+
+/* One persisted preorder crop is shared by the editor, preorder calendar and payment calendar. */
+.preorder-photo-crop-preview{position:relative;width:100%;height:190px;overflow:hidden;border:1px solid rgba(116,178,235,.42);border-radius:13px;background:linear-gradient(145deg,#20283d,#303951)}
+.preorder-photo-crop-preview img{display:block;width:100%;height:100%;object-fit:cover;user-select:none;pointer-events:none}
+.preorder-photo-crop-controls{display:grid;gap:9px;margin-top:9px}
+.preorder-photo-crop-controls label{display:grid;gap:5px;font-size:11px;color:var(--muted,#aebbd0)}
+.preorder-photo-crop-controls input[type=range]{width:100%;accent-color:#58c8f0}
+.calendar-order-photo>img{transform-origin:center center}

@@ -72,6 +72,10 @@ export interface Preorder {
   scheduledPayments?: PreorderScheduledPayment[];
   description?: string;
   photo?: string;
+  /** Shared crop settings used by preorder and scheduled-payment cards. */
+  photoScale?: number;
+  photoPositionX?: number;
+  photoPositionY?: number;
   link?: string;
   contact?: string;
   layer: PreorderLayer;
