@@ -1,4 +1,4 @@
-import { latestCheckpoint } from './checkpoint.ts';
+import { latestCheckpoint, normalizeBalanceCheckpoints } from './checkpoint.ts';
 import type {
   ActualOperation,
   BalanceCheckpoint,
@@ -17,7 +17,7 @@ function assertNonNegative(value: number, label: string): void {
 }
 
 function assertDate(value: string, label: string): void {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error(label + ' должен иметь формат YYYY-MM-DD.');
+  if (typeof value !== 'string' || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) throw new Error(label + ' должен иметь формат YYYY-MM-DD.');
   const parsed = new Date(value + 'T00:00:00.000Z');
   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
     throw new Error(label + ' содержит некорректную дату.');
@@ -40,18 +40,6 @@ function uniqueOperations(operations: readonly ActualOperation[]): ActualOperati
     byId.set(operation.id, operation);
   }
   return [...byId.values()].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
-}
-
-function validateCheckpoints(checkpoints: readonly BalanceCheckpoint[]): void {
-  const ids = new Set<string>();
-  for (const checkpoint of checkpoints) {
-    if (!checkpoint.id.trim()) throw new Error('Контрольная точка должна иметь id.');
-    if (ids.has(checkpoint.id)) throw new Error('Повторяется id контрольной точки: ' + checkpoint.id);
-    ids.add(checkpoint.id);
-    assertDate(checkpoint.date, 'Дата контрольной точки');
-    assertFiniteNumber(checkpoint.actualBalance, 'Фактический баланс контрольной точки');
-    assertFiniteNumber(checkpoint.previousCalculatedBalance, 'Расчётный баланс контрольной точки');
-  }
 }
 
 function operationAffectsScope(operation: ActualOperation, scope: FinanceV2Scope): boolean {
@@ -99,8 +87,8 @@ export function calculateActual(input: FinanceV2ActualInput): FinanceV2Actual {
   assertNonNegative(input.monthlyLimit, 'Месячный ориентир');
   assertNonNegative(input.reserveTarget, 'Цель подушки');
 
-  const checkpoints: readonly BalanceCheckpoint[] = input.checkpoints ?? [];
-  validateCheckpoints(checkpoints);
+  // Persisted checkpoints are normalized before calculation; malformed legacy rows are ignored.
+  const checkpoints = normalizeBalanceCheckpoints(input.checkpoints ?? []);
   const operations = uniqueOperations(input.operations);
 
   const life = calculateScopeBalance('life', input.openingBalances.life, operations, checkpoints);
