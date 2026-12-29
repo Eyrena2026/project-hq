@@ -120,14 +120,61 @@ test('Azure illustrations stay standalone and detached edge fragments are cleane
 });
 
 
-test('dashboard budget balance and collection cards use the reference two-column layout', () => {
+test('dashboard life and collection gauges use the Finance v2 balance hierarchy', () => {
   const dashboard = read('src/features/dashboard/Dashboard.tsx');
   const css = read('src/styles.css');
+  assert.ok(dashboard.includes('title="Жизнь" remaining={financeV2.actual.life.balance} limit={financeV2.actual.life.budget}'));
+  assert.ok(dashboard.includes('budgetMonth:todayDate().slice(0,7)'));
+  assert.ok(dashboard.includes('title="Коллекция" remaining={financeV2.actual.collection.balance} limit={budgetLimits.collection}'));
   assert.ok(dashboard.includes('<div className="budget-small-grid">'));
-  assert.ok(dashboard.includes('<div className="budget-gauge"><div className="budget-gauge-title">Общий остаток</div>'));
-  assert.ok(css.includes('.budget-small-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))'));
-  assert.ok(css.includes('.budget-small-grid>.budget-gauge{width:100%;min-width:0;max-width:100%;justify-self:stretch;box-sizing:border-box;text-align:center'));
-  assert.ok(!css.includes('.budget-small-grid{display:flex'));
-  assert.ok(!css.includes('.budget-small-grid{display:flex;overflow-x:auto'));
-  assert.ok(css.includes('.budget-small-grid>.budget-gauge:first-child{display:flex;flex-direction:column;justify-content:center;align-items:center}'));
+  assert.ok(dashboard.includes('<BudgetGauge tone="pink" title="Коллекция"'));
+  assert.ok(css.includes('.budget-gauge-pink .gauge-progress{stroke:#d63384'));
+  assert.ok(css.includes('.budget-section .budget-gauge-pink .gauge-progress{stroke:#d63384'));
+  assert.ok(css.includes('.budget-section .budget-gauge-pink .gauge-percent{fill:#76234f'));
+  assert.ok(css.includes('.budget-small-grid .gauge-svg{max-width:148px'));
+  assert.ok(!dashboard.includes('Общий остаток'));
+  assert.ok(!dashboard.includes('Защищённая цель подушки'));
+  assert.ok(css.includes('.budget-small-grid.single{grid-template-columns:1fr}'));
+  assert.ok(css.includes('.budget-section .gauge-progress{stroke:#75b9e9'));
+});
+
+
+test('Finance V2 exposes separate Life and Collection budget editors and keeps reserve target separate',()=>{
+  const finance=read('src/features/finance/FinanceV2Page.tsx');
+  const app=read('src/App.tsx');
+  const dashboard=read('src/features/dashboard/Dashboard.tsx');
+  const css=read('src/styles.css');
+  assert.ok(finance.includes('Настроить бюджет</button>'));
+  assert.ok(finance.includes('onClick={openBudgetSettings}'));
+  assert.ok(finance.includes('Настроить</button>'));
+  assert.ok(finance.includes('finance-v2-life-meter'));
+  assert.ok(finance.includes('finance-v2-hero collection'));
+  assert.ok(finance.includes('Целевой бюджет Коллекции'));
+  assert.ok(finance.includes('Оклад / зарплата, ₽'));
+  assert.ok(finance.includes('Цель подушки настраивается отдельно'));
+  assert.ok(finance.includes("scope==='life'?'Бюджет «Жизни»':'Целевой бюджет «Коллекции»'"));
+  assert.ok(!finance.includes('Бюджеты контуров'));
+  assert.ok(!finance.includes('finance-v2-target-budget'));
+  assert.ok(!finance.includes('collectionTargetDraft'));
+  assert.ok(app.includes("initialOpenBudgetSettings={page==='finance'}"));
+  assert.ok(app.includes('financialCushion,headerConfig'));
+  assert.ok(dashboard.includes("onNavigate('finance')"));
+  assert.ok(dashboard.includes('onNavigate("life")'));
+  assert.ok(css.includes('.app-shell:not(.finance-shell){padding-top:calc(16px + max(env(safe-area-inset-top,0px),24px))}'));
+});
+
+
+test('preorder and scheduled-payment calendar cards share a strict two-column photo/details/actions layout',()=>{
+  const finance=read('src/features/finance/FinanceV2Page.tsx');
+  const css=read('src/styles.css');
+  assert.ok(finance.includes('className="collection-calendar-entry calendar-order-card"'));
+  assert.ok(finance.includes('className="collection-calendar-entry preorder calendar-order-card"'));
+  assert.equal((finance.match(/className="calendar-order-photo"/g)||[]).length,2);
+  assert.equal((finance.match(/className="calendar-order-content"/g)||[]).length,2);
+  assert.equal((finance.match(/calendar-order-actions/g)||[]).length,2);
+  assert.ok(css.includes('.calendar-order-card{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important'));
+  assert.ok(css.includes('.calendar-order-photo>img{display:block;width:100%;height:100%;min-height:190px;object-fit:cover'));
+  assert.ok(css.includes('.calendar-order-content{grid-column:2;grid-row:1;display:flex!important;flex-direction:column'));
+  assert.ok(css.includes('@media(max-width:420px)'));
+  assert.ok(css.includes('@media(max-width:340px)'));
 });

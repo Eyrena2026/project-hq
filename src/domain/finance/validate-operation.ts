@@ -1,7 +1,7 @@
 import { financeTotals } from '../../lib/finance.ts';
 import type { Transaction } from '../../types';
 
-export type FinanceAccount = 'free' | 'monthly' | 'collection';
+export type FinanceAccount = 'free' | 'collection';
 
 export interface FinanceOperationValidationInput {
   transactions: Transaction[];
@@ -9,6 +9,9 @@ export interface FinanceOperationValidationInput {
   monthlyLimit: number;
   /** Stable creation timestamp; preserved when editing an existing operation. */
   createdAt: string;
+  /** Finance v2 factual Collection balance, including checkpoints. */
+  collectionBalance?: number;
+  lifeBalance?: number;
 }
 
 export type FinanceOperationValidation =
@@ -16,9 +19,8 @@ export type FinanceOperationValidation =
   | { valid: false; error: string };
 
 const accountNames: Record<FinanceAccount, string> = {
-  free: 'свободных средствах',
-  monthly: 'месячном бюджете',
-  collection: 'бюджете коллекции',
+  free: 'контуре Жизни',
+  collection: 'контуре Коллекции',
 };
 
 /**
@@ -32,6 +34,8 @@ export function validateFinanceOperation({
   operation,
   monthlyLimit,
   createdAt,
+  collectionBalance,
+  lifeBalance,
 }: FinanceOperationValidationInput): FinanceOperationValidation {
   if (!(Number.isFinite(operation.amount) && operation.amount > 0)) {
     return { valid: false, error: 'Укажи сумму больше нуля.' };
@@ -43,13 +47,13 @@ export function validateFinanceOperation({
   }
 
   const source = operation.account;
-  if (source !== 'free' && source !== 'monthly' && source !== 'collection') {
+  if (source !== 'free' && source !== 'collection') {
     return { valid: false, error: 'Выбери бюджет, из которого списать средства.' };
   }
 
   if (operation.type === 'transfer') {
     const destination = operation.targetAccount;
-    if (destination !== 'free' && destination !== 'monthly' && destination !== 'collection') {
+    if (destination !== 'free' && destination !== 'collection') {
       return { valid: false, error: 'Выбери бюджет, в который перевести средства.' };
     }
     if (destination === source) {
@@ -66,7 +70,8 @@ export function validateFinanceOperation({
     date: operation.date,
     createdAt,
   });
-  const available = before[source];
+  const available = source === 'collection' && collectionBalance !== undefined ? collectionBalance : source === 'free' && lifeBalance !== undefined ? lifeBalance : before[source];
+  if (!Number.isFinite(available)) return { valid: false, error: 'Не удалось определить актуальный остаток выбранного бюджета.' };
 
   if (available + 0.001 < operation.amount) {
     return {

@@ -27,6 +27,11 @@ test('legacy account free maps to Life', () => {
   assert.equal(operation.kind === 'expense' ? operation.scope : '', 'life');
 });
 
+test('income directed to the Collection account credits Collection', () => {
+  const [operation] = adaptLegacyTransactions([transaction({ type: 'income', account: 'collection', amount: 250 })]);
+  assert.equal(operation.kind === 'income' ? operation.scope : '', 'collection');
+});
+
 test('legacy account monthly maps to Life', () => {
   const [operation] = adaptLegacyTransactions([transaction({ account: 'monthly', amount: 10 })]);
   assert.equal(operation.kind === 'expense' ? operation.scope : '', 'life');

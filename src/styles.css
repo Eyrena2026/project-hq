@@ -378,13 +378,13 @@ button,input,textarea,select{color:inherit}
  background:linear-gradient(150deg,#fff4fc,#f5e8fa);
  box-shadow:0 8px 20px #b94ea51a,inset 0 1px #fff;
 }
-.budget-small-grid .budget-gauge:nth-child(2) .budget-gauge-title{color:#9b4a9c}
+.budget-small-grid .budget-gauge:nth-child(2) .budget-gauge-title{color:#85365f}
 .budget-small-grid .budget-gauge:nth-child(2) .gauge-amount{color:#643d72}
 .budget-small-grid .budget-gauge:nth-child(2) .gauge-amount span,
-.budget-small-grid .budget-gauge:nth-child(2) .gauge-detail{color:#946b9a}
-.budget-small-grid .budget-gauge:nth-child(2) .gauge-track{stroke:#ebd4e9}
-.budget-small-grid .budget-gauge:nth-child(2) .gauge-progress{stroke:#d068c8;filter:drop-shadow(0 0 4px #d068c855)}
-.budget-small-grid .budget-gauge:nth-child(2) .gauge-surplus{stroke:#9b4a9c;filter:drop-shadow(0 0 4px #9b4a9c55))}
+.budget-small-grid .budget-gauge:nth-child(2) .gauge-detail{color:#785168}
+.budget-small-grid .budget-gauge:nth-child(2) .gauge-track{stroke:#c8cce9}
+.budget-small-grid .budget-gauge:nth-child(2) .gauge-progress{stroke:#20a8de;filter:drop-shadow(0 0 4px #20a8de55)}
+.budget-small-grid .budget-gauge:nth-child(2) .gauge-surplus{stroke:#9b4a9c;filter:drop-shadow(0 0 4px #9b4a9c55)}
 
 /* Azure Edition — integrated character masthead (approved concept B) */
 .azure-masthead{
@@ -1452,3 +1452,516 @@ body{
 .azure-header-art>.crop-image{pointer-events:none;user-select:none;-webkit-user-drag:none}
 
 .azure-header-composition.is-preview .brand-row{pointer-events:none}
+
+/* Finance v2: Life and Collection views. */
+.budget-gauge-button{display:block;width:100%;padding:0;border:0;background:transparent;color:inherit;text-align:inherit}
+.budget-small-grid>.budget-gauge-button{min-width:0}
+.finance-scope-tabs{display:flex;gap:8px;margin:12px 0;padding:4px;border:1px solid rgba(130,170,220,.22);border-radius:14px;background:rgba(25,31,66,.65)}
+.finance-scope-tabs button{flex:1;min-width:0;padding:10px 8px;border:0;border-radius:10px;background:transparent;color:#bdc9e7;font-size:12px}
+.finance-scope-tabs button.active{background:linear-gradient(135deg,#3c83b8,#3c397d);color:#fff}
+.finance-v2-hero,.finance-v2-panel{margin:12px 0;padding:17px;border:1px solid rgba(118,169,224,.2);border-radius:19px;background:linear-gradient(145deg,rgba(39,52,98,.88),rgba(29,31,67,.92));box-shadow:0 8px 22px rgba(9,13,38,.18)}
+.finance-v2-hero>span{display:block;color:#a9d8f5;font-size:10px;letter-spacing:.12em}
+.finance-v2-hero>strong{display:block;margin:7px 0 15px;color:#fff;font-size:clamp(28px,8vw,38px);font-variant-numeric:tabular-nums}
+.finance-v2-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.finance-v2-two>div{display:grid;gap:4px;padding:11px;border-radius:12px;background:rgba(12,18,49,.48)}
+.finance-v2-two small,.finance-v2-hero p{color:#bac9e8;font-size:11px}
+.finance-v2-two b{color:#8de0fa;font-size:16px}
+.finance-v2-warning,.finance-v2-error{color:#ffb5d0!important}
+.finance-v2-panel{display:grid;gap:12px}
+.finance-v2-panel-head{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#f3f6ff}
+.finance-v2-panel label,.finance-sheet label{display:grid;gap:6px;color:#cbd7f0;font-size:12px}
+.finance-v2-panel input,.finance-sheet input,.finance-sheet select,.finance-v2-inline input{width:100%;min-width:0;padding:10px 11px;border:1px solid rgba(132,180,225,.3);border-radius:10px;background:#1b2148;color:#fff}
+.finance-v2-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid rgba(132,180,225,.14)}
+.finance-v2-row>div:first-child,.finance-v2-row>span{display:grid;gap:4px;min-width:0}
+.finance-v2-row b{color:#f6f7ff;font-size:13px}
+.finance-v2-row small{color:#aebcdb;font-size:10px}
+.finance-v2-row strong{color:#8de0fa;font-size:12px}
+.finance-v2-inline{display:flex;align-items:center;gap:6px;max-width:48%}
+.finance-v2-inline input{width:112px;padding:8px;font-size:11px}
+.finance-v2-inline button{padding:8px 10px;border:1px solid rgba(141,224,250,.32);border-radius:9px;background:rgba(54,126,173,.25);color:#a9e9ff;font-size:11px}
+.finance-v2-inline button:disabled{opacity:.5}
+.finance-v2-month{display:flex;justify-content:space-between;padding:10px 0;border-top:1px solid rgba(132,180,225,.14);color:#dfe8fb}
+.finance-v2-layer{display:grid;gap:4px}
+.finance-v2-layer>p{margin:0}
+.finance-v2-row.transaction{width:100%;border-right:0;border-bottom:0;border-left:0;background:transparent;text-align:left}
+.finance-sheet-backdrop{position:fixed;z-index:80;inset:0;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(4,7,24,.72);backdrop-filter:blur(7px)}
+.finance-sheet{display:grid;gap:13px;width:min(100%,520px);max-height:min(88dvh,760px);overflow:auto;padding:12px 18px max(20px,env(safe-area-inset-bottom));border:1px solid rgba(141,194,235,.32);border-radius:22px 22px 16px 16px;background:#1b2045;color:#fff}
+.finance-sheet-grip{width:42px;height:4px;margin:0 auto 3px;border-radius:9px;background:#7183ad}
+.finance-sheet h2{margin:0;font-size:19px}
+.finance-sheet p{margin:0;color:#b8c8e5;font-size:12px}
+.finance-sheet-actions{display:flex;justify-content:flex-end;gap:8px;padding-top:5px}
+@media(max-width:420px){.finance-v2-inline{max-width:53%;flex-wrap:wrap;justify-content:flex-end}.finance-v2-inline input{width:100px}.finance-v2-inline button{padding:7px}}
+
+/* Finance v2: compact due-month calendar and explicit partial-payment sheet */
+.finance-v2-hint{display:block;color:#b8c8e5;font-size:10px;line-height:1.5}
+.finance-v2-calendar{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.finance-v2-calendar-month{position:relative;display:grid;gap:7px;min-width:0;padding:11px 9px;border:1px solid rgba(132,180,225,.2);border-radius:12px;background:rgba(12,18,49,.35);color:#dfe8fb;text-align:left}
+.finance-v2-calendar-month span{font-size:10px;text-transform:capitalize;color:#b8c8e5}
+.finance-v2-calendar-month b{font-size:12px;overflow-wrap:anywhere}
+.finance-v2-calendar-month i{position:absolute;right:9px;top:9px;width:7px;height:7px;border-radius:50%;background:#72c9f0;box-shadow:0 0 0 3px rgba(114,201,240,.16)}
+.finance-v2-calendar-month.selected{border-color:#77c7ef;background:rgba(54,126,173,.22);box-shadow:inset 0 0 0 1px rgba(119,199,239,.18)}
+.finance-v2-calendar-details{display:grid;gap:8px;padding-top:12px;border-top:1px solid rgba(132,180,225,.16)}
+.finance-v2-calendar-details>b{color:#f3f6ff;font-size:12px;text-transform:capitalize}
+.finance-v2-month-detail{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid rgba(132,180,225,.12);font-size:11px;color:#dfe8fb}
+.finance-v2-month-detail strong{color:#8de0fa;white-space:nowrap}
+.finance-v2-pay-button{flex:none;padding:9px 11px;border:1px solid rgba(141,224,250,.42);border-radius:10px;background:rgba(54,126,173,.2);color:#a9e9ff;font-size:11px;font-weight:700}
+.finance-v2-pay-button:disabled{opacity:.5}
+.finance-v2-payment-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.finance-v2-payment-summary>div{display:grid;gap:5px;min-width:0;padding:10px 8px;border-radius:11px;background:rgba(12,18,49,.48)}
+.finance-v2-payment-summary small{font-size:9px;color:#b8c8e5;line-height:1.35}
+.finance-v2-payment-summary b{font-size:12px;color:#8de0fa;overflow-wrap:anywhere}
+@media(max-width:390px){.finance-v2-calendar{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-v2-payment-summary{grid-template-columns:1fr}.finance-v2-row{flex-wrap:wrap}.finance-v2-pay-button{margin-left:auto}}
+
+
+/* Finance v2 light surface: keep Life and Collection visually aligned with the dashboard. */
+.finance-v2-page{color:#292d50}
+.finance-v2-page .page-heading h1{color:#292d50}
+.finance-v2-page .page-heading p{color:#686d8d}
+.finance-v2-page .eyebrow{color:#398ac7}
+.finance-v2-page .finance-v2-hero,
+.finance-v2-page .finance-v2-panel{
+ border:1px solid rgba(92,125,184,.22);
+ background:linear-gradient(145deg,#fff 0%,#f4f5fc 72%,#eaf3fc 100%);
+ color:#292d50;
+ box-shadow:0 10px 24px rgba(38,38,67,.09),0 2px 6px rgba(72,105,178,.06),inset 0 1px 0 rgba(255,255,255,.96);
+}
+.finance-v2-page .finance-v2-hero>span{color:#5486b9}
+.finance-v2-page .finance-v2-hero>strong{color:#292d50}
+.finance-v2-page .finance-v2-hero p{color:#6b7190}
+.finance-v2-page .finance-v2-two>div,
+.finance-v2-page .finance-v2-payment-summary>div{background:linear-gradient(145deg,#f4f7fd,#eaf1fb)}
+.finance-v2-page .finance-v2-two small{color:#69708d}
+.finance-v2-page .finance-v2-two b,
+.finance-v2-page .finance-v2-payment-summary b{color:#398ac7}
+.finance-v2-page .finance-v2-panel-head{color:#292d50}
+.finance-v2-page .finance-v2-panel label{color:#555d7c}
+.finance-v2-page .finance-v2-panel input,
+.finance-v2-page .finance-v2-inline input{border:1px solid #d8deed;background:#fff;color:#292d50}
+.finance-v2-page .finance-v2-row{border-top:1px solid #e4e8f2}
+.finance-v2-page .finance-v2-row b{color:#292d50}
+.finance-v2-page .finance-v2-row small{color:#777d99}
+.finance-v2-page .finance-v2-row strong{color:#398ac7}
+.finance-v2-page .finance-v2-inline button,
+.finance-v2-page .finance-v2-pay-button{border:1px solid #b8d8f3;background:#eaf5ff;color:#287bb8}
+.finance-v2-page .finance-v2-calendar-month{border-color:#dce4f2;background:#fff;color:#292d50}
+.finance-v2-page .finance-v2-calendar-month span{color:#737995}
+.finance-v2-page .finance-v2-calendar-month.selected{border-color:#82bce9;background:#eaf5ff}
+.finance-v2-page .finance-v2-calendar-details{border-color:#e2e7f1}
+.finance-v2-page .finance-v2-calendar-details>b,
+.finance-v2-page .finance-v2-month-detail{color:#424967}
+.finance-v2-page .finance-v2-month-detail{border-color:#e7eaf2}
+.finance-v2-page .finance-v2-month-detail strong{color:#398ac7}
+.finance-v2-page .finance-v2-hint{color:#747b97}
+.finance-v2-page .finance-v2-life-meter{height:10px;margin:4px 0 14px;border-radius:20px;background:#e1e9f4;overflow:hidden}
+.finance-v2-page .finance-v2-life-meter i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#8bc9f3,#4e9edc);box-shadow:0 0 8px #68b4e866}
+.finance-v2-page .finance-v2-life-summary{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.finance-v2-page .finance-v2-life-summary>div{display:grid;gap:4px;padding:10px 12px;border-radius:12px;background:linear-gradient(145deg,#f5f8fd,#edf3fb)}
+.finance-v2-page .finance-v2-life-summary small{color:#737995;font-size:11px}
+.finance-v2-page .finance-v2-life-summary b{color:#398ac7;font-size:16px}
+.finance-v2-page .finance-v2-hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.finance-v2-page .finance-v2-hero-actions button{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+.finance-v2-page .finance-v2-row.transaction{color:#292d50}
+.finance-v2-page .finance-v2-row.transaction:hover{background:#f6f9fe}
+.finance-v2-page .finance-v2-error{color:#bd456c!important}
+.finance-sheet{border-color:#d8e2f1;background:linear-gradient(145deg,#fff,#f1f4fb);color:#292d50;box-shadow:0 18px 50px rgba(27,38,72,.22)}
+.finance-sheet-grip{background:#b5c9df}
+.finance-sheet h2,.finance-sheet>b{color:#292d50}
+.finance-sheet p,.finance-sheet label{color:#606987}
+.finance-sheet input,.finance-sheet select{border-color:#d8deed;background:#fff;color:#292d50}
+.finance-sheet .finance-v2-payment-summary>div{background:#eef4fb}
+.finance-scope-tabs{border-color:#dbe3f0;background:#eef3fb}
+.finance-scope-tabs button{color:#58617f}
+.finance-scope-tabs button.active{background:linear-gradient(135deg,#8cc8f0,#6d9fdf);color:#183454}
+.budget-section .budget-gauge{
+ border-color:rgba(111,154,205,.28);
+ background:linear-gradient(145deg,#fff 0%,#f0f5fc 72%,#e7f2fc 100%);
+ box-shadow:0 10px 22px rgba(38,70,112,.10),inset 0 1px 0 #fff;
+}
+.budget-section .budget-gauge-title{color:#3b4c70}
+.budget-section .gauge-track{stroke:#dce6f2}
+.budget-section .gauge-progress{stroke:#75b9e9;filter:drop-shadow(0 0 4px #75b9e955)}
+.budget-section .gauge-percent{fill:#398ac7}
+.budget-section .gauge-amount{color:#293451}
+.budget-section .gauge-amount span,.budget-section .gauge-detail{color:#727d98}
+@media(max-width:420px){.finance-v2-page .finance-v2-hero-actions button{flex:1}}
+
+.finance-v2-page .subtle-note{color:#747b97}
+.finance-v2-page .finance-v2-warning{color:#a95b78!important}
+.budget-small-grid.single{grid-template-columns:1fr}
+
+/* Finance v2 preorder cards and compact due calendar. */
+.finance-v2-calendar.compact{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:7px;
+}
+.finance-v2-calendar.compact .compact-month{
+ min-height:66px;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ gap:4px;
+ padding:7px 4px;
+ border:1px solid #e0e7f2;
+ border-radius:12px;
+ background:linear-gradient(145deg,#fff,#f3f7fc);
+ color:#414b6b;
+}
+.finance-v2-calendar.compact .compact-month span{font-size:12px;font-weight:700;text-transform:capitalize}
+.finance-v2-calendar.compact .compact-month i{display:block;width:6px;height:6px;border-radius:50%;background:#66b7ec;box-shadow:0 0 0 3px #66b7ec22}
+.finance-v2-calendar.compact .compact-month small{font-size:10px;color:#478ec4;font-weight:700}
+.finance-v2-calendar.compact .compact-month.selected{border-color:#7bbce9;background:#eaf5ff;box-shadow:0 0 0 2px #8bc9f333}
+.finance-v2-calendar-details.compact-details{margin-top:10px;padding:10px 12px;border:1px solid #e2e8f2;border-radius:12px;background:#f8faff}
+.finance-v2-preorder-card{
+ display:flex;
+ gap:12px;
+ padding:12px;
+ margin-top:9px;
+ border:1px solid rgba(92,125,184,.20);
+ border-radius:16px;
+ background:linear-gradient(145deg,#fff 0%,#f6f8fd 72%,#edf4fc 100%);
+ box-shadow:0 7px 17px rgba(38,70,112,.07),inset 0 1px 0 #fff;
+}
+.finance-v2-preorder-photo{flex:0 0 92px;width:92px;height:112px;object-fit:cover;border-radius:11px;background:#e8edf6}
+.finance-v2-preorder-content{flex:1;min-width:0}
+.finance-v2-preorder-title{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.finance-v2-preorder-title>b{font-size:14px;color:#292d50;overflow-wrap:anywhere}
+.finance-v2-preorder-status{flex:0 0 auto;padding:4px 7px;border-radius:20px;background:#e8f4ff;color:#347eae;font-size:9px;font-weight:700}
+.finance-v2-preorder-status.complete{background:#e8f5ed;color:#39835c}
+.finance-v2-preorder-status.cancelled{background:#fbeef1;color:#a65a70}
+.finance-v2-preorder-content>p{margin:7px 0;color:#6b7290;font-size:11px;line-height:1.45}
+.finance-v2-preorder-meta{display:grid;gap:4px;margin-top:8px}
+.finance-v2-preorder-meta>strong{font-size:15px;color:#2e719f}
+.finance-v2-preorder-meta>span,.finance-v2-preorder-meta>small{font-size:10px;color:#737b98}
+.finance-v2-preorder-meta>a{display:inline-flex;align-items:center;gap:4px;width:max-content;color:#398ac7;font-size:11px;text-decoration:none}
+.finance-v2-preorder-actions{display:flex;align-items:center;flex-wrap:wrap;gap:7px;margin-top:10px}
+.finance-v2-preorder-actions .secondary-button,.finance-v2-preorder-actions .finance-v2-pay-button{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;font-size:10px}
+.finance-v2-photo-picker input{padding:8px;background:#fff}
+.finance-v2-photo-picker img{display:block;width:100%;max-height:180px;object-fit:contain;border:1px solid #dce5f1;border-radius:12px;background:#f5f8fc}
+.finance-v2-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.finance-sheet.preorder-editor{max-height:min(88vh,820px);overflow-y:auto}
+.finance-quick-note{grid-column:1/-1;padding:10px 12px;border-radius:11px;background:#eef5fd;color:#667493;font-size:11px}
+.finance-advanced-fields{grid-column:1/-1;border:1px solid var(--line);border-radius:12px;background:#171d2c;color:var(--milk)}
+.finance-advanced-fields summary{padding:12px;color:#9bc9ff;font-size:12px;font-weight:700;cursor:pointer}
+.finance-advanced-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px 12px}
+.finance-advanced-grid .form-field{min-width:0}
+@media(max-width:390px){
+ .finance-v2-calendar.compact{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+ .finance-v2-calendar.compact .compact-month{min-height:58px}
+ .finance-v2-preorder-photo{flex-basis:76px;width:76px;height:100px}
+ .finance-v2-form-grid,.finance-advanced-grid{grid-template-columns:1fr}
+}
+
+/* Compact dashboard budget pair; Collection keeps its signature pink accent. */
+.budget-small-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:12px}
+.budget-small-grid .budget-gauge-button{min-width:0;width:100%;padding:0;border:0;background:transparent;text-align:inherit}
+.budget-small-grid .budget-gauge{min-height:0;height:100%;padding:9px 7px 10px;border-radius:16px}
+.budget-small-grid .gauge-svg{max-width:148px;margin:0 auto -5px}
+.budget-small-grid .budget-gauge-title{font-size:11px}
+.budget-small-grid .gauge-percent{font-size:19px}
+.budget-small-grid .gauge-amount{font-size:12px}
+.budget-small-grid .gauge-detail{font-size:9px;line-height:1.3}
+.budget-gauge-pink{border-color:#e8b4d0;background:linear-gradient(150deg,#fffafd,#fff0f7)}
+.budget-gauge-pink .budget-gauge-title{color:#68264d}
+.budget-gauge-pink .gauge-progress{stroke:#d63384;filter:drop-shadow(0 0 4px #d6338455)}
+.budget-gauge-pink .gauge-track{stroke:#f0c9dc}
+.budget-gauge-pink .gauge-percent{fill:#76234f}
+.budget-gauge-pink .gauge-amount{color:#54203f}
+.budget-gauge-pink .gauge-amount span,.budget-gauge-pink .gauge-detail{color:#75445f}
+.budget-section .budget-gauge-pink .gauge-progress{stroke:#d63384;filter:drop-shadow(0 0 4px #d6338455)}
+.budget-section .budget-gauge-pink .gauge-track{stroke:#f0c9dc}
+.budget-section .budget-gauge-pink .gauge-percent{fill:#76234f}
+.budget-section .budget-gauge-pink .budget-gauge-title{color:#68264d}
+.budget-section .budget-gauge-pink .gauge-amount{color:#54203f}
+.budget-section .budget-gauge-pink .gauge-amount span,.budget-section .budget-gauge-pink .gauge-detail{color:#75445f}
+@media(max-width:360px){.budget-small-grid{gap:7px}.budget-small-grid .budget-gauge{padding-left:5px;padding-right:5px}.budget-small-grid .gauge-amount{font-size:10px}}
+
+
+/* Finance pages have no masthead: reclaim its reserved top gap instead of showing an empty banner. */
+.app-shell.finance-shell{padding-top:calc(4px + env(safe-area-inset-top,0px))}
+.app-shell.finance-shell .main-content{padding-top:0}
+
+/* RecordDialog uses one coherent Azure ice/light surface, including advanced transaction fields. */
+.dialog.record-dialog{
+ border-color:#d8e2f1;
+ background:linear-gradient(145deg,#fff 0%,#f4f6fc 78%,#edf4fc 100%);
+ color:#292d50;
+ box-shadow:0 18px 50px rgba(27,38,72,.24);
+}
+.dialog.record-dialog .dialog-heading h2{color:#292d50}
+.dialog.record-dialog .dialog-heading .eyebrow{color:#398ac7}
+.dialog.record-dialog .icon-button{color:#526080}
+.dialog.record-dialog .form-field>span{color:#596481}
+.dialog.record-dialog .form-field input,
+.dialog.record-dialog .form-field select,
+.dialog.record-dialog .form-field textarea{
+ border-color:#d8deed;
+ background:#fff;
+ color:#292d50;
+}
+.dialog.record-dialog .form-field input::placeholder,
+.dialog.record-dialog .form-field textarea::placeholder{color:#929bb1}
+.dialog.record-dialog .finance-quick-note{
+ border:1px solid #dce9f7;
+ background:linear-gradient(145deg,#f0f7ff,#e8f2fd);
+ color:#5f6e8e;
+}
+.dialog.record-dialog .finance-advanced-fields{
+ border-color:#dbe3f0;
+ background:linear-gradient(145deg,#f7f9fd,#edf3fb);
+ color:#303a5d;
+}
+.dialog.record-dialog .finance-advanced-fields summary{color:#287db7}
+.dialog.record-dialog .finance-advanced-grid{border-top:1px solid #e3e9f3}
+.dialog.record-dialog .dialog-actions .secondary-button{
+ border-color:#d5deed;
+ background:#edf2fa;
+ color:#485675;
+}
+.dialog.record-dialog .form-error{color:#b84769}
+
+
+/* Collection calendar entry points and full month workspaces. */
+.collection-calendar-actions{display:grid;grid-template-columns:1fr;gap:11px;margin:12px 0 16px}
+.collection-calendar-action{
+ display:flex;align-items:center;gap:12px;width:100%;min-height:76px;padding:13px 15px;
+ border:1px solid #efc2d9;border-radius:17px;
+ background:linear-gradient(135deg,#fff5fa 0%,#fce6f1 58%,#f7d9e9 100%);
+ color:#713b5a;text-align:left;box-shadow:0 7px 18px rgba(190,92,143,.10),inset 0 1px 0 #fff;
+}
+.collection-calendar-action:active{transform:translateY(1px)}
+.collection-calendar-action-icon{display:grid;place-items:center;flex:0 0 44px;width:44px;height:44px;border:1px solid #efc0d7;border-radius:13px;background:linear-gradient(145deg,#fff,#f9dce9);color:#963b70}
+.collection-calendar-action>span:nth-child(2){display:grid;gap:4px;flex:1;min-width:0}
+.collection-calendar-action b{font-size:14px;color:#713b5a}
+.collection-calendar-action small{font-size:10px;color:#81506b}
+.collection-calendar-action>svg{color:#963b70}
+.collection-calendar-view{gap:14px}
+.collection-calendar-view-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.collection-calendar-view-head>b{color:#743e5e;font-size:14px}
+.collection-calendar-view-head .secondary-button{display:inline-flex;align-items:center;gap:4px;padding:7px 9px;border-color:#e8c4d7;background:#fff1f7;color:#873b65;font-size:11px}
+.collection-calendar-month-nav{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.collection-calendar-month-nav strong{color:#44334b;font-size:17px;text-transform:capitalize}
+.collection-calendar-month-nav button{display:grid;place-items:center;width:38px;height:38px;border:1px solid #ecc8da;border-radius:12px;background:#fff1f7;color:#963b70}
+.collection-calendar-weekdays,.collection-calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.collection-calendar-weekdays span{text-align:center;color:#81506b;font-size:10px;font-weight:700;padding:5px 0}
+.collection-calendar-days>button,.collection-calendar-days>.empty-day{position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1;border:1px solid #f0dce7;border-radius:11px;background:#fff;color:#59465a}
+.collection-calendar-days>button{font-size:12px;font-weight:650}
+.collection-calendar-days>button.selected{border-color:#cf75a1;background:linear-gradient(145deg,#ffeaf4,#f8d4e5);box-shadow:inset 0 0 0 1px #e6a7c5;color:#853f67}
+.collection-calendar-days>button.has-items:after{content:"";position:absolute;bottom:6px;width:5px;height:5px;border-radius:50%;background:#d05f98;box-shadow:0 0 0 3px rgba(208,95,152,.13)}
+.collection-calendar-day-details{display:grid;gap:10px;padding-top:13px;border-top:1px solid #f0dce7}
+.collection-calendar-day-title{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.collection-calendar-day-title b{font-size:13px;color:#59405a;text-transform:capitalize}
+.collection-calendar-day-title span{font-size:10px;color:#81566e}
+.collection-calendar-entry{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #f0d9e5;border-radius:13px;background:#fff9fc}
+.collection-calendar-entry>img{flex:0 0 54px;width:54px;height:62px;object-fit:cover;border-radius:9px;background:#f8eaf1}
+.collection-calendar-entry>div{display:grid;gap:4px;flex:1;min-width:0}
+.collection-calendar-entry b{font-size:12px;color:#62465d;overflow-wrap:anywhere}
+.collection-calendar-entry strong{font-size:13px;color:#963b70}
+.collection-calendar-entry small{font-size:10px;line-height:1.35;color:#77566a}
+.collection-calendar-entry a{display:inline-flex;align-items:center;gap:4px;color:#963b70;font-size:10px;text-decoration:none}
+.collection-calendar-entry>.secondary-button{padding:7px 9px;border-color:#ecc7da;background:#fff0f7;color:#873b65;font-size:10px;white-space:nowrap}
+.collection-calendar-schedule-form{display:grid;gap:9px;margin-top:4px;padding:13px;border:1px solid #edc9db;border-radius:14px;background:linear-gradient(145deg,#fff7fb,#fcebf3)}
+.collection-calendar-schedule-form>b{font-size:12px;color:#794661}
+.collection-calendar-schedule-form label{display:grid;gap:5px;color:#895c78;font-size:11px}
+.collection-calendar-schedule-form input,.collection-calendar-schedule-form select{width:100%;min-width:0;padding:10px;border:1px solid #e9c9d9;border-radius:10px;background:#fff;color:#574356}
+.collection-calendar-submit{display:inline-flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:11px 13px;border:1px solid #d984ad;border-radius:11px;background:linear-gradient(135deg,#e99fc2,#d779a8);color:#fff;font-size:12px;font-weight:750;box-shadow:0 5px 12px rgba(194,91,143,.16)}
+.collection-calendar-submit:disabled{opacity:.55}
+@media(max-width:360px){.collection-calendar-action{padding:11px}.collection-calendar-entry{gap:7px;padding:8px}.collection-calendar-entry>.secondary-button{padding:6px}}
+
+
+/* Stable Finance v2 cards on narrow screens. */
+.expected-income-row{align-items:flex-start;flex-wrap:wrap;gap:10px}
+.expected-income-info{display:grid;gap:4px;min-width:0;flex:1}
+.expected-income-actions{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:7px;width:100%}
+.expected-income-actions .secondary-button{display:inline-flex;align-items:center;gap:5px;padding:7px 9px;font-size:11px}
+.expected-income-actions .danger{color:#a33b61;border-color:#e7bfd0}
+.collection-calendar-entry.preorder{display:grid;grid-template-columns:minmax(0,1fr);align-items:stretch;gap:11px}
+.collection-calendar-preorder-main{display:flex;align-items:flex-start;gap:12px;min-width:0}
+.collection-calendar-preorder-main>img{flex:0 0 104px;width:104px;height:132px;object-fit:cover;border-radius:11px;background:#f8eaf1;cursor:zoom-in}
+.collection-calendar-preorder-info{display:grid;align-content:start;gap:5px;min-width:0;flex:1}
+.collection-calendar-preorder-info b{font-size:14px;line-height:1.3;color:#62405a;overflow-wrap:anywhere}
+.collection-calendar-preorder-info strong{font-size:16px;color:#963b70}
+.collection-calendar-preorder-info small{font-size:11px;line-height:1.4;color:#77566a}
+.collection-calendar-preorder-actions{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding-top:10px;border-top:1px solid #f0d9e5}
+.collection-calendar-preorder-actions>.secondary-button{display:inline-flex;align-items:center;gap:5px;padding:8px 10px;border-color:#ecc7da;background:#fff0f7;color:#873b65;font-size:11px}
+.collection-calendar-preorder-actions .collection-calendar-submit{width:auto;flex:1 1 140px;padding:9px 12px}
+.collection-calendar-preorder-actions .finance-v2-inline{display:flex;flex:1 1 190px;min-width:0;gap:6px}
+.collection-calendar-entry-actions{display:grid;gap:7px;min-width:0}
+.collection-calendar-entry-actions .collection-calendar-submit{padding:9px 10px}
+.collection-calendar-entry>img{cursor:zoom-in}
+.finance-photo-lightbox{position:fixed;z-index:1200;inset:0;display:grid;place-items:center;padding:22px;background:rgba(14,18,32,.92)}
+.finance-photo-lightbox>img{display:block;max-width:min(94vw,720px);max-height:88vh;object-fit:contain;border-radius:14px;box-shadow:0 16px 48px #0008}
+.finance-photo-lightbox>button{position:absolute;top:max(18px,env(safe-area-inset-top));right:18px;width:42px;height:42px;border:1px solid #ffffff55;border-radius:50%;background:#24283c;color:#fff;font-size:28px;line-height:1}
+@media(max-width:380px){.collection-calendar-preorder-main>img{flex-basis:88px;width:88px;height:116px}.collection-calendar-preorder-actions{gap:6px}.collection-calendar-preorder-actions .finance-v2-inline{flex-basis:100%}}
+
+
+/* Finance v2 review pass: compact one-line income controls and horizontal preorder cards. */
+.expected-income-row{display:flex;align-items:center;flex-wrap:nowrap;gap:8px;padding:9px 10px}
+.expected-income-info{display:grid;grid-template-columns:minmax(0,1fr);gap:2px;min-width:0;flex:1 1 auto}
+.expected-income-info>b{font-size:12px;line-height:1.25;overflow-wrap:anywhere}
+.expected-income-info>small{font-size:10px;line-height:1.25}
+.expected-income-info>strong{font-size:12px;line-height:1.25}
+.expected-income-actions{display:flex;align-items:center;justify-content:flex-end;flex:0 0 auto;flex-wrap:nowrap;gap:4px;width:auto}
+.expected-income-actions .expected-income-receive{display:flex;align-items:center;flex:0 1 138px;min-width:0;gap:4px}
+.expected-income-receive input{width:66px;min-width:0;flex:1;padding:6px 5px;border:1px solid #d8deed;border-radius:8px;background:#fff;color:#292d50;font-size:10px}
+.expected-income-receive button{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:30px;padding:5px 7px;border:1px solid #b9dff0;border-radius:9px;background:#e8f6ff;color:#176c9a;font-size:10px;white-space:nowrap}
+.expected-income-actions .income-icon-action{display:grid;place-items:center;width:30px;height:30px;flex:0 0 30px;padding:0;border-radius:9px}
+.expected-income-actions .danger{color:#a33b61;border-color:#e7bfd0}
+.finance-v2-metric-note{display:block;margin-top:3px;font-size:9px;line-height:1.3;color:#81566e}
+.collection-calendar-entry.preorder{display:grid;grid-template-columns:minmax(0,1fr) 124px;align-items:center;gap:12px;padding:11px}
+.collection-calendar-preorder-main{display:flex;align-items:center;gap:12px;min-width:0}
+.collection-calendar-preorder-main>img{flex:0 0 112px;width:112px;height:140px;object-fit:cover;border-radius:11px}
+.collection-calendar-preorder-actions{display:grid;align-content:center;gap:7px;min-width:0;padding:0;border:0}
+.collection-calendar-preorder-actions>.secondary-button,.collection-calendar-preorder-actions .collection-calendar-submit{width:100%;justify-content:center}
+.collection-calendar-preorder-actions .finance-v2-inline{display:flex;flex-wrap:nowrap;min-width:0;gap:5px}
+.collection-calendar-preorder-actions .finance-v2-inline input{width:70px;min-width:0;flex:1;padding:7px 6px;font-size:10px}
+.collection-calendar-preorder-actions .finance-v2-inline button{padding:7px 8px;font-size:10px}
+@media(max-width:430px){
+ .expected-income-row{gap:6px;padding:8px}
+ .expected-income-actions{gap:3px}
+ .expected-income-actions .expected-income-receive{flex-basis:112px}
+ .expected-income-receive input{width:54px}
+ .expected-income-receive button{padding:5px 6px}
+ .expected-income-receive button span{display:none}
+ .expected-income-actions .income-icon-action{width:27px;height:29px;flex-basis:27px}
+ .collection-calendar-entry.preorder{grid-template-columns:minmax(0,1fr);gap:9px}
+ .collection-calendar-preorder-main>img{flex-basis:96px;width:96px;height:124px}
+ .collection-calendar-preorder-actions{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;padding-top:8px;border-top:1px solid #f0d9e5}
+ .collection-calendar-preorder-actions>.secondary-button{width:auto}
+ .collection-calendar-preorder-actions .collection-calendar-submit{width:auto;flex:1 1 120px}
+ .collection-calendar-preorder-actions .finance-v2-inline{flex:1 1 100%}
+}
+
+
+/* Finance review: horizontal compact order rows, legible photos, and short help. */
+.collection-calendar-entry:not(.preorder){display:grid;grid-template-columns:82px minmax(0,1fr) 132px;align-items:center;gap:10px;padding:10px}
+.collection-calendar-entry:not(.preorder)>img{width:82px;height:100px;flex:0 0 82px;object-fit:cover;border-radius:10px}
+.collection-calendar-entry:not(.preorder)>div:nth-child(2){display:grid;gap:4px;min-width:0}
+.collection-calendar-entry-actions{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.collection-calendar-entry-actions>.secondary-button,.collection-calendar-entry-actions .collection-calendar-submit{width:100%;justify-content:center}
+.collection-calendar-entry.preorder{display:grid;grid-template-columns:minmax(0,1fr) 132px;align-items:center;gap:12px;padding:11px}
+.collection-calendar-preorder-main{display:flex;align-items:center;gap:12px;min-width:0}
+.collection-calendar-preorder-main>img{width:116px;height:148px;flex:0 0 116px;object-fit:cover;border-radius:11px}
+.collection-calendar-preorder-actions{display:grid;align-content:center;gap:6px;min-width:0;padding:0;border:0}
+.collection-calendar-preorder-actions>.secondary-button,.collection-calendar-preorder-actions .collection-calendar-submit{width:100%;justify-content:center;min-width:0}
+.collection-calendar-preorder-actions .finance-v2-inline{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:5px;min-width:0}
+.collection-calendar-preorder-actions .finance-v2-inline input{width:100%;min-width:0}
+.collection-remaining-metric{text-align:center;justify-items:center;align-content:center}
+.collection-remaining-metric>b{text-align:center;width:100%;font-variant-numeric:tabular-nums}
+.finance-help{position:relative;display:inline-block;margin-left:4px;vertical-align:middle}
+.finance-help>summary{display:inline-grid;place-items:center;width:15px;height:15px;border:1px solid currentColor;border-radius:50%;font-size:10px;font-weight:800;cursor:pointer;list-style:none;opacity:.8}
+.finance-help>summary::-webkit-details-marker{display:none}
+.finance-help>span{position:absolute;z-index:20;right:0;top:21px;width:min(220px,68vw);padding:9px 10px;border:1px solid #536b8d;border-radius:9px;background:#1d2942;color:#e7efff;font-size:10px;line-height:1.4;box-shadow:0 8px 24px #0005}
+.preorder-total-preview{margin:-4px 0 4px;color:#b8cbe7;font-size:11px}
+.preorder-total-preview b{color:#91e3fb}
+@media(max-width:420px){.collection-calendar-entry:not(.preorder){grid-template-columns:72px minmax(0,1fr) 112px;gap:7px;padding:8px}.collection-calendar-entry:not(.preorder)>img{width:72px;height:90px;flex-basis:72px}.collection-calendar-entry-actions .collection-calendar-submit{padding:8px 6px;font-size:10px}.collection-calendar-entry.preorder{grid-template-columns:minmax(0,1fr) 116px;gap:8px;padding:9px}.collection-calendar-preorder-main{gap:8px}.collection-calendar-preorder-main>img{width:96px;height:126px;flex-basis:96px}.collection-calendar-preorder-info b{font-size:12px}.collection-calendar-preorder-actions{gap:5px}.collection-calendar-preorder-actions>.secondary-button,.collection-calendar-preorder-actions .collection-calendar-submit{padding:7px 5px;font-size:10px}}
+@media(max-width:360px){.collection-calendar-entry.preorder{grid-template-columns:minmax(0,1fr)}.collection-calendar-preorder-actions{display:flex;flex-direction:row;flex-wrap:wrap;padding-top:7px;border-top:1px solid #f0d9e5}.collection-calendar-preorder-actions>.secondary-button,.collection-calendar-preorder-actions .collection-calendar-submit{width:auto;flex:1 1 100px}}
+
+
+/* Finance V2: horizontal, compact cards without changing window or mascot palettes. */
+.expected-income-row{align-items:center;flex-wrap:nowrap;gap:7px}
+.expected-income-info{flex:1 1 auto;min-width:0;gap:3px}
+.expected-income-info>b,.expected-income-info>small,.expected-income-info>strong{overflow-wrap:anywhere}
+.expected-income-actions{width:auto;flex:0 0 auto;flex-wrap:nowrap;align-items:center;gap:4px}
+.expected-income-actions .expected-income-receive{flex:0 1 auto;max-width:none;gap:4px}
+.expected-income-actions .expected-income-receive input{width:68px;min-width:0;padding:7px 5px;font-size:10px}
+.expected-income-actions .expected-income-receive button{width:30px;min-width:30px;padding:7px;justify-content:center}
+.expected-income-actions .income-icon-action{width:29px;min-width:29px;padding:6px;justify-content:center}
+.collection-calendar-entry:not(.preorder)>img{flex:0 0 82px;width:82px;height:98px}
+.collection-calendar-entry.preorder{display:grid;grid-template-columns:minmax(0,1fr) 112px;align-items:stretch;gap:10px}
+.collection-calendar-preorder-main{align-items:flex-start;min-width:0}
+.collection-calendar-preorder-main>img{flex:0 0 104px;width:104px;height:132px}
+.collection-calendar-preorder-info{min-width:0;overflow-wrap:anywhere}
+.collection-calendar-preorder-actions{display:flex;flex-direction:column;align-items:stretch;justify-content:center;flex-wrap:nowrap;gap:6px;padding:0 0 0 9px;border-top:0;border-left:1px solid #f0d9e5}
+.collection-calendar-preorder-actions>.secondary-button,.collection-calendar-preorder-actions .collection-calendar-submit{width:100%;min-width:0;flex:0 0 auto;justify-content:center;padding:8px 6px;font-size:10px;white-space:normal}
+.collection-calendar-preorder-actions .finance-v2-inline{display:flex;flex:0 0 auto;flex-direction:column;max-width:100%;width:100%;gap:5px}
+.collection-calendar-preorder-actions .finance-v2-inline input,.collection-calendar-preorder-actions .finance-v2-inline button{width:100%;min-width:0}
+.collection-remaining-metric{text-align:center;justify-items:center}
+.collection-remaining-metric>b{width:100%;text-align:center}
+@media(max-width:420px){
+ .collection-calendar-entry.preorder{grid-template-columns:minmax(0,1fr) 92px;gap:7px;padding:8px}
+ .collection-calendar-preorder-main{gap:8px}
+ .collection-calendar-preorder-main>img{flex-basis:76px;width:76px;height:100px}
+ .collection-calendar-preorder-actions{padding-left:7px;gap:5px}
+ .collection-calendar-preorder-actions>.secondary-button,.collection-calendar-preorder-actions .collection-calendar-submit{padding:7px 4px;font-size:9px}
+ .expected-income-actions .expected-income-receive input{width:58px}
+ .expected-income-actions .income-icon-action{width:26px;min-width:26px;padding:5px}
+}
+@media(max-width:340px){
+ .expected-income-row{gap:4px}
+ .expected-income-actions{gap:2px}
+ .expected-income-actions .expected-income-receive input{width:48px}
+ .expected-income-info>small{font-size:9px}
+}
+
+
+/* Compact controls for restoring editable finance contour budgets. */
+.finance-v2-budget-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.finance-v2-budget-config{display:inline-flex;align-items:center;gap:5px;padding:6px 9px;font-size:11px;white-space:nowrap}
+.finance-v2-target-budget{display:flex;align-items:end;gap:8px;margin:10px 0 2px}
+.finance-v2-target-budget label{display:grid;gap:4px;flex:1;min-width:0;color:var(--muted,#aebbd0);font-size:11px}
+.finance-v2-target-budget input{width:100%;min-width:0;padding:8px 10px}
+.finance-v2-target-budget button{flex:0 0 auto;padding:8px 10px;font-size:11px}
+
+
+/* Unified two-column product cards for both calendar views. The image owns the
+   complete left column; all order details and vertically stacked actions stay
+   inside the right column at every mobile breakpoint. */
+.calendar-order-card{display:grid!important;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)!important;align-items:stretch!important;gap:0!important;min-width:0;overflow:hidden;padding:10px!important}
+.calendar-order-photo{grid-column:1;grid-row:1;min-width:0;min-height:190px;align-self:stretch;overflow:hidden;border-radius:11px;background:#f8eaf1}
+.calendar-order-photo>img{display:block;width:100%;height:100%;min-height:190px;object-fit:cover;border-radius:11px;cursor:zoom-in}
+.calendar-order-content{grid-column:2;grid-row:1;display:flex!important;flex-direction:column;justify-content:space-between;gap:12px;min-width:0;padding-left:10px}
+.calendar-order-info{display:grid;align-content:start;gap:5px;min-width:0;overflow-wrap:anywhere}
+.calendar-order-info>b,.calendar-order-info>small,.calendar-order-info>a{min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.calendar-order-info>strong{font-size:15px;line-height:1.2}
+.calendar-order-actions{display:flex;flex-direction:column;align-items:stretch;flex-wrap:nowrap;gap:6px;min-width:0;margin-top:auto}
+.calendar-order-actions>button,.calendar-order-actions>.secondary-button,.calendar-order-actions>.collection-calendar-submit{display:flex;width:100%;min-width:0;max-width:100%;justify-content:center;align-items:center;white-space:normal;overflow-wrap:anywhere;word-break:break-word;padding:8px 6px;font-size:10px;line-height:1.25}
+.calendar-order-actions .finance-v2-inline{display:grid;grid-template-columns:minmax(0,1fr);width:100%;min-width:0;gap:5px}
+.calendar-order-actions .finance-v2-inline input,.calendar-order-actions .finance-v2-inline button{width:100%;min-width:0;max-width:100%}
+.calendar-order-photo:empty::after{content:'';display:block;width:100%;min-height:190px;background:linear-gradient(145deg,#f9edf3,#f1dce8)}
+@media(max-width:420px){
+ .calendar-order-card{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;padding:8px!important}
+ .calendar-order-photo,.calendar-order-photo>img,.calendar-order-photo:empty::after{min-height:180px}
+ .calendar-order-content{padding-left:8px;gap:8px}
+ .calendar-order-info{gap:4px}
+ .calendar-order-info>b{font-size:12px}
+ .calendar-order-info>strong{font-size:14px}
+ .calendar-order-info>small,.calendar-order-info>a{font-size:9px;line-height:1.3}
+ .calendar-order-actions{gap:5px}
+ .calendar-order-actions>button,.calendar-order-actions>.secondary-button,.calendar-order-actions>.collection-calendar-submit{padding:7px 4px;font-size:9px}
+}
+@media(max-width:340px){
+ .calendar-order-card{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)!important;gap:0!important}
+ .calendar-order-content{padding-left:6px}
+ .calendar-order-info>small{font-size:8px}
+ .calendar-order-actions>button,.calendar-order-actions>.secondary-button,.calendar-order-actions>.collection-calendar-submit{font-size:8px}
+}
+
+
+/* One persisted preorder crop is shared by the editor, preorder calendar and payment calendar. */
+.preorder-photo-crop-preview{position:relative;display:block;box-sizing:border-box;isolation:isolate;touch-action:none;overscroll-behavior:contain;cursor:grab;user-select:none;width:100%;height:190px;overflow:hidden;border:1px solid rgba(116,178,235,.42);border-radius:13px;background:#20283d}
+.preorder-photo-crop-preview img{position:absolute;inset:0;display:block;box-sizing:border-box;width:100%;height:100%;min-width:100%;min-height:100%;object-fit:cover;user-select:none;pointer-events:none}
+.preorder-photo-crop-controls{display:grid;gap:9px;margin-top:9px}
+.preorder-photo-crop-controls label{display:grid;gap:5px;font-size:11px;color:var(--muted,#aebbd0)}
+.preorder-photo-crop-controls input[type=range]{width:100%;accent-color:#58c8f0}
+.calendar-order-photo>img{transform-origin:center center}
+
+
+/* Android edge-to-edge: keep dashboard content below the system status bar. */
+@media(max-width:420px){
+ .app-shell:not(.finance-shell){padding-top:calc(16px + max(env(safe-area-inset-top,0px),24px))}
+ .topbar.azure-masthead{margin:0 -14px 20px}
+}
+
+
+/* Shared 4:5 crop mask: editor preview and both preorder/payment cards show the same slot. */
+.preorder-photo-crop-preview{width:100%;height:auto;aspect-ratio:4 / 5;touch-action:none;overscroll-behavior:contain;overflow:hidden;}
+.calendar-order-photo{position:relative;width:100%;height:auto;min-height:0;aspect-ratio:4 / 5;align-self:start;overflow:hidden;border-radius:11px;background:#20283d;}
+.calendar-order-photo>img{display:block;width:100%;height:100%;min-height:0;object-fit:cover;object-position:50% 50%;}
+
+
+/* The crop image itself is larger than the mask so both axes can be dragged. */
+.preorder-photo-crop-preview{position:relative;}
+.calendar-order-photo{position:relative;}
+.preorder-photo-crop-preview>img,.calendar-order-photo>img{max-width:none;max-height:none;}

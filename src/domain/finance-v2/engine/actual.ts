@@ -1,4 +1,4 @@
-import { latestCheckpoint } from './checkpoint.ts';
+import { latestCheckpoint, normalizeBalanceCheckpoints } from './checkpoint.ts';
 import type {
   ActualOperation,
   BalanceCheckpoint,
@@ -17,7 +17,7 @@ function assertNonNegative(value: number, label: string): void {
 }
 
 function assertDate(value: string, label: string): void {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error(label + ' должен иметь формат YYYY-MM-DD.');
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) throw new Error(label + ' должен иметь формат YYYY-MM-DD.');
   const parsed = new Date(value + 'T00:00:00.000Z');
   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) {
     throw new Error(label + ' содержит некорректную дату.');
@@ -42,18 +42,6 @@ function uniqueOperations(operations: readonly ActualOperation[]): ActualOperati
   return [...byId.values()].sort((a, b) => a.date.localeCompare(b.date) || a.id.localeCompare(b.id));
 }
 
-function validateCheckpoints(checkpoints: readonly BalanceCheckpoint[]): void {
-  const ids = new Set<string>();
-  for (const checkpoint of checkpoints) {
-    if (!checkpoint.id.trim()) throw new Error('Контрольная точка должна иметь id.');
-    if (ids.has(checkpoint.id)) throw new Error('Повторяется id контрольной точки: ' + checkpoint.id);
-    ids.add(checkpoint.id);
-    assertDate(checkpoint.date, 'Дата контрольной точки');
-    assertFiniteNumber(checkpoint.actualBalance, 'Фактический баланс контрольной точки');
-    assertFiniteNumber(checkpoint.previousCalculatedBalance, 'Расчётный баланс контрольной точки');
-  }
-}
-
 function operationAffectsScope(operation: ActualOperation, scope: FinanceV2Scope): boolean {
   if (operation.kind === 'transfer') return operation.from === scope || operation.to === scope;
   return operation.scope === scope;
@@ -66,7 +54,7 @@ function applyOperation(balance: number, operation: ActualOperation, scope: Fina
     return balance;
   }
   if (operation.scope !== scope) return balance;
-  if (operation.kind === 'income' || operation.kind === 'refund') return balance + operation.amount;
+  if (operation.kind === 'income' || operation.kind === 'sideIncome' || operation.kind === 'refund') return balance + operation.amount;
   return balance - operation.amount;
 }
 
@@ -98,21 +86,29 @@ export function calculateActual(input: FinanceV2ActualInput): FinanceV2Actual {
   assertFiniteNumber(input.openingBalances.collection, 'Начальный баланс Коллекции');
   assertNonNegative(input.monthlyLimit, 'Месячный ориентир');
   assertNonNegative(input.reserveTarget, 'Цель подушки');
+  const reserveBalance = input.reserveBalance ?? 0;
+  assertNonNegative(reserveBalance, 'Фактическая сумма подушки');
 
-  const checkpoints: readonly BalanceCheckpoint[] = input.checkpoints ?? [];
-  validateCheckpoints(checkpoints);
+  // Persisted checkpoints are normalized before calculation; malformed legacy rows are ignored.
+  const checkpoints = normalizeBalanceCheckpoints(input.checkpoints ?? []);
   const operations = uniqueOperations(input.operations);
 
   const life = calculateScopeBalance('life', input.openingBalances.life, operations, checkpoints);
   const collection = calculateScopeBalance('collection', input.openingBalances.collection, operations, checkpoints);
-  const available = Math.max(0, life.balance - input.reserveTarget);
-  const reserveDeficit = Math.max(0, input.reserveTarget - life.balance);
+  const budgetMonth = input.budgetMonth ?? new Date().toISOString().slice(0, 7);
+  if (!/^\d{4}-\d{2}$/.test(budgetMonth)) throw new Error('Месяц бюджета должен иметь формат YYYY-MM.');
+  const sideIncomeTotal = operations.reduce((sum, operation) => sum + (operation.kind === 'sideIncome' && operation.scope === 'life' && operation.date.slice(0, 7) === budgetMonth ? operation.amount : 0), 0);
+  const lifeBudget = input.monthlyLimit + sideIncomeTotal;
+  const available = Math.max(0, life.balance - reserveBalance);
+  const reserveDeficit = Math.max(0, input.reserveTarget - reserveBalance);
 
   return {
     life: {
       balance: life.balance,
       monthlyLimit: input.monthlyLimit,
+      budget: lifeBudget,
       reserveTarget: input.reserveTarget,
+      reserveBalance,
       available,
       reserveDeficit,
       ...(life.lastCheckpointDate ? { lastCheckpointDate: life.lastCheckpointDate } : {}),

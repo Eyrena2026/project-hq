@@ -2,7 +2,7 @@ import {todayDate} from '../../lib/format';
 import type {AnyRecord,EntityKind} from '../../types';
 
 export type FormValues=Record<string,string>;
-export const accountOptions:[string,string][]=[['free','Свободные средства'],['monthly','Месячный бюджет'],['collection','Бюджет коллекции']];
+export const accountOptions:[string,string][]=[['free','Жизнь · свободные средства'],['collection','Коллекция']];
 export const statuses:Record<EntityKind,[string,string][]>={
  project:[['planned','Запланирован'],['active','Активен'],['paused','На паузе'],['waiting','Ожидает'],['completed','Завершён']],
  task:[['todo','К выполнению'],['inProgress','В работе'],['waiting','Ожидает'],['deferred','Отложено'],['done','Выполнено']],
@@ -11,7 +11,7 @@ export const statuses:Record<EntityKind,[string,string][]>={
  transaction:[['planned','Запланировано'],['paid','Оплачено'],['cancelled','Отменено']]
 };
 export const priorities:[string,string][]=[['low','Низкий'],['normal','Обычный'],['high','Высокий'],['critical','Критический']];
-export const types:[string,string][]=[['plannedExpense','Плановый расход'],['expense','Расход'],['income','Доход'],['transfer','Перевод'],['refund','Возврат']];
+export const types:[string,string][]=[['plannedExpense','Плановый расход'],['expense','Расход'],['income','Доход'],['sideIncome','Халтура'],['transfer','Перевод'],['refund','Возврат']];
 
 export function formDefaults(kind:EntityKind,record?:AnyRecord):FormValues{
  const project=record&&'progressMode' in record?record:undefined;
@@ -42,7 +42,7 @@ export function formDefaults(kind:EntityKind,record?:AnyRecord):FormValues{
   type:transaction?.type||'plannedExpense',
   date:transaction?.date||todayDate(),
   comment:transaction?.comment||'',
-  account:transaction?.account||(transaction?.category?.trim().toLocaleLowerCase('ru-RU')==='коллекция'?'collection':transaction?.type==='income'?'free':'monthly'),
-  targetAccount:transaction?.targetAccount||'monthly'
+  account:transaction?.account==='collection'||transaction?.category?.trim().toLocaleLowerCase('ru-RU')==='коллекция'?'collection':'free',
+  targetAccount:transaction?.targetAccount==='collection'?'collection':'free'
  };
 }

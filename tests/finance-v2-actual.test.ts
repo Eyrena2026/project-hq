@@ -13,6 +13,7 @@ const base = {
   openingBalances: { life: 1000, collection: 500 },
   monthlyLimit: 300,
   reserveTarget: 200,
+  reserveBalance: 200,
 };
 
 test('actual balances are independent of monthly limit changes', () => {
@@ -35,6 +36,7 @@ test('reserve target above Life balance produces zero available and reserve defi
   const actual = calculateActual({
     ...base,
     reserveTarget: 1500,
+    reserveBalance: 900,
     operations: [{ id: 'spend', date: '2026-01-02', kind: 'expense', scope: 'life', amount: 100 }],
   });
   assert.equal(actual.life.balance, 900);
