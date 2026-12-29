@@ -201,7 +201,22 @@ export async function recordPreorderPayment(input: {
     };
     await db.transactions.add(transaction);
     const paidAmount = item.paidAmount + input.amount;
-    await db.preorders.put({ ...item, layer: 'active', paidAmount, status: paidAmount >= item.totalAmount ? 'completed' : 'open' });
+    let remainingPayment = input.amount;
+    const scheduledPayments = [...(item.scheduledPayments ?? [])]
+      .sort((a, b) => a.date.localeCompare(b.date))
+      .map(payment => {
+        const due = Math.max(0, payment.amount - (payment.paidAmount ?? 0));
+        const applied = Math.min(due, remainingPayment);
+        remainingPayment -= applied;
+        return applied > 0 ? { ...payment, paidAmount: (payment.paidAmount ?? 0) + applied } : payment;
+      });
+    await db.preorders.put({
+      ...item,
+      layer: 'active',
+      paidAmount,
+      scheduledPayments,
+      status: paidAmount >= item.totalAmount ? 'completed' : 'open',
+    });
     return { created: true };
   });
 }
