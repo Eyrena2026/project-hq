@@ -56,6 +56,10 @@ export interface Preorder {
   id: string;
   title: string;
   totalAmount: number;
+  /** Quantity; legacy records default to one. */
+  quantity?: number;
+  /** RUB unit price; legacy records derive it from totalAmount / quantity. */
+  unitPrice?: number;
   paidAmount: number;
   advanceAmount?: number;
   topUpDate?: string;
