@@ -173,13 +173,13 @@ function validatePreorders(value: unknown): Preorder[] {
     if (!['future', 'available', 'active'].includes(String(row.layer))) throw new Error(`Слой предзаказа ${index + 1} неизвестен.`);
     if (!['open', 'completed', 'cancelled'].includes(String(row.status))) throw new Error(`Статус предзаказа ${index + 1} неизвестен.`);
     if (row.advanceAmount !== undefined && (typeof row.advanceAmount !== 'number' || !Number.isFinite(row.advanceAmount) || row.advanceAmount < 0 || row.advanceAmount > (row.totalAmount as number))) throw new Error(`Аванс предзаказа ${index + 1} имеет неверный формат.`);
-    if (row.topUpDate !== undefined && !validateDate(row.topUpDate)) throw new Error(`Дата доплаты предзаказа ${index + 1} некорректна.`);
     if (row.expectedPaymentMonth !== undefined && (typeof row.expectedPaymentMonth !== 'string' || !/^\d{4}-(0[1-9]|1[0-2])$/.test(row.expectedPaymentMonth))) throw new Error(`Месяц доплаты предзаказа ${index + 1} некорректен.`);
     const validateDate = (value: unknown) => {
       if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
       const parsed = new Date(value + 'T00:00:00.000Z');
       return !Number.isNaN(parsed.getTime()) && parsed.toISOString().slice(0, 10) === value;
     };
+    if (row.topUpDate !== undefined && !validateDate(row.topUpDate)) throw new Error(`Дата доплаты предзаказа ${index + 1} некорректна.`);
     if (row.plannedDate !== undefined && !validateDate(row.plannedDate)) throw new Error(`Дата предзаказа ${index + 1} некорректна.`);
     if (row.scheduledPayments !== undefined) {
       if (!Array.isArray(row.scheduledPayments) || row.scheduledPayments.length > 100) throw new Error(`График доплат предзаказа ${index + 1} имеет неверный формат или слишком велик.`);
