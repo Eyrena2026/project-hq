@@ -139,21 +139,19 @@ test('dashboard life and collection gauges use the Finance v2 balance hierarchy'
 });
 
 
-test('Finance V2 exposes separate Life and Collection budget editors and keeps reserve target separate',()=>{
+test('active Finance V2 screen exposes editable contour budgets and home settings opens the editor',()=>{
   const finance=read('src/features/finance/FinanceV2Page.tsx');
   const app=read('src/App.tsx');
   const dashboard=read('src/features/dashboard/Dashboard.tsx');
   assert.ok(finance.includes('Настроить бюджет'));
   assert.ok(finance.includes('Целевой бюджет Коллекции'));
-  assert.ok(finance.includes('Оклад / зарплата, ₽'));
-  assert.ok(finance.includes('Цель подушки настраивается отдельно'));
-  assert.ok(finance.includes('Оклад / зарплата, ₽'));
-  assert.ok(finance.includes("scope==='life'?'Бюджет «Жизни»':'Целевой бюджет «Коллекции»'"));
-  assert.ok(!finance.includes('Бюджеты контуров'));
-  assert.ok(!finance.includes('finance-v2-target-budget'));
-  assert.ok(!finance.includes('collectionTargetDraft'));
-  assert.ok(app.includes("initialOpenBudgetSettings={page==='finance'}"));
-  assert.ok(app.includes('financialCushion,headerConfig'));
+  assert.ok(finance.includes('Оклад / зарплата — бюджет «Жизни»'));
+  assert.ok(finance.includes('Цель финансовой подушки'));
+  assert.ok(finance.includes('onBudgetChange({monthly,collection})'));
+  assert.ok(finance.includes('onCushionChange(reserveTarget)'));
+  assert.ok(app.includes('initialOpenBudgetSettings={page===\'finance\'}'));
+  assert.ok(app.includes('onCushionChange={setFinancialCushion}'));
+  assert.ok(app.includes('financialCushion,setFinancialCushion,headerConfig'));
   assert.ok(dashboard.includes("onNavigate('finance')"));
 });
 
