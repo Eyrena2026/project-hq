@@ -24,8 +24,9 @@ function App(){
  const {page,setPage,goBack,resetToHome,data,loading,search,setSearch,dialog,setDialog,toast,selectedProjectId,selectedTaskId,selectedIdeaId,selectedWaitingId,budgetLimits,setBudgetLimits,financialCushion,headerConfig,logoConfig,showcaseImages,performers,performersLoaded,personalizationLoaded,savePerformers,saveHeaderConfig,saveLogoConfig,saveShowcaseImages,add,edit,openProject,afterSave,saveProjectShowcase,remove,restore,exportData,importData,openTasks,late,openTask,openIdea,openWaiting}=useAppController();
  const childBackHandlerRef=useRef<(()=>boolean)|null>(null);
  const registerChildBackHandler=useCallback((handler:()=>boolean)=>{
+  const previous=childBackHandlerRef.current;
   childBackHandlerRef.current=handler;
-  return ()=>{if(childBackHandlerRef.current===handler)childBackHandlerRef.current=null};
+  return ()=>{if(childBackHandlerRef.current===handler)childBackHandlerRef.current=previous};
  },[]);
  const handleSystemBack=useCallback(()=>runBackHandlers([
   ()=>{if(dialog){setDialog(null);return true;}return false;},
