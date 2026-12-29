@@ -29,20 +29,26 @@ function normalizeShowcaseImages(value:unknown):ShowcaseImage[]{
 
 export function useAppController(){
  const [page,setPageState]=useState<AppPage>('home');
+ const pageRef=useRef<AppPage>('home');
  const pageHistory=useRef<AppPage[]>([]);
  const setPage=useCallback((next:AppPage)=>{
-  setPageState(current=>{
-   if(current!==next)pageHistory.current.push(current);
-   return next;
-  });
+  if(pageRef.current===next)return;
+  pageHistory.current.push(pageRef.current);
+  pageRef.current=next;
+  setPageState(next);
  },[]);
  const goBack=useCallback(()=>{
   const previous=pageHistory.current.pop();
   if(!previous)return false;
+  pageRef.current=previous;
   setPageState(previous);
   return true;
  },[]);
- const resetToHome=useCallback(()=>{pageHistory.current=[];setPageState('home')},[]);
+ const resetToHome=useCallback(()=>{
+  pageHistory.current=[];
+  pageRef.current='home';
+  setPageState('home');
+ },[]);
  const hasLoadedData=useRef(false);
  const [data,setData]=useState({projects:[] as Project[],tasks:[] as Task[],ideas:[] as Idea[],waiting:[] as WaitingItem[],transactions:[] as Transaction[],deleted:[] as {kind:EntityKind;record:AnyRecord}[]});
  const [loading,setLoading]=useState(true),[search,setSearch]=useState(''),[dialog,setDialog]=useState<{kind:EntityKind;record?:AnyRecord;financePreset?:{type:Transaction['type'];status:Transaction['status'];account:Transaction['account'];title:string;category:string}}|null>(null),[toast,setToast]=useState(''),[selectedProjectId,setSelectedProjectId]=useState<string|null>(null),[selectedTaskId,setSelectedTaskId]=useState<string|null>(null),[selectedIdeaId,setSelectedIdeaId]=useState<string|null>(null),[selectedWaitingId,setSelectedWaitingId]=useState<string|null>(null),[taskReturnPage,setTaskReturnPage]=useState<AppPage>('tasks'),[detailReturnPage,setDetailReturnPage]=useState<AppPage>('ideas');
