@@ -58,6 +58,7 @@ test('malformed and duplicate legacy checkpoints are filtered before snapshot ca
     { id: 'valid-latest-z', scope: 'life', date: '2026-12-29', actualBalance: 900, previousCalculatedBalance: 800 },
     { id: 'invalid-date', scope: 'life', date: 'not-a-date', actualBalance: 999, previousCalculatedBalance: 900 },
     { id: 'invalid-number', scope: 'life', date: '2026-12-30', actualBalance: Number.NaN, previousCalculatedBalance: 900 },
+    { id: 'invalid-null', scope: 'life', date: '2026-12-30', actualBalance: 900, previousCalculatedBalance: null },
     { id: 'invalid-scope', scope: 'wallet', date: '2026-12-31', actualBalance: 1000, previousCalculatedBalance: 900 },
   ] as never[]);
 
