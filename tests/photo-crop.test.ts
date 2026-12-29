@@ -5,6 +5,7 @@ import {clampPhotoCropPosition,movePhotoCropPosition,scalePhotoCrop,photoCropIma
 test('photo crop drag is measured against the real image overflow and clamps cleanly',()=>{
  assert.equal(movePhotoCropPosition(50,15,30),0);
  assert.equal(movePhotoCropPosition(50,-15,30),100);
+ assert.equal(movePhotoCropPosition(0,-3,30),10,'reversing at a clamped edge must move immediately');
  assert.equal(movePhotoCropPosition(72,20,0),72);
  assert.equal(movePhotoCropPosition(50,5,30),33.33333333333333);
 });
@@ -25,6 +26,8 @@ test('crop image gets horizontal and vertical overflow at the base zoom for ever
  assert.ok(portrait.heightPercent>100);
  assert.ok(landscape.widthPercent>100);
  assert.ok(landscape.heightPercent>100);
+ const right=photoCropImageLayout(4/5,1,100,50);
+ assert.ok(right.leftPercent<0,'right edge aligns the oversized image to the crop frame');
 });
 test('crop drag extent is based on rendered image overflow, not the full frame',()=>{
  const overflow=photoCropOverflow(200,250,2/3);
