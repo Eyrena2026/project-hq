@@ -12,7 +12,7 @@ import {compressImage} from '../../lib/images';
 import {buildCalendarGrid,calendarMonthLabel,isCalendarDate,shiftCalendarMonth} from '../../domain/finance-v2/calendar.ts';
 import {activePreorderPaidTotal} from '../../domain/finance-v2/engine/horizon.ts';
 import {calculatePreorderActivationAmounts} from '../../domain/finance-v2/engine/preorder.ts';
-import {movePhotoCropPosition,scalePhotoCrop,photoCropImageSizePercent,photoCropOverflow,PREORDER_CROP_FRAME_ASPECT_RATIO} from '../../domain/finance-v2/photo-crop.ts';
+import {movePhotoCropPosition,scalePhotoCrop,photoCropImageLayout,photoCropOverflow,PREORDER_CROP_FRAME_ASPECT_RATIO} from '../../domain/finance-v2/photo-crop.ts';
 import type {PreorderAdvanceMode} from '../../domain/finance-v2/types';
 
 type Scope='life'|'collection';
@@ -20,9 +20,9 @@ type Props={records:Transaction[];budgetLimits:{monthly:number;collection:number
 type CropPhotoImageProps={src:string;positionX?:number;positionY?:number;scale?:number;alt:string;onClick?:()=>void;onAspectRatio?:(ratio:number)=>void};
 function CropPhotoImage({src,positionX=50,positionY=50,scale=1,alt,onClick,onAspectRatio}:CropPhotoImageProps){
  const [aspectRatio,setAspectRatio]=useState(PREORDER_CROP_FRAME_ASPECT_RATIO);
- const size=photoCropImageSizePercent(aspectRatio,scale);
+ const layout=photoCropImageLayout(aspectRatio,scale,positionX,positionY);
  const handleLoad=(event:React.SyntheticEvent<HTMLImageElement>)=>{const image=event.currentTarget,ratio=image.naturalWidth/image.naturalHeight;if(Number.isFinite(ratio)&&ratio>0){setAspectRatio(ratio);onAspectRatio?.(ratio)}};
- return <img src={src} alt={alt} draggable={false} onLoad={handleLoad} onClick={onClick} style={{position:'absolute',display:'block',width:size.widthPercent+'%',height:size.heightPercent+'%',left:positionX+'%',top:positionY+'%',objectFit:'fill',transform:`translate(-${positionX}%, -${positionY}%)`,transformOrigin:'top left',userSelect:'none',pointerEvents:onClick?'auto':'none',cursor:onClick?'zoom-in':'grab'}}/>;
+ return <img src={src} alt={alt} draggable={false} onLoad={handleLoad} onClick={onClick} style={{position:'absolute',display:'block',width:layout.widthPercent+'%',height:layout.heightPercent+'%',left:layout.leftPercent+'%',top:layout.topPercent+'%',maxWidth:'none',objectFit:'fill',userSelect:'none',pointerEvents:onClick?'auto':'none',cursor:onClick?'zoom-in':'grab'}}/>;
 }
 
 export function FinanceV2Page({records,budgetLimits,financialCushion,initialScope,initialOpenBudgetSettings=false,onAdd,onAddCollectionTopUp,onEdit,onSaved,onBudgetChange,onRegisterBackHandler}:Props){
