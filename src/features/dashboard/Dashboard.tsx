@@ -3,7 +3,6 @@ import {CalendarDays,ChevronRight,Plus} from 'lucide-react';
 import {AzureIcon, type AzureIconName} from '../../components/AzureIcon';
 import {BudgetGauge,Empty,ShowcaseGallery} from '../../components/common';
 import {dateLabel,money} from '../../lib/format';
-import {prepareFinanceSnapshot} from '../../domain/finance/snapshot';
 import {adaptLegacyTransactions} from '../../domain/finance-v2/adapters/legacy-finance-adapter.ts';
 import {prepareFinanceSnapshotV2} from '../../domain/finance-v2/snapshot.ts';
 import type {FinanceV2Settings} from '../../domain/finance-v2/types';
@@ -17,7 +16,6 @@ type DashboardPage='projects'|'tasks'|'waiting'|'ideas'|'finance'|'life'|'collec
 
 export function Dashboard({data,budgetLimits,financialCushion,openTasks,late,showcaseImages,performers,performersLoaded,onSavePerformers,onNavigate,onAdd,onEdit,onOpenProject}:{data:{projects:Project[];tasks:Task[];ideas:Idea[];waiting:WaitingItem[];transactions:Transaction[]};budgetLimits:{monthly:number;collection:number};financialCushion:number;openTasks:number;late:number;showcaseImages:ShowcaseImage[];performers:Performer[];performersLoaded:boolean;onSavePerformers:(items:Performer[])=>Promise<void>;onNavigate:(p:DashboardPage)=>void;onAdd:(k:EntityKind)=>void;onEdit:(k:EntityKind,r:AnyRecord)=>void;onOpenProject:(p:Project)=>void}){
  const upcoming=data.tasks.filter(t=>t.status!=='done'&&t.dueDate).sort((a,b)=>(a.dueDate||'').localeCompare(b.dueDate||'')).slice(0,3);
- const snapshot=prepareFinanceSnapshot({transactions:data.transactions,budgetLimits,financialCushion});
  const [storedFinanceV2,setStoredFinanceV2]=useState<FinanceV2StoredData>({balanceCheckpoints:[],expectedIncome:[],preorders:[]});
  useEffect(()=>{let active=true;void getFinanceV2Data().then(value=>{if(active)setStoredFinanceV2(value)}).catch(error=>console.warn('Unable to load Finance v2 dashboard snapshot',error));return()=>{active=false}},[]);
  const v2Settings:FinanceV2Settings=storedFinanceV2.settings||{id:'main',openingBalances:{life:0,collection:0},reserveTarget:financialCushion};
