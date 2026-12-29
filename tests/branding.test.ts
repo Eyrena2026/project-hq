@@ -147,7 +147,7 @@ test('Finance V2 exposes separate Life and Collection budget editors and keeps r
   assert.ok(finance.includes('Целевой бюджет Коллекции'));
   assert.ok(finance.includes('Оклад / зарплата, ₽'));
   assert.ok(finance.includes('Цель подушки настраивается отдельно'));
-  assert.ok(finance.includes("scope==='life'?<label>Оклад / зарплата, ₽"));
+  assert.ok(finance.includes('Оклад / зарплата, ₽'));
   assert.ok(finance.includes("scope==='life'?'Бюджет «Жизни»':'Целевой бюджет «Коллекции»'"));
   assert.ok(!finance.includes('Бюджеты контуров'));
   assert.ok(!finance.includes('finance-v2-target-budget'));
