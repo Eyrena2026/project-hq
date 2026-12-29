@@ -189,7 +189,7 @@ export async function recordPreorderPayment(input: {
   return db.transaction('rw', [db.preorders, db.transactions], async () => {
     if (await db.transactions.get(operation.id)) return { created: false };
     const item = await db.preorders.get(input.preorderId);
-    if (!item || item.status !== 'open' || item.layer !== 'active') throw new Error('Активный предзаказ не найден.');
+    if (!item || item.status !== 'open' || (item.layer !== 'active' && item.layer !== 'available')) throw new Error('Предзаказ для оплаты не найден.');
     const remaining = preorderRemainingAmount(item);
     if (input.amount > remaining) throw new Error('Сумма оплаты превышает остаток предзаказа.');
     const timestamp = now();
@@ -200,7 +200,7 @@ export async function recordPreorderPayment(input: {
       date: input.date, comment: 'Оплата предзаказа ' + item.id, account: 'collection',
     };
     await db.transactions.add(transaction);
-    await db.preorders.put({ ...item, paidAmount: item.paidAmount + input.amount });
+    const paidAmount = item.paidAmount + input.amount;\n    await db.preorders.put({ ...item, layer: 'active', paidAmount, status: paidAmount >= item.totalAmount ? 'completed' : 'open' });
     return { created: true };
   });
 }
