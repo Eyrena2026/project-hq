@@ -8,3 +8,7 @@ export function getShowcaseSwipeDirection(delta:number,threshold=44):-1|1|null{
  if(!Number.isFinite(delta)||Math.abs(delta)<=Math.max(0,threshold))return null;
  return delta<0?1:-1;
 }
+
+export function isShowcaseTap(deltaX:number,deltaY:number,threshold=10):boolean{
+ return Number.isFinite(deltaX)&&Number.isFinite(deltaY)&&Math.hypot(deltaX,deltaY)<=Math.max(0,threshold);
+}
