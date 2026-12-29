@@ -1,4 +1,4 @@
-import {useEffect,useMemo,useState,type FormEvent} from 'react';
+import {useCallback,useEffect,useMemo,useRef,useState,type FormEvent} from 'react';
 import {Plus,RefreshCw,CalendarDays,Wallet,Shield,ExternalLink,Pencil} from 'lucide-react';
 import {Heading} from '../../components/common';
 import {money,todayDate} from '../../lib/format';
@@ -11,9 +11,9 @@ import type {Transaction} from '../../types';
 import {compressImage} from '../../lib/images';
 
 type Scope='life'|'collection';
-type Props={records:Transaction[];budgetLimits:{monthly:number;collection:number};financialCushion:number;initialScope:Scope;onAdd:()=>void;onAddCollectionTopUp:()=>void;onEdit:(r:Transaction)=>void;onSaved:()=>void|Promise<void>;onBudgetChange:(v:{monthly:number;collection:number})=>void};
+type Props={records:Transaction[];budgetLimits:{monthly:number;collection:number};financialCushion:number;initialScope:Scope;onAdd:()=>void;onAddCollectionTopUp:()=>void;onEdit:(r:Transaction)=>void;onSaved:()=>void|Promise<void>;onBudgetChange:(v:{monthly:number;collection:number})=>void;onRegisterBackHandler:(handler:()=>boolean)=>()=>void};
 const monthLabel=(value:string)=>{const [year,month]=value.split('-').map(Number);return new Date(year,month-1,1).toLocaleDateString('ru-RU',{month:'long',year:'numeric'});};
-export function FinanceV2Page({records,budgetLimits,financialCushion,initialScope,onAdd,onAddCollectionTopUp,onEdit,onSaved}:Props){
+export function FinanceV2Page({records,budgetLimits,financialCushion,initialScope,onAdd,onAddCollectionTopUp,onEdit,onSaved,onRegisterBackHandler}:Props){
  const scope=initialScope;
  const [stored,setStored]=useState<{balanceCheckpoints:BalanceCheckpoint[];expectedIncome:ExpectedIncome[];preorders:Preorder[];settings?:FinanceV2Settings}>({balanceCheckpoints:[],expectedIncome:[],preorders:[]});
  const [checkpointOpen,setCheckpointOpen]=useState(false),[reserveOpen,setReserveOpen]=useState(false),[incomeOpen,setIncomeOpen]=useState(false),[preorderOpen,setPreorderOpen]=useState(false),[paymentItem,setPaymentItem]=useState<Preorder|null>(null),[editingPreorder,setEditingPreorder]=useState<Preorder|null>(null);
@@ -21,6 +21,22 @@ export function FinanceV2Page({records,budgetLimits,financialCushion,initialScop
  const [title,setTitle]=useState(''),[amount,setAmount]=useState(''),[expectedDate,setExpectedDate]=useState(todayDate()),[confidence,setConfidence]=useState<'certain'|'uncertain'>('uncertain');
  const [preorderTitle,setPreorderTitle]=useState(''),[preorderAmount,setPreorderAmount]=useState(''),[preorderDescription,setPreorderDescription]=useState(''),[preorderPhoto,setPreorderPhoto]=useState(''),[preorderLink,setPreorderLink]=useState(''),[preorderContact,setPreorderContact]=useState(''),[layer,setLayer]=useState<'future'|'available'|'active'>('future'),[preorderStatus,setPreorderStatus]=useState<'open'|'completed'|'cancelled'>('open'),[paymentMonth,setPaymentMonth]=useState('');
  const [entryValues,setEntryValues]=useState<Record<string,string>>({}),[paymentAmount,setPaymentAmount]=useState(''),[reserveDraft,setReserveDraft]=useState(''),[selectedMonth,setSelectedMonth]=useState(todayDate().slice(0,7)),[busy,setBusy]=useState(false),[error,setError]=useState('');
+ const backStateRef=useRef({preorderOpen,incomeOpen,paymentItem,checkpointOpen,reserveOpen,busy});
+ backStateRef.current={preorderOpen,incomeOpen,paymentItem,checkpointOpen,reserveOpen,busy};
+ const handleSystemBack=useCallback(()=>{
+  const current=backStateRef.current;
+  const hasModal=current.preorderOpen||current.incomeOpen||Boolean(current.paymentItem)||current.checkpointOpen||current.reserveOpen;
+  if(!hasModal)return false;
+  if(current.busy)return true;
+  if(current.preorderOpen){setPreorderOpen(false);setEditingPreorder(null);return true}
+  if(current.incomeOpen){setIncomeOpen(false);return true}
+  if(current.paymentItem){setPaymentItem(null);return true}
+  if(current.checkpointOpen){setCheckpointOpen(false);return true}
+  if(current.reserveOpen){setReserveOpen(false);return true}
+  return false;
+ },[]);
+ useEffect(()=>onRegisterBackHandler(handleSystemBack),[onRegisterBackHandler,handleSystemBack]);
+
  const settings=stored.settings||{id:'main' as const,openingBalances:{life:0,collection:0},reserveTarget:financialCushion};
  const snapshot=useMemo(()=>prepareFinanceSnapshotV2({actual:{openingBalances:settings.openingBalances,operations:adaptLegacyTransactions(records),checkpoints:stored.balanceCheckpoints,monthlyLimit:budgetLimits.monthly,reserveTarget:settings.reserveTarget},horizon:{expectedIncome:stored.expectedIncome,preorders:stored.preorders}}),[records,stored,settings,budgetLimits.monthly]);
  const refresh=async()=>setStored(await getFinanceV2Data());
