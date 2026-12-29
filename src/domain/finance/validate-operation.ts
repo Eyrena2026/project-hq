@@ -9,6 +9,8 @@ export interface FinanceOperationValidationInput {
   monthlyLimit: number;
   /** Stable creation timestamp; preserved when editing an existing operation. */
   createdAt: string;
+  /** Finance v2 factual Collection balance, including checkpoints. */
+  collectionBalance?: number;
 }
 
 export type FinanceOperationValidation =
@@ -66,7 +68,8 @@ export function validateFinanceOperation({
     date: operation.date,
     createdAt,
   });
-  const available = before[source];
+  const available = source === 'collection' && collectionBalance !== undefined ? collectionBalance : before[source];
+  if (!Number.isFinite(available)) return { valid: false, error: 'Не удалось определить актуальный остаток выбранного бюджета.' };
 
   if (available + 0.001 < operation.amount) {
     return {
