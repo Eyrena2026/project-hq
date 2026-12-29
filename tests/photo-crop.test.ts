@@ -19,8 +19,8 @@ test('pinch zoom is clamped to the supported range',()=>{
  assert.equal(scalePhotoCrop(2,25,100),1);
 });
 test('crop image gets horizontal and vertical overflow at the base zoom for every aspect ratio',()=>{
- const portrait=photoCropImageSizePercent(2/3);
- const landscape=photoCropImageSizePercent(16/9);
+ const portrait=photoCropImageLayout(2/3);
+ const landscape=photoCropImageLayout(16/9);
  assert.ok(portrait.widthPercent>100);
  assert.ok(portrait.heightPercent>100);
  assert.ok(landscape.widthPercent>100);
