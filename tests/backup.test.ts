@@ -307,3 +307,29 @@ test('backup v4 rejects unsafe preorder links and oversized or malformed photos'
     })));
   }
 });
+
+
+test('backup v4 preserves dated preorder cards and scheduled installment metadata', () => {
+  const scheduledPayments = [
+    { id: 'part-1', date: '2027-03-10', amount: 2500, paidAmount: 500 },
+    { id: 'part-2', date: '2027-04-10', amount: 1500 },
+  ];
+  const preorder = {
+    id: 'preorder-calendar', title: 'Limited artbook', totalAmount: 8000, paidAmount: 1000,
+    expectedPaymentMonth: '2027-03', plannedDate: '2027-03-05',
+    scheduledPayments, description: 'Limited edition', photo: 'data:image/png;base64,AAAA',
+    link: 'https://example.com/preorder', contact: '@shop', layer: 'active', status: 'open',
+  };
+  const parsed = parseBackup(backup(4, {
+    appSettings: [], balanceCheckpoints: [], expectedIncome: [], preorders: [preorder], financeV2Settings: [],
+  }));
+  assert.deepEqual(parsed.preorders[0], preorder);
+});
+
+test('backup v4 rejects malformed preorder calendar dates and installment amounts', () => {
+  const base = { id: 'preorder-calendar', title: 'Item', totalAmount: 5000, paidAmount: 0, layer: 'active', status: 'open' };
+  const data = { appSettings: [], balanceCheckpoints: [], expectedIncome: [], financeV2Settings: [] };
+  assert.throws(() => parseBackup(backup(4, { ...data, preorders: [{ ...base, plannedDate: '2027-02-30' }] })), /Дата предзаказа/);
+  assert.throws(() => parseBackup(backup(4, { ...data, preorders: [{ ...base, scheduledPayments: [{ id: 'p1', date: '2027-03-10', amount: -1 }] }] })), /Сумма доплаты/);
+  assert.throws(() => parseBackup(backup(4, { ...data, preorders: [{ ...base, scheduledPayments: [{ id: 'p1', date: '2027-03-10', amount: 100, paidAmount: 101 }] }] })), /Оплаченная часть доплаты/);
+});
