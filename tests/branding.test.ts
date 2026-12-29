@@ -123,10 +123,10 @@ test('Azure illustrations stay standalone and detached edge fragments are cleane
 test('dashboard life and collection gauges use the Finance v2 balance hierarchy', () => {
   const dashboard = read('src/features/dashboard/Dashboard.tsx');
   const css = read('src/styles.css');
-  assert.ok(dashboard.includes('title="Жизнь · фактический остаток" remaining={lifeBalance} limit={budgetLimits.monthly}'));
-  assert.ok(dashboard.includes('title="Коллекция · фактический фонд" remaining={financeV2.actual.collection.balance} limit={budgetLimits.collection}'));
+  assert.ok(dashboard.includes('title="Жизнь" remaining={lifeAvailable} limit={budgetLimits.monthly}'));
+  assert.ok(dashboard.includes('title="Коллекция" remaining={financeV2.actual.collection.balance} limit={budgetLimits.collection}'));
   assert.ok(dashboard.includes('<div className="budget-small-grid">'));
-  assert.ok(dashboard.includes('<BudgetGauge tone="pink" title="Коллекция · фактический фонд"'));
+  assert.ok(dashboard.includes('<BudgetGauge tone="pink" title="Коллекция"'));
   assert.ok(css.includes('.budget-gauge-pink .gauge-progress{stroke:#d63384'));
   assert.ok(css.includes('.budget-section .budget-gauge-pink .gauge-progress{stroke:#d63384'));
   assert.ok(css.includes('.budget-section .budget-gauge-pink .gauge-percent{fill:#76234f'));
