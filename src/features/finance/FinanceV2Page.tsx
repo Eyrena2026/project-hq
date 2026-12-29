@@ -1,5 +1,5 @@
 import {useEffect,useMemo,useState,type FormEvent} from 'react';
-import {Plus,RefreshCw,CalendarDays,Wallet,Shield,Image as ImageIcon,ExternalLink,Pencil} from 'lucide-react';
+import {Plus,RefreshCw,CalendarDays,Wallet,Shield,ExternalLink,Pencil} from 'lucide-react';
 import {Heading} from '../../components/common';
 import {money,todayDate} from '../../lib/format';
 import {adaptLegacyTransactions} from '../../domain/finance-v2/adapters/legacy-finance-adapter.ts';
