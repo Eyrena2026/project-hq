@@ -3042,21 +3042,10 @@ body{
  pointer-events:none!important;
  user-select:none!important;
 }
-.showcase-lower-outline{
- position:absolute!important;
- z-index:4!important;
- top:3.991597cqw!important;
- right:calc(0.35162cqw - 0.8px)!important;
- bottom:0!important;
- left:calc(0.35162cqw - 0.8px)!important;
- border:1.6px solid #9aafc0!important;
- border-top:0!important;
- border-radius:0 0 27px 20px!important;
- pointer-events:none!important;
-}
+/* The horn SVG supplies the outer contour; no secondary gray side frame. */
 @media(max-width:420px){
  .showcase-gallery{border-radius:0 0 26px 19px!important}
- .showcase-lower-outline{border-radius:0 0 26px 19px!important}
+ 
 }
 
 
@@ -3082,11 +3071,7 @@ body{
  background:transparent!important;
  object-fit:contain!important;
 }
-.showcase-lower-outline{
- top:3.991597cqw!important;
- border-left-width:1.6px!important;
- border-right-width:1.6px!important;
-}
+
 @media(max-width:420px){
  .showcase-gallery::before{border-radius:0 0 26px 19px!important}
 }
@@ -3109,25 +3094,13 @@ body{
 .showcase-outer-cap{
  background:transparent!important;
 }
-.showcase-lower-outline{
- border-color:#eaf4fb!important;
-}
+
 @media(max-width:420px){
  .showcase-gallery::before{border-radius:0 0 26px 19px!important}
 }
 
 
-/* Local Showcase screen backdrop: cooler Azure/indigo contrast around the pale card. */
-.main-content:has(.showcase-gallery){
- background:linear-gradient(155deg,#dfe8f3 0%,#d6e2ef 48%,#d1deec 100%)!important;
- border-radius:24px!important;
-}
-.main-content:has(.showcase-gallery) .showcase-gallery{
- background:#eaf4fb!important;
-}
-.main-content:has(.showcase-gallery) .showcase-gallery::before{
- background:#eaf4fb!important;
-}
+/* Keep the application-wide page background unchanged below the Showcase. */
 
 
 /* Showcase compact composition: clean surface, tighter heading and photo stage. */
