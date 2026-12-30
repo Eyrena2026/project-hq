@@ -3167,14 +3167,15 @@ body{
 
 
 
-/* Showcase cap in normal flow: exact-width SVG meets the indigo body edge-to-edge. */
+/* Seamless horn cap + indigo heading: one continuous painted surface, no internal seam. */
 .showcase-gallery{
  display:flex!important;
  flex-direction:column!important;
  align-items:stretch!important;
  gap:0!important;
  overflow:hidden!important;
- background:#354473!important;
+ background:linear-gradient(145deg,#354473 0%,#2d3a68 58%,#26345f 100%)!important;
+ box-shadow:0 10px 26px rgba(28,39,82,.24)!important;
 }
 .showcase-gallery::before{display:none!important;content:none!important}
 .showcase-outer-cap{
@@ -3189,6 +3190,9 @@ body{
  aspect-ratio:1428 / 93!important;
  margin:0!important;
  padding:0!important;
+ border:0!important;
+ border-bottom:0!important;
+ box-shadow:none!important;
  transform:none!important;
  object-fit:fill!important;
  line-height:0!important;
@@ -3201,7 +3205,7 @@ body{
  min-height:76px!important;
  margin:0!important;
  padding:12px 20px 8px!important;
- background:#354473!important;
+ background:transparent!important;
 }
 .showcase-stage{
  margin:0!important;
