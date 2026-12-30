@@ -3371,7 +3371,7 @@ body{
  max-width:100%!important;
  height:auto!important;
  aspect-ratio:1436 / 96!important;
- margin:0!important;
+ margin:0 0 -2px!important;
  padding:0!important;
  border:0!important;
  box-shadow:none!important;
