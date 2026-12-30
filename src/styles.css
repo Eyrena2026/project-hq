@@ -3165,3 +3165,55 @@ body{
  color:#087fbd!important;
 }
 
+
+
+/* Showcase cap in normal flow: exact-width SVG meets the indigo body edge-to-edge. */
+.showcase-gallery{
+ display:flex!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ gap:0!important;
+ overflow:hidden!important;
+ background:#354473!important;
+}
+.showcase-gallery::before{display:none!important;content:none!important}
+.showcase-outer-cap{
+ position:relative!important;
+ inset:auto!important;
+ z-index:2!important;
+ display:block!important;
+ flex:0 0 auto!important;
+ width:100%!important;
+ max-width:100%!important;
+ height:auto!important;
+ aspect-ratio:1428 / 93!important;
+ margin:0!important;
+ padding:0!important;
+ transform:none!important;
+ object-fit:fill!important;
+ line-height:0!important;
+ vertical-align:top!important;
+}
+.showcase-heading{
+ position:relative!important;
+ z-index:1!important;
+ flex:0 0 76px!important;
+ min-height:76px!important;
+ margin:0!important;
+ padding:12px 20px 8px!important;
+ background:#354473!important;
+}
+.showcase-stage{
+ margin:0!important;
+ padding:12px 12px 10px!important;
+ border-radius:0 0 17px 14px!important;
+}
+@media(max-width:420px){
+ .showcase-heading{flex-basis:72px!important;min-height:72px!important;padding:11px 17px 7px!important}
+ .showcase-stage{padding:12px 10px 9px!important}
+}
+@media(max-width:350px){
+ .showcase-heading{padding-inline:14px!important}
+ .showcase-stage{padding-inline:8px!important}
+}
+
