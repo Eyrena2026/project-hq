@@ -3444,13 +3444,7 @@ body{
  }
 }
 
-/* Showcase: soften only the lower corners of the inner display frame. */
-.showcase-frame{
- border-radius:16px 13px 30px 30px!important;
-}
-
-/* Round the lower corners of both populated and empty Showcase surfaces. */
-.showcase-frame,
-.showcase-empty{
- border-radius:16px 13px 30px 30px!important;
+/* Round the OUTER Showcase card at the bottom; preserve the inner image/empty frame geometry. */
+.showcase-gallery{
+ border-radius:0 0 30px 30px!important;
 }
