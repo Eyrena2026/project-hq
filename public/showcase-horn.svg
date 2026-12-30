@@ -13,7 +13,7 @@
     </clipPath>
     <!-- Keep the original blue gradient only inside the two mirrored horn caps. -->
     <clipPath id="hornColorClip" clipPathUnits="userSpaceOnUse">
-      <!-- Left main lobe: full horn body with its rounded lower transition. -->
+      <!-- The blue fill is restricted to the single rounded horn lobe. -->
       <path d="M-1 39
         C-1 17 7 0 19 0
         C27 0 33 32 36 32
@@ -21,14 +21,7 @@
         C48 55 44 61 37 64
         C28 64 19 59 11 52
         C5 47 1 42 -1 39 Z"/>
-      <!-- Left short rounded inner connector, joined into the same gradient fill. -->
-      <path d="M36 25
-        C44 24 53 24 58 25
-        C61 26 62 29 62 35
-        C62 40 60 43 56 45
-        C50 46 44 42 40 39
-        C37 36 35 31 36 25 Z"/>
-      <!-- Explicit right-side mirror; no transformed group inside clipPath. -->
+      <!-- Exact explicit mirror of the left lobe. -->
       <path d="M1429 39
         C1429 17 1421 0 1409 0
         C1401 0 1395 32 1392 32
@@ -36,12 +29,6 @@
         C1380 55 1384 61 1391 64
         C1400 64 1409 59 1417 52
         C1423 47 1427 42 1429 39 Z"/>
-      <path d="M1392 25
-        C1384 24 1375 24 1370 25
-        C1367 26 1366 29 1366 35
-        C1366 40 1368 43 1372 45
-        C1378 46 1384 42 1388 39
-        C1391 36 1393 31 1392 25 Z"/>
     </clipPath>
   </defs>
 
