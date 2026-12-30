@@ -3058,3 +3058,35 @@ body{
  .showcase-gallery{border-radius:0 0 26px 19px!important}
  .showcase-lower-outline{border-radius:0 0 26px 19px!important}
 }
+
+
+/* Final seam cleanup: transparent cap, body paint begins at the top contour. */
+.showcase-gallery{
+ background:transparent!important;
+ box-shadow:0 9px 24px rgba(43,68,91,.12)!important;
+}
+.showcase-gallery::before{
+ content:""!important;
+ position:absolute!important;
+ z-index:0!important;
+ top:0!important;
+ right:0!important;
+ bottom:0!important;
+ left:0!important;
+ display:block!important;
+ border-radius:0 0 27px 20px!important;
+ background:linear-gradient(145deg,#f8fcff 0%,#eff7fc 55%,#eaf3f9 100%)!important;
+ pointer-events:none!important;
+}
+.showcase-outer-cap{
+ background:transparent!important;
+ object-fit:contain!important;
+}
+.showcase-lower-outline{
+ top:3.991597cqw!important;
+ border-left-width:1.6px!important;
+ border-right-width:1.6px!important;
+}
+@media(max-width:420px){
+ .showcase-gallery::before{border-radius:0 0 26px 19px!important}
+}
