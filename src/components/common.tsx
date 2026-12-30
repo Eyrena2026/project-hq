@@ -74,7 +74,9 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
  };
  return <>
   <section className="showcase-gallery" aria-label="Витрина">
-   <div className="showcase-heading">
+   <img className="showcase-horn showcase-horn-left" src="/showcase-horn.svg" alt="" aria-hidden="true" draggable={false}/>
+  <img className="showcase-horn showcase-horn-right" src="/showcase-horn.svg" alt="" aria-hidden="true" draggable={false}/>
+  <div className="showcase-heading">
     <div><h2>{title}</h2><p>{description}</p></div>
    </div>
    <div className="showcase-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onKeyDown={onKeyDown} tabIndex={images.length>1?0:undefined} role="group" aria-roledescription="карусель" aria-label="Фотографии витрины">
