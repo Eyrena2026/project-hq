@@ -3417,7 +3417,7 @@ body{
  position:absolute!important;
  z-index:6!important;
  top:24px!important;
- right:-15px!important;
+ right:-23px!important;
  display:block!important;
  width:clamp(32px,9vw,40px)!important;
  height:auto!important;
@@ -3436,7 +3436,7 @@ body{
 @media(max-width:420px){
  .showcase-piercing-rings{
   top:22px!important;
-  right:-13px!important;
+  right:-21px!important;
   width:clamp(30px,9.2vw,37px)!important;
   max-height:70px!important;
  }
