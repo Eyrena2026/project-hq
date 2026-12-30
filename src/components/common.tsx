@@ -74,9 +74,15 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
  };
  return <>
   <section className="showcase-gallery" aria-label="Витрина">
-   <svg className="showcase-header-outline" viewBox="0 0 1000 52" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <path d="M0 52V24Q0 6 20 6H90C90 35 99 20 117 13C126 9.5 135 8.5 143 9.5C136 15 133 22 136 30C139 38 146 44 155 50H845C854 44 861 38 864 30C867 22 864 15 857 9.5C865 8.5 874 9.5 883 13C901 20 910 35 910 50H980Q1000 6 1000 24V52Z" fill="#f8fcff"/>
-    <path d="M0 52V24Q0 6 20 6H90C90 35 99 20 117 13C126 9.5 135 8.5 143 9.5C136 15 133 22 136 30C139 38 146 44 155 50H845C854 44 861 38 864 30C867 22 864 15 857 9.5C865 8.5 874 9.5 883 13C901 20 910 35 910 50H980Q1000 6 1000 24V52" fill="none" stroke="#9aafc0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+   <svg className="showcase-header-outline" viewBox="0 0 360 64" preserveAspectRatio="none" aria-hidden="true" focusable="false" shapeRendering="geometricPrecision">
+    <path d="M0 0H360V64Q360 40 336 40H328C328.75 28.75 322 17.5 308.5 12.25C301.75 9.625 295 8.875 289 9.625C294.25 13.75 296.5 19 294.25 25C292 31 286.75 35.5 280 40H80C73.25 35.5 68 31 65.75 25C63.5 19 65.75 13.75 71 9.625C65 8.875 58.25 9.625 51.5 12.25C38 17.5 31.25 28.75 32 40H24Q0 40 0 64Z" fill="#f8fcff"/>
+    <g fill="#9bb4c7">
+     <path d="M24 8C29 3 38 4 41 10C44 16 38 22 31 22C24 22 19 15 24 8Z" fill-opacity=".18"/>
+     <path d="M46 2C51 -1 57 2 56 7C55 12 49 13 46 9C43 6 43 4 46 2Z" fill-opacity=".13"/>
+     <path d="M318 10C324 4 334 5 338 12C342 19 336 25 329 24C321 23 314 16 318 10Z" fill-opacity=".18"/>
+     <path d="M301 2C306 -1 312 3 311 8C310 13 304 13 301 9C299 6 299 4 301 2Z" fill-opacity=".13"/>
+    </g>
+    <path d="M0 64Q0 40 24 40H32C31.25 28.75 38 17.5 51.5 12.25C58.25 9.625 65 8.875 71 9.625C65.75 13.75 63.5 19 65.75 25C68 31 73.25 35.5 80 40H280C286.75 35.5 292 31 294.25 25C296.5 19 294.25 13.75 289 9.625C295 8.875 301.75 9.625 308.5 12.25C322 17.5 328.75 28.75 328 40H336Q360 40 360 64" fill="none" stroke="#9aafc0" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
    </svg>
      <div className="showcase-heading">
     <div><h2>{title}</h2><p>{description}</p></div>
