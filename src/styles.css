@@ -2545,7 +2545,7 @@ body{
  padding:0!important;
  overflow:visible!important;
  border:1.6px solid #9aafc0!important;
- border-radius:25px 19px 27px 20px!important;
+ border-radius:25px 25px 27px 20px!important;
  background:
   radial-gradient(ellipse 25px 15px at 1% 25%,rgba(99,132,153,.13) 0 54%,transparent 76%),
   radial-gradient(ellipse 19px 12px at 100% 35%,rgba(99,132,153,.12) 0 54%,transparent 76%),
@@ -2932,7 +2932,7 @@ body{
  left:0!important;
  display:block!important;
  width:100%!important;
- height:auto!important;
+ height:46px!important;
  overflow:visible!important;
  transform:translateY(-48%)!important;
  pointer-events:none!important;
