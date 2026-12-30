@@ -17,35 +17,35 @@
       <path d="M-1 39
         C-1 17 7 0 19 0
         C27 0 33 32 36 32
-        C42 36 47 41 48 48
-        C49 56 45 62 38 64
-        C29 66 19 60 11 53
+        C41 35 45 40 46 47
+        C48 55 44 61 37 64
+        C28 64 19 59 11 52
         C5 47 1 42 -1 39
         Z"/>
       <!-- Short rounded connector: about 27 x 21 units, overlapping the lobe by 12. -->
       <path d="M36 25
-        C44 24 54 24 58 25
-        C62 26 63 29 63 35
-        C63 41 60 45 56 46
-        C50 47 44 43 40 40
-        C37 37 35 32 36 25
+        C44 24 53 24 58 25
+        C61 26 62 29 62 35
+        C62 40 60 43 56 45
+        C50 46 44 42 40 39
+        C37 36 35 31 36 25
         Z"/>
       <!-- Exact mirror of both left-side areas. -->
       <g transform="translate(1428 0) scale(-1 1)">
         <path d="M-1 39
           C-1 17 7 0 19 0
           C27 0 33 32 36 32
-          C42 36 47 41 48 48
-          C49 56 45 62 38 64
-          C29 66 19 60 11 53
+          C41 35 45 40 46 47
+          C48 55 44 61 37 64
+          C28 64 19 59 11 52
           C5 47 1 42 -1 39
           Z"/>
         <path d="M36 25
-          C44 24 54 24 58 25
-          C62 26 63 29 63 35
-          C63 41 60 45 56 46
-          C50 47 44 43 40 40
-          C37 37 35 32 36 25
+          C44 24 53 24 58 25
+          C61 26 62 29 62 35
+          C62 40 60 43 56 45
+          C50 46 44 42 40 39
+          C37 36 35 31 36 25
           Z"/>
       </g>
     </clipPath>
@@ -61,9 +61,9 @@
   <path d="M0 93 C0 86 10 82 10 75 C10 65 -1 53 -1 39 C-1 17 7 0 19 0 C27 0 33 32 36 32 C45 32 55 30 64 30 H1364 C1373 30 1383 32 1392 32 C1395 32 1401 0 1409 0 C1421 0 1429 17 1429 39 C1429 53 1418 65 1418 75 C1418 82 1428 86 1428 93 Z" fill="url(#cardFill)" stroke="none" clip-path="url(#hornColorClip)"/>
 
   <!-- Darker, short rounded connector at each inner horn end, as in the reference sketch. -->
-  <path d="M36 25 C44 24 54 24 58 25 C62 26 63 29 63 35 C63 41 60 45 56 46 C50 47 44 43 40 40 C37 37 35 32 36 25 Z"
+  <path d="M36 25 C44 24 53 24 58 25 C61 26 62 29 62 35 C62 40 60 43 56 45 C50 46 44 42 40 39 C37 36 35 31 36 25 Z"
     fill="#1648f5" stroke="none"/>
-  <path transform="translate(1428 0) scale(-1 1)" d="M36 25 C44 24 54 24 58 25 C62 26 63 29 63 35 C63 41 60 45 56 46 C50 47 44 43 40 40 C37 37 35 32 36 25 Z"
+  <path transform="translate(1428 0) scale(-1 1)" d="M36 25 C44 24 53 24 58 25 C61 26 62 29 62 35 C62 40 60 43 56 45 C50 46 44 42 40 39 C37 36 35 31 36 25 Z"
     fill="#1648f5" stroke="none"/>
 
   <!-- One continuous mirrored outline, ending exactly at the card's two upper side corners. -->
