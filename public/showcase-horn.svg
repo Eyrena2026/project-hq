@@ -7,9 +7,14 @@
       <stop offset="72%" stop-color="#287fc6"/>
       <stop offset="100%" stop-color="#354473"/>
     </linearGradient>
+    <!-- Clip only the lower join to the exact card side edges; horn tips remain untouched. -->
+    <clipPath id="cardJoinClip" clipPathUnits="userSpaceOnUse">
+      <path d="M-3 -3 H1431 V70 H1428 V96 H0 V70 H-3 Z"/>
+    </clipPath>
   </defs>
 
   <!-- Artwork is scaled inside the unchanged viewBox; the lower edge remains joined by card overlap. -->
+  <g clip-path="url(#cardJoinClip)">
   <g transform="translate(714 47) scale(0.9958158996 0.9375) translate(-714 -45)">
   <!-- Filled horn cap. Both lower transitions meet the card corners exactly. -->
   <path
@@ -51,5 +56,6 @@
     stroke-linejoin="round"
     vector-effect="non-scaling-stroke"
   />
+  </g>
   </g>
 </svg>
