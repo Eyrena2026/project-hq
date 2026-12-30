@@ -75,8 +75,8 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
  return <>
   <section className="showcase-gallery" aria-label="Витрина">
    <svg className="showcase-outer-cap" viewBox="0 0 360 76" preserveAspectRatio="none" aria-hidden="true" focusable="false" shapeRendering="geometricPrecision">
-    <path d="M0.2 38 C0.2 31 -1.2 25 0.2 18 C1.6 11 3.3 7 5.2 7 C7.2 7 10.7 29 14.2 38 H345.8 C349.3 29 352.8 7 354.8 7 C356.7 7 358.4 11 359.8 18 C361.2 25 359.8 31 359.8 38 Z" fill="#f8fcff"/>
-    <path d="M0.2 38 C0.2 31 -1.2 25 0.2 18 C1.6 11 3.3 7 5.2 7 C7.2 7 10.7 29 14.2 38 H345.8 C349.3 29 352.8 7 354.8 7 C356.7 7 358.4 11 359.8 18 C361.2 25 359.8 31 359.8 38" fill="none" stroke="#9aafc0" strokeWidth="1.7" strokeLinecap="butt" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
+    <path d="M0.2 38 C0.2 35.8 1.4 33 3.0 31.2 C4.0 30.0 5.2 29.7 6.2 30.0 C5.5 31.2 5.5 32.3 6.2 33.6 C7.6 35.8 10.7 37.2 14.2 38 H345.8 C349.3 37.2 352.4 35.8 353.8 33.6 C354.5 32.3 354.5 31.2 353.8 30.0 C354.8 29.7 356.0 30.0 357.0 31.2 C358.6 33 359.8 35.8 359.8 38 Z" fill="#f8fcff"/>
+    <path d="M0.2 38 C0.2 35.8 1.4 33 3.0 31.2 C4.0 30.0 5.2 29.7 6.2 30.0 C5.5 31.2 5.5 32.3 6.2 33.6 C7.6 35.8 10.7 37.2 14.2 38 H345.8 C349.3 37.2 352.4 35.8 353.8 33.6 C354.5 32.3 354.5 31.2 353.8 30.0 C354.8 29.7 356.0 30.0 357.0 31.2 C358.6 33 359.8 35.8 359.8 38" fill="none" stroke="#9aafc0" strokeWidth="1.7" strokeLinecap="butt" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
    </svg>
 
      <div className="showcase-heading">
