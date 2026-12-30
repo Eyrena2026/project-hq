@@ -76,6 +76,7 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
   <section className="showcase-gallery" aria-label="Витрина">
    <img className="showcase-outer-cap" src="/showcase-horn.svg" alt="" aria-hidden="true" draggable={false}/>
 
+   <div className="showcase-body">
      <div className="showcase-heading">
     <div><h2>{title}</h2><p>{description}</p></div>
    </div>
@@ -108,6 +109,7 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
      <div className="showcase-empty-icon"><ImageIcon size={34}/></div><h3>{emptyTitle}</h3>
      <p>{emptyDescription}</p>
     </div>}
+   </div>
    </div>
   </section>
   {lightboxOpen&&current&&<div className="showcase-lightbox" role="dialog" aria-modal="true" aria-label="Полноэкранный просмотр изображения" onClick={event=>{if(event.target===event.currentTarget)closeLightbox()}}>
