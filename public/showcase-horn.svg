@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1428" height="93" viewBox="0 0 1428 93" role="img" aria-label="Integrated Azure showcase card outline">
-  <title>Integrated showcase silhouette with symmetrical rounded bull horns</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1436" height="96" viewBox="-4 -3 1436 96" role="img" aria-label="Symmetrical Azure bull horns">
+  <title>Symmetrical Azure bull horns above the Showcase card</title>
   <defs>
     <linearGradient id="cardFill" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#35c6f4"/>
@@ -9,40 +9,43 @@
     </linearGradient>
   </defs>
 
-  <!-- Three-pixel viewBox safety inset keeps the original horn geometry and stroke fully visible. -->
-  <g transform="translate(3 3)">
-  <!-- Single silhouette fill: follows the exact horn contour, then closes below the side junction. -->
+  <!-- Filled top cap. The right half is the exact horizontal mirror of the accepted left contour. -->
   <path
-    d="M2 87
+    d="M0 93
+       L0 87
+       L2 87
        C2 81 10 77 10 75
        C10 65 -1 53 -1 39
-       C7 20 10 4 19 0
-       C25 10 30 24 36 32
+       C-1 17 7 0 19 0
+       C27 0 33 32 36 32
        C45 32 55 30 64 30
-       H1358
-       C1367 30 1377 32 1386 32
-       C1398 24 1403 10 1409 0
-       C1418 4 1421 20 1427 39
-       C1423 53 1412 65 1412 75
-       C1412 77 1420 81 1420 87
-       L1420 93 H2 Z"
+       H1364
+       C1373 30 1383 32 1392 32
+       C1395 32 1401 0 1409 0
+       C1421 0 1429 17 1429 39
+       C1429 53 1418 65 1418 75
+       C1418 77 1426 81 1426 87
+       L1428 87
+       L1428 93
+       Z"
     fill="url(#cardFill)"
     stroke="none"
   />
-  <!-- The visible outline uses the same exact upper contour as the fill boundary. -->
+
+  <!-- Matching outline: identical geometry on both sides; no bottom border at the card seam. -->
   <path
     d="M2 87
        C2 81 10 77 10 75
        C10 65 -1 53 -1 39
-       C7 20 10 4 19 0
-       C25 10 30 24 36 32
+       C-1 17 7 0 19 0
+       C27 0 33 32 36 32
        C45 32 55 30 64 30
-       H1358
-       C1367 30 1377 32 1386 32
-       C1398 24 1403 10 1409 0
-       C1418 4 1421 20 1427 39
-       C1423 53 1412 65 1412 75
-       C1412 77 1420 81 1420 87"
+       H1364
+       C1373 30 1383 32 1392 32
+       C1395 32 1401 0 1409 0
+       C1421 0 1429 17 1429 39
+       C1429 53 1418 65 1418 75
+       C1418 77 1426 81 1426 87"
     fill="none"
     stroke="#354473"
     stroke-width="1.6"
@@ -50,5 +53,4 @@
     stroke-linejoin="round"
     vector-effect="non-scaling-stroke"
   />
-  </g>
 </svg>
