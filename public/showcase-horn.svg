@@ -11,8 +11,8 @@
 
   <!-- Filled top cap. The right half is the exact horizontal mirror of the accepted left contour. -->
   <path
-    d="M-4 93
-       L-4 87
+    d="M0 93
+       L0 87
        L2 87
        C2 81 10 77 10 75
        C10 65 -1 53 -1 39
@@ -25,8 +25,8 @@
        C1421 0 1429 17 1429 39
        C1429 53 1418 65 1418 75
        C1418 77 1426 81 1426 87
-       L1432 87
-       L1432 93
+       L1428 87
+       L1428 93
        Z"
     fill="url(#cardFill)"
     stroke="none"
