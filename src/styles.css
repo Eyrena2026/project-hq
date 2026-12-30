@@ -3327,3 +3327,27 @@ body{
  .showcase-stage{padding-inline:8px!important}
 }
 
+
+
+/* Character-palette color grade: horn blue -> hair indigo -> cool blue -> soft white. */
+.showcase-gallery{
+ background:transparent!important;
+}
+.showcase-body{
+ background:linear-gradient(
+  180deg,
+  #287fc6 0%,
+  #26366b 17%,
+  #354879 38%,
+  #9fc5e8 66%,
+  #dceafa 84%,
+  #f8fcff 100%
+ )!important;
+}
+.showcase-heading{
+ background:transparent!important;
+}
+.showcase-stage{
+ background:transparent!important;
+}
+
