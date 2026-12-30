@@ -11,29 +11,21 @@
     <clipPath id="cardJoinClip" clipPathUnits="userSpaceOnUse">
       <path d="M-3 -3 H1431 V70 H1428 V96 H0 V70 H-3 Z"/>
     </clipPath>
+    <!-- Keep the original blue gradient only inside the two mirrored horn caps. -->
+    <clipPath id="hornColorClip" clipPathUnits="userSpaceOnUse">
+      <path d="M64 30 C55 30 45 32 36 32 C33 32 27 0 19 0 C7 0 -1 17 -1 39 Z"/>
+      <path d="M1364 30 C1373 30 1383 32 1392 32 C1395 32 1401 0 1409 0 C1421 0 1429 17 1429 39 Z"/>
+    </clipPath>
   </defs>
 
   <!-- Artwork is scaled inside the unchanged viewBox; the lower edge remains joined by card overlap. -->
   <g clip-path="url(#cardJoinClip)">
   <g transform="translate(714 47) scale(0.9958158996 0.9375) translate(-714 -45)">
-  <!-- Filled horn cap. Both lower transitions meet the card corners exactly. -->
-  <path
-    d="M0 93
-       C0 86 10 82 10 75
-       C10 65 -1 53 -1 39
-       C-1 17 7 0 19 0
-       C27 0 33 32 36 32
-       C45 32 55 30 64 30
-       H1364
-       C1373 30 1383 32 1392 32
-       C1395 32 1401 0 1409 0
-       C1421 0 1429 17 1429 39
-       C1429 53 1418 65 1418 75
-       C1418 82 1428 86 1428 93
-       Z"
-    fill="url(#cardFill)"
-    stroke="none"
-  />
+  <!-- Dark indigo base: the center merges with the Showcase heading background. -->
+  <path d="M0 93 C0 86 10 82 10 75 C10 65 -1 53 -1 39 C-1 17 7 0 19 0 C27 0 33 32 36 32 C45 32 55 30 64 30 H1364 C1373 30 1383 32 1392 32 C1395 32 1401 0 1409 0 C1421 0 1429 17 1429 39 C1429 53 1418 65 1418 75 C1418 82 1428 86 1428 93 Z" fill="#354473" stroke="none"/>
+
+  <!-- Preserve the original gradient only within mirrored left and right horn caps. -->
+  <path d="M0 93 C0 86 10 82 10 75 C10 65 -1 53 -1 39 C-1 17 7 0 19 0 C27 0 33 32 36 32 C45 32 55 30 64 30 H1364 C1373 30 1383 32 1392 32 C1395 32 1401 0 1409 0 C1421 0 1429 17 1429 39 C1429 53 1418 65 1418 75 C1418 82 1428 86 1428 93 Z" fill="url(#cardFill)" stroke="none" clip-path="url(#hornColorClip)"/>
 
   <!-- One continuous mirrored outline, ending exactly at the card's two upper side corners. -->
   <path
