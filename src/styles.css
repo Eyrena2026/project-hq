@@ -3443,3 +3443,8 @@ body{
   width:clamp(23px,7.5vw,27px)!important;
  }
 }
+
+/* Showcase: soften only the lower corners of the inner display frame. */
+.showcase-frame{
+ border-radius:16px 13px 30px 30px!important;
+}
