@@ -73,9 +73,8 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
   setLightboxOpen(true);
  };
  return <>
+  <img className="showcase-outer-cap" src="/showcase-horn.svg" alt="" aria-hidden="true" draggable={false}/>
   <section className="showcase-gallery" aria-label="Витрина">
-   <img className="showcase-outer-cap" src="/showcase-horn.svg" alt="" aria-hidden="true" draggable={false}/>
-
    <div className="showcase-body">
      <div className="showcase-heading">
     <div><h2>{title}</h2><p>{description}</p></div>
