@@ -3409,39 +3409,34 @@ body{
 }
 
 
-/* Decorative piercing rings: independent transparent PNG overlay; keep the approved horn SVG untouched. */
+/* Showcase piercing rings: bead-ended hoops placed on the card edge to match the approved reference. */
 .showcase-gallery{
  overflow:visible!important;
 }
 .showcase-piercing-rings{
  position:absolute!important;
  z-index:6!important;
- top:24px!important;
- right:-23px!important;
+ top:12px!important;
+ right:-9px!important;
  display:block!important;
- width:clamp(32px,9vw,40px)!important;
+ width:clamp(21px,6.2vw,25px)!important;
  height:auto!important;
- max-height:76px!important;
+ max-height:none!important;
  margin:0!important;
  padding:0!important;
  border:0!important;
  background:transparent!important;
  box-shadow:none!important;
  object-fit:contain!important;
- filter:drop-shadow(0 2px 3px rgba(16,31,72,.34))!important;
+ filter:drop-shadow(0 1px 2px rgba(16,31,72,.28))!important;
  pointer-events:none!important;
  user-select:none!important;
  -webkit-user-drag:none!important;
 }
 @media(max-width:420px){
  .showcase-piercing-rings{
-  top:22px!important;
-  right:-21px!important;
-  width:clamp(30px,9.2vw,37px)!important;
-  max-height:70px!important;
+  top:12px!important;
+  right:-9px!important;
+  width:clamp(21px,6.4vw,24px)!important;
  }
 }
-
-/* Rebuild APK with the updated Showcase piercing-ring alpha cuts. */
-
-/* Rebuild APK with the original intact piercing-ring artwork restored. */
