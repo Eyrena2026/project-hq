@@ -3115,3 +3115,16 @@ body{
 @media(max-width:420px){
  .showcase-gallery::before{border-radius:0 0 26px 19px!important}
 }
+
+
+/* Local Showcase screen backdrop: cooler Azure/indigo contrast around the pale card. */
+.main-content:has(.showcase-gallery){
+ background:linear-gradient(155deg,#dfe8f3 0%,#d6e2ef 48%,#d1deec 100%)!important;
+ border-radius:24px!important;
+}
+.main-content:has(.showcase-gallery) .showcase-gallery{
+ background:#eaf4fb!important;
+}
+.main-content:has(.showcase-gallery) .showcase-gallery::before{
+ background:#eaf4fb!important;
+}
