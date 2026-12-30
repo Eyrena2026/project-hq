@@ -3409,17 +3409,19 @@ body{
 }
 
 
-/* Showcase piercing rings: bead-ended hoops placed on the card edge to match the approved reference. */
+/* Showcase piercing rings: the two flat right cut faces meet the card edge exactly. */
 .showcase-gallery{
+ position:relative!important;
  overflow:visible!important;
 }
 .showcase-piercing-rings{
  position:absolute!important;
- z-index:0!important;
+ z-index:9999!important;
  top:27px!important;
- right:-12px!important;
+ right:0!important;
+ transform:translateX(42.84%)!important;
  display:block!important;
- width:clamp(21px,6.2vw,25px)!important;
+ width:clamp(23px,7.5vw,27px)!important;
  height:auto!important;
  max-height:none!important;
  margin:0!important;
@@ -3428,7 +3430,7 @@ body{
  background:transparent!important;
  box-shadow:none!important;
  object-fit:contain!important;
- filter:drop-shadow(0 1px 2px rgba(16,31,72,.28))!important;
+ filter:none!important;
  pointer-events:none!important;
  user-select:none!important;
  -webkit-user-drag:none!important;
@@ -3436,7 +3438,8 @@ body{
 @media(max-width:420px){
  .showcase-piercing-rings{
   top:27px!important;
-  right:-12px!important;
-  width:clamp(21px,6.4vw,24px)!important;
+  right:0!important;
+  transform:translateX(42.84%)!important;
+  width:clamp(23px,7.5vw,27px)!important;
  }
 }
