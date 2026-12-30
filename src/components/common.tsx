@@ -110,6 +110,7 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
     </div>}
    </div>
    </div>
+   <img className="showcase-piercing-rings" src="/showcase-piercing-rings.png" alt="" aria-hidden="true" draggable={false}/>
   </section>
   {lightboxOpen&&current&&<div className="showcase-lightbox" role="dialog" aria-modal="true" aria-label="Полноэкранный просмотр изображения" onClick={event=>{if(event.target===event.currentTarget)closeLightbox()}}>
    <div className="showcase-lightbox-backdrop" aria-hidden="true"><img src={current.src} alt="" draggable={false}/></div>

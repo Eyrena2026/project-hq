@@ -3407,3 +3407,37 @@ body{
  }
  .showcase-stage{padding-top:4px!important}
 }
+
+
+/* Decorative piercing rings: independent transparent PNG overlay; keep the approved horn SVG untouched. */
+.showcase-gallery{
+ overflow:visible!important;
+}
+.showcase-piercing-rings{
+ position:absolute!important;
+ z-index:6!important;
+ top:24px!important;
+ right:-15px!important;
+ display:block!important;
+ width:clamp(32px,9vw,40px)!important;
+ height:auto!important;
+ max-height:76px!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+ object-fit:contain!important;
+ filter:drop-shadow(0 2px 3px rgba(16,31,72,.34))!important;
+ pointer-events:none!important;
+ user-select:none!important;
+ -webkit-user-drag:none!important;
+}
+@media(max-width:420px){
+ .showcase-piercing-rings{
+  top:22px!important;
+  right:-13px!important;
+  width:clamp(30px,9.2vw,37px)!important;
+  max-height:70px!important;
+ }
+}
