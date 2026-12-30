@@ -3452,3 +3452,14 @@ body{
  border-radius:0 0 17px 14px!important;
  overflow:hidden!important;
 }
+
+/* Equalize the Showcase inner field inset: bottom gap matches its side padding. */
+.showcase-stage{
+ padding-bottom:12px!important;
+}
+@media(max-width:420px){
+ .showcase-stage{padding-bottom:10px!important}
+}
+@media(max-width:350px){
+ .showcase-stage{padding-bottom:8px!important}
+}
