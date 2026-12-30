@@ -3444,14 +3444,11 @@ body{
  }
 }
 
-/* Round the OUTER Showcase card at the bottom; preserve the inner image/empty frame geometry. */
+/* Match the outer backing's lower corners to the inner photo frame. */
 .showcase-gallery{
- border-radius:0 0 30px 30px!important;
+ border-radius:0 0 17px 14px!important;
 }
-
-/* The visible outer pale backing is painted by showcase-body, not the gallery shell.
-   Clip only that surface at the bottom; keep the ring overlay outside and above it. */
 .showcase-body{
- border-radius:0 0 30px 30px!important;
+ border-radius:0 0 17px 14px!important;
  overflow:hidden!important;
 }
