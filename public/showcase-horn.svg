@@ -10,7 +10,7 @@
   </defs>
 
   <!-- Artwork is scaled inside the unchanged viewBox; the lower edge remains joined by card overlap. -->
-  <g transform="translate(714 46) scale(0.9958158996 0.9375) translate(-714 -45)">
+  <g transform="translate(714 47) scale(0.9958158996 0.9375) translate(-714 -45)">
   <!-- Filled horn cap. Both lower transitions meet the card corners exactly. -->
   <path
     d="M0 93
