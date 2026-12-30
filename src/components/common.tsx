@@ -74,14 +74,16 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
  };
  return <>
   <section className="showcase-gallery" aria-label="Витрина">
+   <svg className="showcase-outer-cap" viewBox="0 0 360 46" preserveAspectRatio="none" aria-hidden="true" focusable="false" shapeRendering="geometricPrecision">
+    <path d="M0 46 C0 32.75 11.19 22.08 25 22.08 H25.18 C24.7 14.88 29.02 7.68 37.66 4.32 C41.98 2.64 46.3 2.16 50.14 2.64 C46.78 5.28 45.34 8.64 46.78 12.48 C48.22 16.32 51.58 19.2 55.9 22.08 H304.1 C308.42 19.2 311.78 16.32 313.22 12.48 C314.66 8.64 313.22 5.28 309.86 2.64 C313.7 2.16 318.02 2.64 322.34 4.32 C330.98 7.68 335.3 14.88 334.82 22.08 H341 C351.49 22.08 360 32.75 360 46 V46 Z" fill="#f8fcff"/>
+    <path d="M0 46 C0 32.75 11.19 22.08 25 22.08 H25.18 C24.7 14.88 29.02 7.68 37.66 4.32 C41.98 2.64 46.3 2.16 50.14 2.64 C46.78 5.28 45.34 8.64 46.78 12.48 C48.22 16.32 51.58 19.2 55.9 22.08 H304.1 C308.42 19.2 311.78 16.32 313.22 12.48 C314.66 8.64 313.22 5.28 309.86 2.64 C313.7 2.16 318.02 2.64 322.34 4.32 C330.98 7.68 335.3 14.88 334.82 22.08 H341 C351.49 22.08 360 32.75 360 46" fill="none" stroke="#9aafc0" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
+   </svg>
 
      <div className="showcase-heading">
     <div><h2>{title}</h2><p>{description}</p></div>
    </div>
    <div className="showcase-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onKeyDown={onKeyDown} tabIndex={images.length>1?0:undefined} role="group" aria-roledescription="карусель" aria-label="Фотографии витрины">
-    <svg className="showcase-top-edge" viewBox="0 0 360 24" preserveAspectRatio="none" aria-hidden="true" focusable="false" shapeRendering="geometricPrecision">
-     <path d="M0 22.08H7.68C7.2 14.88 11.52 7.68 20.16 4.32C24.48 2.64 28.8 2.16 32.64 2.64C29.28 5.28 27.84 8.64 29.28 12.48C30.72 16.32 34.08 19.2 38.4 22.08H321.6C325.92 19.2 329.28 16.32 330.72 12.48C332.16 8.64 330.72 5.28 327.36 2.64C331.2 2.16 335.52 2.64 339.84 4.32C348.48 7.68 352.8 14.88 352.32 22.08H360" fill="none" stroke="#9aafc0" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
-    </svg>
+
     {current?<>
      <div className="showcase-frame">
       <div className="showcase-backdrop" aria-hidden="true"><img src={current.src} alt="" draggable={false}/></div>
