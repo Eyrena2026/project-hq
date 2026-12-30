@@ -3364,14 +3364,14 @@ body{
 
 
 
-/* Final SVG fit: extend the horn cap by 1px on each side for a flush card-edge join. */
+/* Exact SVG/card registration: x=0 and x=1428 land on the card edges at every width. */
 .showcase-outer-cap{
  display:block!important;
- width:calc(100% + 2px)!important;
+ width:100.420168%!important;
  max-width:none!important;
  height:auto!important;
- aspect-ratio:1436 / 96!important;
- margin:0 -1px!important;
+ aspect-ratio:1434 / 96!important;
+ margin:0 -0.210084%!important;
  padding:0!important;
  border:0!important;
  box-shadow:none!important;
