@@ -1,38 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1428" height="93" viewBox="0 0 1428 93" role="img" aria-label="Azure bull horns">
-  <title>Two pointed Azure bull horns, separated from the Showcase body</title>
+<svg xmlns="http://www.w3.org/2000/svg" width="1428" height="93" viewBox="0 0 1428 93" role="img" aria-label="Integrated Azure showcase card outline">
+  <title>Integrated showcase silhouette with symmetrical rounded bull horns</title>
   <defs>
-    <linearGradient id="hornFill" x1="0%" y1="0%" x2="0%" y2="100%">
-      <stop offset="0%" stop-color="#45d2fb"/>
-      <stop offset="34%" stop-color="#168fdc"/>
-      <stop offset="76%" stop-color="#287fc6"/>
+    <linearGradient id="cardFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#35c6f4"/>
+      <stop offset="28%" stop-color="#168fdc"/>
+      <stop offset="72%" stop-color="#287fc6"/>
       <stop offset="100%" stop-color="#354473"/>
     </linearGradient>
   </defs>
 
-  <!-- Left horn: the base reaches the SVG bottom edge and blends into the card. -->
+  <!-- Three-pixel viewBox safety inset keeps the original horn geometry and stroke fully visible. -->
+  <g transform="translate(3 3)">
+  <!-- Single silhouette fill: follows the exact horn contour, then closes below the side junction. -->
   <path
-    d="M0 96
-       C5 84 10 72 8 58
-       C6 39 11 15 23 0
-       C29 20 36 42 46 60
-       C54 75 64 86 76 96
-       Z"
-    fill="url(#hornFill)"
+    d="M2 87
+       C2 81 10 77 10 75
+       C10 65 -1 53 -1 39
+       C7 20 10 4 19 0
+       C25 10 30 24 36 32
+       C45 32 55 30 64 30
+       H1358
+       C1367 30 1377 32 1386 32
+       C1398 24 1403 10 1409 0
+       C1418 4 1421 20 1427 39
+       C1423 53 1412 65 1412 75
+       C1412 77 1420 81 1420 87
+       L1420 93 H2 Z"
+    fill="url(#cardFill)"
+    stroke="none"
   />
-  <!-- Right horn is a mirrored counterpart; the space between horns stays transparent. -->
+  <!-- The visible outline uses the same exact upper contour as the fill boundary. -->
   <path
-    d="M1428 96
-       C1423 84 1418 72 1420 58
-       C1422 39 1417 15 1405 0
-       C1399 20 1392 42 1382 60
-       C1374 75 1364 86 1352 96
-       Z"
-    fill="url(#hornFill)"
+    d="M2 87
+       C2 81 10 77 10 75
+       C10 65 -1 53 -1 39
+       C-1 17 7 0 19 0
+       C27 0 33 32 36 32
+       C45 32 55 30 64 30
+       H1358
+       C1367 30 1377 32 1386 32
+       C1389 32 1395 0 1403 0
+       C1415 0 1423 17 1423 39
+       C1423 53 1412 65 1412 75
+       C1412 77 1420 81 1420 87"
+    fill="none"
+    stroke="#354473"
+    stroke-width="1.6"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    vector-effect="non-scaling-stroke"
   />
-
-  <!-- Thin crystal-blue highlights follow the inner horn edges without crossing the base. -->
-  <path d="M22 8 C15 25 13 44 17 61 C21 75 29 86 40 92"
-    fill="none" stroke="#8de8ff" stroke-width="2" stroke-linecap="round" opacity=".78"/>
-  <path d="M1406 8 C1413 25 1415 44 1411 61 C1407 75 1399 86 1388 92"
-    fill="none" stroke="#8de8ff" stroke-width="2" stroke-linecap="round" opacity=".78"/>
+  </g>
 </svg>
