@@ -1,10 +1,35 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="48" viewBox="0 0 96 48">
+<svg xmlns="http://www.w3.org/2000/svg" width="1422" height="87" viewBox="0 0 1422 87" role="img" aria-label="Integrated Azure showcase card outline">
+  <title>Integrated showcase outline with symmetrical rounded bull horns</title>
+
+  <!-- Filled horn caps stop at the card's top baseline; the card surface continues below. -->
   <path
-    d="M16 46 C15 31 24 16 42 9 C51 5.5 60 4.5 68 5.5 C61 11 58 18 61 26 C64 34 71 40 80 46 Z"
+    d="M0 30 H64 C55 30 45 32 36 32 C33 32 27 0 19 0 C7 0 -1 17 -1 39 L0 30 Z"
     fill="#f8fcff"
+  />
+  <path
+    d="M1422 30 H1358 C1367 30 1377 32 1386 32 C1389 32 1395 0 1403 0 C1415 0 1423 17 1423 39 L1422 30 Z"
+    fill="#f8fcff"
+  />
+
+  <!-- One continuous top contour: side junction -> rounded horn -> center line -> mirrored horn. -->
+  <path
+    d="M5 87
+       C5 81 10 77 10 75
+       C10 65 -1 53 -1 39
+       C-1 17 7 0 19 0
+       C27 0 33 32 36 32
+       C45 32 55 30 64 30
+       H1358
+       C1367 30 1377 32 1386 32
+       C1389 32 1395 0 1403 0
+       C1415 0 1423 17 1423 39
+       C1423 53 1412 65 1412 75
+       C1412 77 1417 81 1417 87"
+    fill="none"
     stroke="#9aafc0"
-    stroke-width="2.1"
-    stroke-linecap="round"
+    stroke-width="1.6"
+    stroke-linecap="butt"
     stroke-linejoin="round"
+    vector-effect="non-scaling-stroke"
   />
 </svg>
