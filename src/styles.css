@@ -3128,3 +3128,36 @@ body{
 .main-content:has(.showcase-gallery) .showcase-gallery::before{
  background:#eaf4fb!important;
 }
+
+
+/* Showcase compact composition: clean surface, tighter heading and photo stage. */
+.showcase-gallery{
+ height:clamp(440px,68svh,760px)!important;
+ min-height:440px!important;
+}
+.showcase-stage{
+ padding:14px 12px 10px!important;
+ background:#eaf4fb!important;
+}
+.showcase-stage::before{
+ content:none!important;
+ display:none!important;
+ background:none!important;
+}
+.showcase-heading{
+ flex:0 0 76px!important;
+ min-height:76px!important;
+ padding:12px 20px 8px!important;
+}
+.showcase-heading h2{line-height:1.12!important}
+.showcase-heading p{margin-top:3px!important;line-height:1.25!important}
+@media(max-width:420px){
+ .showcase-gallery{height:clamp(420px,66svh,720px)!important;min-height:420px!important}
+ .showcase-heading{flex-basis:72px!important;min-height:72px!important;padding:11px 17px 7px!important}
+ .showcase-stage{padding:12px 10px 9px!important}
+}
+@media(max-width:350px){
+ .showcase-gallery{height:clamp(400px,64svh,680px)!important;min-height:400px!important}
+ .showcase-heading{padding-inline:14px!important}
+ .showcase-stage{padding-inline:8px!important}
+}
