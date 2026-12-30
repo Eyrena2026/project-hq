@@ -3329,25 +3329,36 @@ body{
 
 
 
-/* Character-palette color grade: horn blue -> hair indigo -> cool blue -> soft white. */
+/* Refined Azure palette: matched cap seam, short hair-indigo header, then airy ice blue to white. */
 .showcase-gallery{
  background:transparent!important;
 }
 .showcase-body{
  background:linear-gradient(
   180deg,
-  #287fc6 0%,
-  #26366b 17%,
-  #354879 38%,
-  #9fc5e8 66%,
-  #dceafa 84%,
-  #f8fcff 100%
+  #354473 0%,
+  #2b3565 4%,
+  #303b6d 10%,
+  #8ca8c9 16%,
+  #dce9f6 23%,
+  #f5f9fe 35%,
+  #fbfdff 52%,
+  #fbfdff 100%
  )!important;
 }
-.showcase-heading{
- background:transparent!important;
-}
+.showcase-heading,
 .showcase-stage{
  background:transparent!important;
+}
+.showcase-outer-cap{
+ display:block!important;
+ flex:0 0 auto!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ box-shadow:none!important;
+ filter:none!important;
+ line-height:0!important;
+ vertical-align:top!important;
 }
 
