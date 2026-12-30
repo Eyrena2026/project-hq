@@ -1,10 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1428" height="93" viewBox="0 0 1428 93" role="img" aria-label="Integrated Azure showcase card outline">
   <title>Integrated showcase silhouette with symmetrical rounded bull horns</title>
   <defs>
-    <linearGradient id="cardFill" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#f8fcff"/>
-      <stop offset="55%" stop-color="#eff7fc"/>
-      <stop offset="100%" stop-color="#eaf3f9"/>
+    <linearGradient id="cardFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#eaf4fb"/>
+      <stop offset="100%" stop-color="#eaf4fb"/>
     </linearGradient>
   </defs>
 
@@ -43,7 +42,7 @@
        C1423 53 1412 65 1412 75
        C1412 77 1420 81 1420 87"
     fill="none"
-    stroke="#9aafc0"
+    stroke="#eaf4fb"
     stroke-width="1.6"
     stroke-linecap="round"
     stroke-linejoin="round"
