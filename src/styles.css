@@ -3167,23 +3167,32 @@ body{
 
 
 
-/* Seamless horn cap + indigo heading: one continuous painted surface, no internal seam. */
+/* Horns sit outside the indigo Showcase body; their bases meet it in normal flow. */
 .showcase-gallery{
+ position:relative!important;
+ isolation:isolate!important;
  display:flex!important;
  flex-direction:column!important;
  align-items:stretch!important;
  gap:0!important;
+ width:100%!important;
+ height:clamp(440px,68svh,760px)!important;
+ min-height:440px!important;
+ padding:0!important;
  overflow:hidden!important;
- background:linear-gradient(145deg,#354473 0%,#2d3a68 58%,#26345f 100%)!important;
+ border:0!important;
+ border-radius:0 0 27px 20px!important;
+ background:transparent!important;
  box-shadow:0 10px 26px rgba(28,39,82,.24)!important;
 }
-.showcase-gallery::before{display:none!important;content:none!important}
+.showcase-gallery::before{content:none!important;display:none!important}
 .showcase-outer-cap{
  position:relative!important;
  inset:auto!important;
  z-index:2!important;
  display:block!important;
  flex:0 0 auto!important;
+ align-self:stretch!important;
  width:100%!important;
  max-width:100%!important;
  height:auto!important;
@@ -3191,12 +3200,26 @@ body{
  margin:0!important;
  padding:0!important;
  border:0!important;
- border-bottom:0!important;
  box-shadow:none!important;
  transform:none!important;
  object-fit:fill!important;
  line-height:0!important;
  vertical-align:top!important;
+ pointer-events:none!important;
+ user-select:none!important;
+}
+.showcase-body{
+ position:relative!important;
+ z-index:1!important;
+ display:flex!important;
+ flex:1 1 auto!important;
+ flex-direction:column!important;
+ align-items:stretch!important;
+ width:100%!important;
+ min-height:0!important;
+ margin:0!important;
+ padding:0!important;
+ background:linear-gradient(180deg,#354473 0%,#2d3a68 58%,#26345f 100%)!important;
 }
 .showcase-heading{
  position:relative!important;
@@ -3208,15 +3231,19 @@ body{
  background:transparent!important;
 }
 .showcase-stage{
+ flex:1 1 auto!important;
+ min-height:0!important;
  margin:0!important;
  padding:12px 12px 10px!important;
  border-radius:0 0 17px 14px!important;
 }
 @media(max-width:420px){
+ .showcase-gallery{height:clamp(420px,66svh,720px)!important;min-height:420px!important}
  .showcase-heading{flex-basis:72px!important;min-height:72px!important;padding:11px 17px 7px!important}
  .showcase-stage{padding:12px 10px 9px!important}
 }
 @media(max-width:350px){
+ .showcase-gallery{height:clamp(400px,64svh,680px)!important;min-height:400px!important}
  .showcase-heading{padding-inline:14px!important}
  .showcase-stage{padding-inline:8px!important}
 }
