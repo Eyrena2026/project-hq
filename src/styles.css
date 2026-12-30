@@ -2946,16 +2946,16 @@ body{
 }
 
 
-/* Showcase hard contract: fixed-height integrated horns and frame-only cow pattern. */
+/* Showcase hard contract: stronger integrated horns and irregular low-contrast cow pattern. */
 .showcase-gallery{
  overflow:visible!important;
  border-top-color:transparent!important;
  background-color:#eff7fc!important;
  background-image:
-  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160' viewBox='0 0 160 160'%3E%3Cg fill='%23a9bdce' fill-opacity='.18'%3E%3Cpath d='M12 17C18 5 30 3 39 10C46 15 52 12 59 19C67 27 61 39 50 42C42 44 38 54 28 49C17 44 7 30 12 17Z'/%3E%3Cpath d='M92 14C103 19 108 28 105 38C102 48 112 53 106 63C100 73 86 71 81 61C77 53 66 53 68 41C70 28 80 12 92 14Z'/%3E%3Cpath d='M18 91C27 80 39 79 47 86C54 92 65 88 71 98C77 109 68 120 56 121C46 122 43 135 32 131C19 126 11 104 18 91Z'/%3E%3Cpath d='M106 105C116 96 128 99 132 109C136 118 147 119 147 130C147 143 133 150 122 143C114 138 103 144 97 133C90 122 97 112 106 105Z'/%3E%3C/g%3E%3C/svg%3E"),
+  url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320' viewBox='0 0 320 320'%3E%3Cg fill='%23a9bdce' fill-opacity='.18'%3E%3Cpath d='M24 37C35 18 55 15 68 28C77 37 91 31 101 43C113 57 102 77 84 82C69 86 64 103 47 95C29 87 14 59 24 37Z'/%3E%3Cpath d='M210 21C225 13 242 20 245 36C247 48 260 54 254 68C247 84 229 83 220 72C211 62 195 66 193 50C191 37 198 27 210 21Z'/%3E%3Cpath d='M139 135C151 120 169 124 175 138C180 150 194 151 192 166C190 181 174 190 160 181C148 173 138 183 128 171C117 157 126 145 139 135Z'/%3E%3Cpath d='M18 224C31 205 49 204 60 217C69 227 83 224 87 239C92 255 77 269 61 264C48 260 39 277 25 266C10 255 9 238 18 224Z'/%3E%3Cpath d='M237 224C248 214 260 216 265 228C269 237 282 239 281 251C280 264 266 272 255 264C246 257 236 266 228 256C219 245 226 233 237 224Z'/%3E%3C/g%3E%3C/svg%3E"),
   linear-gradient(145deg,#f8fcff 0%,#eff7fc 55%,#eaf3f9 100%)!important;
  background-repeat:repeat,no-repeat!important;
- background-size:160px 160px,100% 100%!important;
+ background-size:320px 320px,100% 100%!important;
 }
 .showcase-gallery:before,.showcase-gallery:after{
  content:none!important;
@@ -2966,7 +2966,7 @@ body{
  top:-6px!important;
  left:0!important;
  right:0!important;
- height:22px!important;
+ height:30px!important;
  z-index:8!important;
  pointer-events:none!important;
  overflow:visible!important;
@@ -2974,12 +2974,12 @@ body{
 .showcase-horn-layer svg{
  display:block!important;
  width:100%!important;
- height:22px!important;
+ height:30px!important;
  overflow:visible!important;
 }
 .showcase-horn-layer path{
  fill:none!important;
- stroke:#9aafc0!important;
+ stroke:rgba(105,166,218,.42)!important;
  stroke-width:4!important;
  stroke-linecap:round!important;
  stroke-linejoin:round!important;
