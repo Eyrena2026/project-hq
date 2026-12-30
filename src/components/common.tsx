@@ -74,9 +74,11 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
  };
  return <>
   <section className="showcase-gallery" aria-label="Витрина">
-   <img className="showcase-horn showcase-horn-left" src="/showcase-horn.svg" alt="" aria-hidden="true" draggable={false}/>
-  <img className="showcase-horn showcase-horn-right" src="/showcase-horn.svg" alt="" aria-hidden="true" draggable={false}/>
-  <div className="showcase-heading">
+   <svg className="showcase-header-outline" viewBox="0 0 1000 52" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <path d="M0 52V24Q0 6 20 6H90C90 35 99 20 117 13C126 9.5 135 8.5 143 9.5C136 15 133 22 136 30C139 38 146 44 155 50H845C854 44 861 38 864 30C867 22 864 15 857 9.5C865 8.5 874 9.5 883 13C901 20 910 35 910 50H980Q1000 6 1000 24V52Z" fill="#f8fcff"/>
+    <path d="M0 52V24Q0 6 20 6H90C90 35 99 20 117 13C126 9.5 135 8.5 143 9.5C136 15 133 22 136 30C139 38 146 44 155 50H845C854 44 861 38 864 30C867 22 864 15 857 9.5C865 8.5 874 9.5 883 13C901 20 910 35 910 50H980Q1000 6 1000 24V52" fill="none" stroke="#9aafc0" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+   </svg>
+     <div className="showcase-heading">
     <div><h2>{title}</h2><p>{description}</p></div>
    </div>
    <div className="showcase-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onKeyDown={onKeyDown} tabIndex={images.length>1?0:undefined} role="group" aria-roledescription="карусель" aria-label="Фотографии витрины">
