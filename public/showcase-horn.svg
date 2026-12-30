@@ -13,22 +13,20 @@
     </clipPath>
     <!-- Keep the original blue gradient only inside the two mirrored horn caps. -->
     <clipPath id="hornColorClip" clipPathUnits="userSpaceOnUse">
-      <!-- Full left horn lobe, ending exactly where it joins the horizontal center band. -->
-      <path d="M0 93
-        C0 86 10 82 10 75
-        C10 65 -1 53 -1 39
+      <!-- Smaller rounded cap area; keep the blue only above this curved transition. -->
+      <path d="M-1 39
         C-1 17 7 0 19 0
         C27 0 33 32 36 32
         C45 32 55 30 64 30
-        V93 Z"/>
-      <!-- Exact horizontal mirror of the left horn lobe. -->
-      <path d="M1428 93
-        C1428 86 1418 82 1418 75
-        C1418 65 1429 53 1429 39
-        C1429 17 1421 0 1409 0
-        C1401 0 1395 32 1392 32
-        C1383 32 1373 30 1364 30
-        V93 Z"/>
+        C48 45 12 45 -1 39
+        Z"/>
+      <!-- Exact horizontal mirror around the SVG center line. -->
+      <path transform="translate(1428 0) scale(-1 1)" d="M-1 39
+        C-1 17 7 0 19 0
+        C27 0 33 32 36 32
+        C45 32 55 30 64 30
+        C48 45 12 45 -1 39
+        Z"/>
     </clipPath>
   </defs>
 
