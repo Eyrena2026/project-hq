@@ -3386,3 +3386,24 @@ body{
  clip-path:none!important;
  margin-bottom:calc(-100% / 1428)!important;
 }
+
+
+/* Compact Showcase header-to-photo spacing without changing the horn geometry or card size. */
+.showcase-heading{
+ flex-basis:62px!important;
+ min-height:62px!important;
+ padding-top:9px!important;
+ padding-bottom:4px!important;
+}
+.showcase-stage{
+ padding-top:4px!important;
+}
+@media(max-width:420px){
+ .showcase-heading{
+  flex-basis:62px!important;
+  min-height:62px!important;
+  padding-top:9px!important;
+  padding-bottom:4px!important;
+ }
+ .showcase-stage{padding-top:4px!important}
+}
