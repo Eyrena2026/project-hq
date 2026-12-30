@@ -2908,7 +2908,7 @@ body{
 .showcase-counter:before,.showcase-counter:after{content:none!important;display:none!important}
 .showcase-counter{pointer-events:none!important;font-variant-numeric:tabular-nums!important;font-feature-settings:"tnum" 1!important}
 
-/* Showcase: horned divider belongs to the image frame, below the heading. */
+/* Showcase: filled horn extensions are part of the card's outer top edge. */
 .showcase-gallery{
  position:relative!important;
  isolation:isolate!important;
@@ -2918,11 +2918,25 @@ body{
  height:clamp(500px,76svh,860px)!important;
  min-height:500px!important;
  padding:0!important;
- overflow:hidden!important;
+ overflow:visible!important;
  border:1.6px solid #9aafc0!important;
+ border-top:0!important;
  border-radius:25px 19px 27px 20px!important;
  background:linear-gradient(145deg,#f8fcff 0%,#eff7fc 55%,#eaf3f9 100%)!important;
  box-shadow:0 9px 24px rgba(43,68,91,.12),inset 0 1px 0 rgba(255,255,255,.96)!important;
+}
+.showcase-outer-cap{
+ position:absolute!important;
+ z-index:1!important;
+ top:0!important;
+ left:0!important;
+ display:block!important;
+ width:100%!important;
+ height:auto!important;
+ overflow:visible!important;
+ transform:translateY(-48%)!important;
+ pointer-events:none!important;
+ user-select:none!important;
 }
 .showcase-heading{
  position:relative!important;
@@ -2965,17 +2979,6 @@ body{
  background-repeat:no-repeat!important;
  background-position:center top!important;
  background-size:100% 100%!important;
-}
-.showcase-top-edge{
- position:absolute!important;
- z-index:3!important;
- top:0!important;
- left:0!important;
- display:block!important;
- width:100%!important;
- height:24px!important;
- overflow:visible!important;
- pointer-events:none!important;
 }
 .showcase-frame,.showcase-empty{
  position:relative!important;
