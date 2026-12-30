@@ -74,8 +74,6 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
  };
  return <>
   <section className="showcase-gallery" aria-label="Витрина">
-   <span className="showcase-spot-pattern showcase-spot-pattern-left" aria-hidden="true"/>
-   <span className="showcase-spot-pattern showcase-spot-pattern-right" aria-hidden="true"/>
    <div className="showcase-heading">
     <div><h2>{title}</h2><p>{description}</p></div>
    </div>
@@ -95,7 +93,8 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
       <button type="button" className="showcase-arrow showcase-arrow-right" onClick={event=>{event.stopPropagation();move(1)}} aria-label="Следующее фото"><ChevronRight size={24}/></button>
       <div className="showcase-counter" aria-label={'Изображение '+(activeIndex+1)+' из '+images.length}>
        <svg className="showcase-counter-shape" viewBox="0 0 72 70" aria-hidden="true" focusable="false">
-        <path fill="#f4e4a7" fillRule="evenodd" stroke="#71899d" strokeWidth="2.2" strokeLinejoin="round" d="M9 28Q9 20 17 17L27 14L29 8Q30 3 36 3Q42 3 43 8L45 14L55 17Q63 20 63 28V56Q63 65 54 65H18Q9 65 9 56Z M33 9a3 3 0 1 0 6 0a3 3 0 1 0-6 0Z"/>
+        <path fill="#f4e4a7" stroke="#71899d" strokeWidth="2.2" strokeLinejoin="round" d="M9 28Q9 20 17 17L27 14L29 8Q30 3 36 3Q42 3 43 8L45 14L55 17Q63 20 63 28V56Q63 65 54 65H18Q9 65 9 56Z"/>
+        <circle cx="36" cy="9" r="4.1" fill="#e9f2f7" stroke="#71899d" strokeWidth="1.8"/>
        </svg>
        <span>{(activeIndex+1)+'/'+images.length}</span>
       </div>
