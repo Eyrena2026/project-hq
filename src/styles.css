@@ -3329,7 +3329,7 @@ body{
 
 
 
-/* Refined Azure palette: matched cap seam, short hair-indigo header, then airy ice blue to white. */
+/* Refined Azure palette: retain the indigo header, soften the middle transition, finish in airy ice blue. */
 .showcase-gallery{
  background:transparent!important;
 }
@@ -3337,11 +3337,11 @@ body{
  background:linear-gradient(
   180deg,
   #354473 0%,
-  #2b3565 4%,
-  #303b6d 10%,
-  #8ca8c9 16%,
-  #dce9f6 23%,
-  #f5f9fe 35%,
+  #3b4f7c 4%,
+  #58749e 10%,
+  #a9bfd9 16%,
+  #e6eff8 23%,
+  #f7faff 35%,
   #fbfdff 52%,
   #fbfdff 100%
  )!important;
