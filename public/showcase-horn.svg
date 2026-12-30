@@ -12,9 +12,9 @@
   <!-- Filled top cap. The right half is the exact horizontal mirror of the accepted left contour. -->
   <path
     d="M0 93
-       L0 87
-       L2 87
-       C2 81 10 77 10 75
+       L0 89
+       Q0 87 2 87
+       C4 87 10 80 10 75
        C10 65 -1 53 -1 39
        C-1 17 7 0 19 0
        C27 0 33 32 36 32
@@ -24,8 +24,8 @@
        C1395 32 1401 0 1409 0
        C1421 0 1429 17 1429 39
        C1429 53 1418 65 1418 75
-       C1418 77 1426 81 1426 87
-       L1428 87
+       C1418 80 1424 87 1426 87
+       Q1428 87 1428 89
        L1428 93
        Z"
     fill="url(#cardFill)"
@@ -35,7 +35,7 @@
   <!-- Matching outline: identical geometry on both sides; no bottom border at the card seam. -->
   <path
     d="M2 87
-       C2 81 10 77 10 75
+       C4 87 10 80 10 75
        C10 65 -1 53 -1 39
        C-1 17 7 0 19 0
        C27 0 33 32 36 32
@@ -45,7 +45,7 @@
        C1395 32 1401 0 1409 0
        C1421 0 1429 17 1429 39
        C1429 53 1418 65 1418 75
-       C1418 77 1426 81 1426 87"
+       C1418 80 1424 87 1426 87"
     fill="none"
     stroke="#354473"
     stroke-width="1.6"
