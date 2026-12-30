@@ -3381,8 +3381,8 @@ body{
  vertical-align:top!important;
 }
 
-/* One-pixel visual inset on all sides; the card rises under the cropped SVG base to keep the seam closed. */
+/* One-unit display overlap keeps the SVG's inset base flush with the card. */
 .showcase-outer-cap{
- clip-path:inset(1px 1px 1px 1px)!important;
- margin-bottom:-1px!important;
+ clip-path:none!important;
+ margin-bottom:calc(-100% / 1428)!important;
 }
