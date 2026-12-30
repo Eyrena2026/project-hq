@@ -3463,3 +3463,38 @@ body{
 @media(max-width:350px){
  .showcase-stage{padding-bottom:8px!important}
 }
+
+/* Tighten the heading-to-photo transition while preserving the photo field height.
+   The outer card loses 14px; 10px comes from the heading and 4px from the top inset. */
+.showcase-gallery{
+ height:calc(clamp(440px,68svh,760px) - 14px)!important;
+ min-height:426px!important;
+}
+.showcase-heading{
+ flex-basis:52px!important;
+ min-height:52px!important;
+ padding-top:7px!important;
+ padding-bottom:3px!important;
+}
+.showcase-stage{
+ padding-top:0!important;
+}
+@media(max-width:420px){
+ .showcase-gallery{
+  height:calc(clamp(420px,66svh,720px) - 14px)!important;
+  min-height:406px!important;
+ }
+ .showcase-heading{
+  flex-basis:52px!important;
+  min-height:52px!important;
+  padding-top:7px!important;
+  padding-bottom:3px!important;
+ }
+ .showcase-stage{padding-top:0!important}
+}
+@media(max-width:350px){
+ .showcase-gallery{
+  height:calc(clamp(400px,64svh,680px) - 14px)!important;
+  min-height:386px!important;
+ }
+}
