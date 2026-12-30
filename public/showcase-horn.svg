@@ -13,8 +13,22 @@
     </clipPath>
     <!-- Keep the original blue gradient only inside the two mirrored horn caps. -->
     <clipPath id="hornColorClip" clipPathUnits="userSpaceOnUse">
-      <path d="M64 30 C55 30 45 32 36 32 C33 32 27 0 19 0 C7 0 -1 17 -1 39 Z"/>
-      <path d="M1364 30 C1373 30 1383 32 1392 32 C1395 32 1401 0 1409 0 C1421 0 1429 17 1429 39 Z"/>
+      <!-- Full left horn lobe, ending exactly where it joins the horizontal center band. -->
+      <path d="M0 93
+        C0 86 10 82 10 75
+        C10 65 -1 53 -1 39
+        C-1 17 7 0 19 0
+        C27 0 33 32 36 32
+        C45 32 55 30 64 30
+        V93 Z"/>
+      <!-- Exact horizontal mirror of the left horn lobe. -->
+      <path d="M1428 93
+        C1428 86 1418 82 1418 75
+        C1418 65 1429 53 1429 39
+        C1429 17 1421 0 1409 0
+        C1401 0 1395 32 1392 32
+        C1383 32 1373 30 1364 30
+        V93 Z"/>
     </clipPath>
   </defs>
 
