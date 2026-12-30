@@ -74,9 +74,9 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
  };
  return <>
   <section className="showcase-gallery" aria-label="Витрина">
-   <svg className="showcase-outer-cap" viewBox="0 0 360 46" preserveAspectRatio="none" aria-hidden="true" focusable="false" shapeRendering="geometricPrecision">
-    <path d="M0 46 C0 32.19 11.19 22.08 25 22.08 H25.18 C24.7 14.88 29.02 7.68 37.66 4.32 C41.98 2.64 46.3 2.16 50.14 2.64 C46.78 5.28 45.34 8.64 46.78 12.48 C48.22 16.32 51.58 19.2 55.9 22.08 H304.1 C308.42 19.2 311.78 16.32 313.22 12.48 C314.66 8.64 313.22 5.28 309.86 2.64 C313.7 2.16 318.02 2.64 322.34 4.32 C330.98 7.68 335.3 14.88 334.82 22.08 H335 C348.81 22.08 360 32.27 360 46 V46 Z" fill="#f8fcff"/>
-    <path d="M0 46 C0 32.19 11.19 22.08 25 22.08 H25.18 C24.7 14.88 29.02 7.68 37.66 4.32 C41.98 2.64 46.3 2.16 50.14 2.64 C46.78 5.28 45.34 8.64 46.78 12.48 C48.22 16.32 51.58 19.2 55.9 22.08 H304.1 C308.42 19.2 311.78 16.32 313.22 12.48 C314.66 8.64 313.22 5.28 309.86 2.64 C313.7 2.16 318.02 2.64 322.34 4.32 C330.98 7.68 335.3 14.88 334.82 22.08 H335 C348.81 22.08 360 32.27 360 46" fill="none" stroke="#9aafc0" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
+   <svg className="showcase-outer-cap" viewBox="0 0 360 76" preserveAspectRatio="none" aria-hidden="true" focusable="false" shapeRendering="geometricPrecision">
+    <path d="M0.2 38 C0.2 31 -1.2 25 0.2 18 C1.6 11 3.3 7 5.2 7 C7.2 7 10.7 29 14.2 38 H345.8 C349.3 29 352.8 7 354.8 7 C356.7 7 358.4 11 359.8 18 C361.2 25 359.8 31 359.8 38 Z" fill="#f8fcff"/>
+    <path d="M0.2 38 C0.2 31 -1.2 25 0.2 18 C1.6 11 3.3 7 5.2 7 C7.2 7 10.7 29 14.2 38 H345.8 C349.3 29 352.8 7 354.8 7 C356.7 7 358.4 11 359.8 18 C361.2 25 359.8 31 359.8 38" fill="none" stroke="#9aafc0" strokeWidth="1.7" strokeLinecap="butt" strokeLinejoin="round" vectorEffect="non-scaling-stroke"/>
    </svg>
 
      <div className="showcase-heading">
