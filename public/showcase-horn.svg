@@ -9,6 +9,8 @@
     </linearGradient>
   </defs>
 
+  <!-- Artwork is scaled inside the unchanged viewBox; the lower edge remains joined by card overlap. -->
+  <g transform="translate(714 45) scale(0.9986052999 0.9791666667) translate(-714 -45)">
   <!-- Filled horn cap. Both lower transitions meet the card corners exactly. -->
   <path
     d="M0 93
@@ -49,4 +51,5 @@
     stroke-linejoin="round"
     vector-effect="non-scaling-stroke"
   />
+  </g>
 </svg>
