@@ -77,6 +77,11 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
    <div className="showcase-heading">
     <div><h2>{title}</h2><p>{description}</p></div>
    </div>
+   <div className="showcase-horn-layer" aria-hidden="true">
+    <svg viewBox="0 0 1000 60" preserveAspectRatio="none" focusable="false">
+     <path d="M0 38H120Q145 38 156 20L174 4Q180 -1 185 5L204 29Q211 38 235 38H765Q789 38 796 29L815 5Q820 -1 826 4L844 20Q855 38 880 38H1000" fill="none" stroke="#9aafc0" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round"/>
+    </svg>
+   </div>
    <div className="showcase-stage" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onKeyDown={onKeyDown} tabIndex={images.length>1?0:undefined} role="group" aria-roledescription="карусель" aria-label="Фотографии витрины">
     {current?<>
      <div className="showcase-frame">
