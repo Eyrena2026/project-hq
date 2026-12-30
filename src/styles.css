@@ -3380,3 +3380,9 @@ body{
  line-height:0!important;
  vertical-align:top!important;
 }
+
+/* One-pixel visual inset on all sides; the card rises under the cropped SVG base to keep the seam closed. */
+.showcase-outer-cap{
+ clip-path:inset(1px 1px 1px 1px)!important;
+ margin-bottom:calc(-0.210084% - 1px)!important;
+}
