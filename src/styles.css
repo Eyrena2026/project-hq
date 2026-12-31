@@ -3498,3 +3498,65 @@ body{
   min-height:386px!important;
  }
 }
+
+
+/* Showcase cowhide texture: full-card PNG beneath the opaque photo surface.
+   The clip owns only the card silhouette; decorative rings remain outside it. */
+.showcase-gallery{
+ position:relative!important;
+ isolation:isolate!important;
+ overflow:visible!important;
+}
+.showcase-pattern-clip{
+ position:absolute!important;
+ z-index:0!important;
+ inset:0!important;
+ overflow:hidden!important;
+ border-radius:inherit!important;
+ background:linear-gradient(
+  180deg,
+  #354473 0%,
+  #3b4f7c 4%,
+  #58749e 10%,
+  #a9bfd9 16%,
+  #e6eff8 23%,
+  #f7faff 35%,
+  #fbfdff 52%,
+  #fbfdff 100%
+ )!important;
+ pointer-events:none!important;
+}
+.showcase-cow-pattern{
+ position:absolute!important;
+ top:-4%!important;
+ left:-4%!important;
+ display:block!important;
+ width:108%!important;
+ height:108%!important;
+ max-width:none!important;
+ max-height:none!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ object-fit:fill!important;
+ object-position:center!important;
+ opacity:1!important;
+ filter:none!important;
+ box-shadow:none!important;
+ pointer-events:none!important;
+ user-select:none!important;
+ -webkit-user-drag:none!important;
+}
+.showcase-body{
+ position:relative!important;
+ z-index:1!important;
+ background:transparent!important;
+}
+.showcase-heading,
+.showcase-stage{
+ background:transparent!important;
+}
+.showcase-stage{
+ position:relative!important;
+ z-index:2!important;
+}
