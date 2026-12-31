@@ -5,7 +5,7 @@ import {recordLabels as words} from '../../domain/labels';
 import type {Project,Task} from '../../types';
 import {ReferenceLinksPanel} from './ReferenceLinksPanel';
 
-export function TaskDetail({task,project,onBack,onEdit,onOpenProject}:{task:Task;project?:Project;onBack:()=>void;onEdit:()=>void;onOpenProject:(project:Project)=>void}){
+export function TaskDetail({task,project,onBack,onEdit,onOpenProject,onRegisterBackHandler}:{task:Task;project?:Project;onBack:()=>void;onEdit:()=>void;onOpenProject:(project:Project)=>void;onRegisterBackHandler:(handler:()=>boolean)=>()=>void}){
  const photos=(task.photos||[]).map((src,index)=>({id:task.id+'-photo-'+index,src,name:'Фотоотчёт '+(index+1)}));
  return <>
   <div className="project-detail-toolbar"><button className="secondary-button" onClick={onBack}><ArrowLeft size={16}/>Назад</button><button className="primary-button small" onClick={onEdit}><Pencil size={15}/>Редактировать</button></div>
@@ -18,7 +18,7 @@ export function TaskDetail({task,project,onBack,onEdit,onOpenProject}:{task:Task
   </section>
   <ReferenceLinksPanel references={task.references||[]}/>
   <section className="task-detail-photos">
-   {photos.length?<ShowcaseGallery images={photos} title="Фотоотчёт" description="Снимки, приложенные к задаче."/>:<Empty title="Фотоотчёта пока нет" description="Добавь снимки через редактирование задачи."/>}
+   {photos.length?<ShowcaseGallery images={photos} title="Фотоотчёт" description="Снимки, приложенные к задаче." onRegisterBackHandler={onRegisterBackHandler}/>:<Empty title="Фотоотчёта пока нет" description="Добавь снимки через редактирование задачи."/>}
   </section>
  </>;
 }

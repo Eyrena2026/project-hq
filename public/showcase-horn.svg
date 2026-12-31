@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1434" height="96" viewBox="-3 -3 1434 96" role="img" aria-label="Symmetrical Azure bull horns">
+  <title>Symmetrical Azure bull horns above the Showcase card</title>
+  <defs>
+    <linearGradient id="cardFill" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#35c6f4"/>
+      <stop offset="36%" stop-color="#1c9fe4"/>
+      <stop offset="72%" stop-color="#2589ce"/>
+      <stop offset="100%" stop-color="#354473"/>
+    </linearGradient>
+    <!-- Clip only the lower join to the exact card side edges; horn tips remain untouched. -->
+    <clipPath id="cardJoinClip" clipPathUnits="userSpaceOnUse">
+      <path d="M-3 -3 H1431 V70 H1428 V96 H0 V70 H-3 Z"/>
+    </clipPath>
+    <!-- Keep the original blue gradient only inside the two mirrored horn caps. -->
+    <clipPath id="hornColorClip" clipPathUnits="userSpaceOnUse">
+      <!-- The blue fill is restricted to the single rounded horn lobe. -->
+      <path d="M-1 39
+        C-1 17 7 0 19 0
+        C27 0 33 32 36 32
+        C41 35 45 40 46 47
+        C48 55 44 61 37 64
+        C28 64 19 59 11 52
+        C5 47 1 42 -1 39 Z"/>
+      <!-- Exact explicit mirror of the left lobe. -->
+      <path d="M1429 39
+        C1429 17 1421 0 1409 0
+        C1401 0 1395 32 1392 32
+        C1387 35 1383 40 1382 47
+        C1380 55 1384 61 1391 64
+        C1400 64 1409 59 1417 52
+        C1423 47 1427 42 1429 39 Z"/>
+      <!-- Add the former inner-highlight silhouettes to the mask itself.
+           This makes cardFill cover their full union with no second paint layer. -->
+      <path d="M21 31
+    C14 31 8 35 5 42
+    C2 50 4 59 7 66
+    C11 74 18 78 25 77
+    C33 76 40 70 43 62
+    C46 55 43 49 39 46
+    C36 43 33 43 30 45
+    C28.5 46.2 27.3 45.8 26.8 44.2
+    C26 41.6 27 38 25.6 35
+    C24.5 32.5 23 31 21 31 Z"/>
+      <path d="M1407 31
+    C1414 31 1420 35 1423 42
+    C1426 50 1424 59 1421 66
+    C1417 74 1410 78 1403 77
+    C1395 76 1388 70 1385 62
+    C1382 55 1385 49 1389 46
+    C1392 43 1395 43 1398 45
+    C1399.5 46.2 1400.7 45.8 1401.2 44.2
+    C1402 41.6 1401 38 1402.4 35
+    C1403.5 32.5 1405 31 1407 31 Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Artwork is scaled inside the unchanged viewBox; the lower edge remains joined by card overlap. -->
+  <g clip-path="url(#cardJoinClip)">
+  <g transform="translate(714 47) scale(0.9958158996 0.9375) translate(-714 -45)">
+  <!-- Dark indigo base: the center merges with the Showcase heading background. -->
+  <path d="M0 93 C0 86 10 82 10 75 C10 65 -1 53 -1 39 C-1 17 7 0 19 0 C27 0 33 32 36 32 C45 32 55 30 64 30 H1364 C1373 30 1383 32 1392 32 C1395 32 1401 0 1409 0 C1421 0 1429 17 1429 39 C1429 53 1418 65 1418 75 C1418 82 1428 86 1428 93 Z" fill="#354473" stroke="none"/>
+
+  <!-- Preserve the original gradient only within mirrored left and right horn caps. -->
+  <path d="M0 93 C0 86 10 82 10 75 C10 65 -1 53 -1 39 C-1 17 7 0 19 0 C27 0 33 32 36 32 C45 32 55 30 64 30 H1364 C1373 30 1383 32 1392 32 C1395 32 1401 0 1409 0 C1421 0 1429 17 1429 39 C1429 53 1418 65 1418 75 C1418 82 1428 86 1428 93 Z" fill="url(#cardFill)" stroke="none" clip-path="url(#hornColorClip)"/>
+
+  <!-- The former radial overlay shapes are now part of hornColorClip.
+       cardFill is painted once across the complete union for a continuous gradient. -->
+
+  <!-- One uninterrupted vertical gradient fills the exact mirrored horn silhouettes. -->
+
+  <!-- One continuous mirrored outline, ending exactly at the card's two upper side corners. -->
+  <path
+    d="M0 93
+       C0 86 10 82 10 75
+       C10 65 -1 53 -1 39
+       C-1 17 7 0 19 0
+       C27 0 33 32 36 32
+       C45 32 55 30 64 30
+       H1364
+       C1373 30 1383 32 1392 32
+       C1395 32 1401 0 1409 0
+       C1421 0 1429 17 1429 39
+       C1429 53 1418 65 1418 75
+       C1418 82 1428 86 1428 93"
+    fill="none"
+    stroke="#354473"
+    stroke-width="1.6"
+    stroke-linecap="butt"
+    stroke-linejoin="round"
+    vector-effect="non-scaling-stroke"
+  />
+  </g>
+  </g>
+</svg>

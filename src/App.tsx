@@ -24,8 +24,9 @@ function App(){
  const {page,setPage,goBack,resetToHome,data,loading,search,setSearch,dialog,setDialog,toast,selectedProjectId,selectedTaskId,selectedIdeaId,selectedWaitingId,budgetLimits,setBudgetLimits,financialCushion,headerConfig,logoConfig,showcaseImages,performers,performersLoaded,personalizationLoaded,savePerformers,saveHeaderConfig,saveLogoConfig,saveShowcaseImages,add,edit,openProject,afterSave,saveProjectShowcase,remove,restore,exportData,importData,openTasks,late,openTask,openIdea,openWaiting}=useAppController();
  const childBackHandlerRef=useRef<(()=>boolean)|null>(null);
  const registerChildBackHandler=useCallback((handler:()=>boolean)=>{
+  const previous=childBackHandlerRef.current;
   childBackHandlerRef.current=handler;
-  return ()=>{if(childBackHandlerRef.current===handler)childBackHandlerRef.current=null};
+  return ()=>{if(childBackHandlerRef.current===handler)childBackHandlerRef.current=previous};
  },[]);
  const handleSystemBack=useCallback(()=>runBackHandlers([
   ()=>{if(dialog){setDialog(null);return true;}return false;},
@@ -52,7 +53,7 @@ function App(){
  return <div className={'app-shell '+(['finance','life','collection'].includes(page)?'finance-shell':'')}>
   {page!=='finance'&&page!=='life'&&page!=='collection'&&<header className="topbar azure-masthead"><HeaderComposition config={headerConfig} logoConfig={logoConfig}/></header>}
   <main className="main-content">{loading?<div className="loading-state">Поднимаю наши проекты…</div>:<>
-   {page==='home'&&<Dashboard data={data} budgetLimits={budgetLimits} financialCushion={financialCushion} openTasks={openTasks} late={late} showcaseImages={showcaseImages} performers={performers} performersLoaded={performersLoaded} onSavePerformers={savePerformers} onNavigate={setPage} onAdd={add} onEdit={edit} onOpenProject={openProject}/>}
+   {page==='home'&&<Dashboard data={data} budgetLimits={budgetLimits} financialCushion={financialCushion} openTasks={openTasks} late={late} showcaseImages={showcaseImages} performers={performers} performersLoaded={performersLoaded} onSavePerformers={savePerformers} onNavigate={setPage} onAdd={add} onEdit={edit} onOpenProject={openProject} onRegisterBackHandler={registerChildBackHandler}/>}
    {page==='projects'&&<>
     {!projectFolder?<>
      <div className="section-heading page-heading"><div><div className="eyebrow">Проекты</div><h1>Направления</h1><p>Выбери папку, чтобы открыть её проекты.</p></div></div>
@@ -65,7 +66,7 @@ function App(){
     </>}
    </>}
    {page==='projectDetail'&&data.projects.find(p=>p.id===selectedProjectId)&&<ProjectDetail project={data.projects.find(p=>p.id===selectedProjectId)!} tasks={data.tasks.filter(t=>t.projectId===selectedProjectId)} ideas={data.ideas.filter(i=>i.projectId===selectedProjectId)} waiting={data.waiting.filter(w=>w.projectId===selectedProjectId)} transactions={data.transactions.filter(t=>t.projectId===selectedProjectId)} onBack={goBack} onEdit={()=>{const p=data.projects.find(p=>p.id===selectedProjectId);if(p)edit('project',p)}} onEditTask={openTask} onEditIdea={openIdea} onAddTask={()=>add('task')} onSaveShowcase={images=>saveProjectShowcase(selectedProjectId!,images)} onRegisterBackHandler={registerChildBackHandler}/>}
-   {page==='taskDetail'&&data.tasks.find(t=>t.id===selectedTaskId)&&<TaskDetail task={data.tasks.find(t=>t.id===selectedTaskId)!} project={data.projects.find(p=>p.id===data.tasks.find(t=>t.id===selectedTaskId)?.projectId)} onBack={goBack} onEdit={()=>{const task=data.tasks.find(t=>t.id===selectedTaskId);if(task)edit('task',task)}} onOpenProject={openProject}/>}
+   {page==='taskDetail'&&data.tasks.find(t=>t.id===selectedTaskId)&&<TaskDetail task={data.tasks.find(t=>t.id===selectedTaskId)!} project={data.projects.find(p=>p.id===data.tasks.find(t=>t.id===selectedTaskId)?.projectId)} onBack={goBack} onEdit={()=>{const task=data.tasks.find(t=>t.id===selectedTaskId);if(task)edit('task',task)}} onOpenProject={openProject} onRegisterBackHandler={registerChildBackHandler}/>}
    {page==='ideaDetail'&&data.ideas.find(i=>i.id===selectedIdeaId)&&<IdeaDetail idea={data.ideas.find(i=>i.id===selectedIdeaId)!} project={data.projects.find(p=>p.id===data.ideas.find(i=>i.id===selectedIdeaId)?.projectId)} onBack={goBack} onEdit={()=>{const idea=data.ideas.find(i=>i.id===selectedIdeaId);if(idea)edit('idea',idea)}} onOpenProject={openProject}/>}
    {page==='waitingDetail'&&data.waiting.find(w=>w.id===selectedWaitingId)&&<WaitingDetail item={data.waiting.find(w=>w.id===selectedWaitingId)!} project={data.projects.find(p=>p.id===data.waiting.find(w=>w.id===selectedWaitingId)?.projectId)} onBack={goBack} onEdit={()=>{const item=data.waiting.find(w=>w.id===selectedWaitingId);if(item)edit('waiting',item)}} onOpenProject={openProject}/>}
    {page==='tasks'&&<ListPage kind="task" title="Задачи" description="Конкретные действия и ближайшие шаги." records={data.tasks} search={search} setSearch={setSearch} onAdd={()=>add('task')} onEdit={r=>edit('task',r)} onOpen={r=>{if('tags' in r)openTask(r)}} onDelete={id=>remove('task',id)} projects={data.projects}/>}
