@@ -3538,8 +3538,37 @@ body{
  margin:0!important;
  padding:0!important;
  border:0!important;
- object-fit:fill!important;
- object-position:center!important;
+ background:linear-gradient(
+  180deg,
+  #bedcf9 0%,
+  #cee4fa 5%,
+  #c3dffa 10%,
+  #b9daf7 15%,
+  #b0d4f6 20%,
+  #6eaee8 25%,
+  #3b8bd9 30%,
+  #3484d4 35%,
+  #3080d2 45%,
+  #206bbd 50%,
+  #1c65b6 55%,
+  #1b62b2 60%,
+  #195fac 65%,
+  #1a579f 70%,
+  #1c4478 75%,
+  #1c3c68 80%,
+  #1c385f 85%,
+  #1d3255 95%,
+  #1d3255 100%
+ )!important;
+ -webkit-mask-image:url('/showcase-cow-pattern.png')!important;
+ mask-image:url('/showcase-cow-pattern.png')!important;
+ -webkit-mask-size:100% 100%!important;
+ mask-size:100% 100%!important;
+ -webkit-mask-position:center!important;
+ mask-position:center!important;
+ -webkit-mask-repeat:no-repeat!important;
+ mask-repeat:no-repeat!important;
+ mask-mode:alpha!important;
  opacity:1!important;
  filter:none!important;
  box-shadow:none!important;
@@ -3560,3 +3589,7 @@ body{
  position:relative!important;
  z-index:2!important;
 }
+
+
+/* Showcase cowhide test: inset the photo surface to reveal the approved pattern. */
+.showcase-stage{padding:12px 16px 16px!important}

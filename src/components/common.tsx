@@ -76,7 +76,7 @@ export function ShowcaseGallery({images,title='Витрина',description='Из
   <img className="showcase-outer-cap" src="/showcase-horn.svg" alt="" aria-hidden="true" draggable={false}/>
   <section className="showcase-gallery" aria-label="Витрина">
    <div className="showcase-pattern-clip" aria-hidden="true">
-    <img className="showcase-cow-pattern" src="/showcase-cow-pattern.png" alt="" draggable={false}/>
+    <div className="showcase-cow-pattern" aria-hidden="true"/>
    </div>
    <div className="showcase-body">
      <div className="showcase-heading">
