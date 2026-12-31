@@ -3,24 +3,10 @@
   <defs>
     <linearGradient id="cardFill" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#35c6f4"/>
-      <stop offset="28%" stop-color="#168fdc"/>
-      <stop offset="72%" stop-color="#287fc6"/>
+      <stop offset="36%" stop-color="#1c9fe4"/>
+      <stop offset="72%" stop-color="#2589ce"/>
       <stop offset="100%" stop-color="#354473"/>
     </linearGradient>
-    <!-- Blended cyan highlight over the inner lower area, based on the user's markup. -->
-    <!-- Shared user-space gradients keep the inner cyan wash smooth and perfectly mirrored. -->
-    <radialGradient id="hornInnerTintLeft" gradientUnits="userSpaceOnUse" cx="24.5" cy="55" r="34">
-      <stop offset="0%" stop-color="#00bbfe" stop-opacity=".96"/>
-      <stop offset="42%" stop-color="#00bbfe" stop-opacity=".88"/>
-      <stop offset="76%" stop-color="#00bbfe" stop-opacity=".52"/>
-      <stop offset="100%" stop-color="#00bbfe" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="hornInnerTintRight" gradientUnits="userSpaceOnUse" cx="1403.5" cy="55" r="34">
-      <stop offset="0%" stop-color="#00bbfe" stop-opacity=".96"/>
-      <stop offset="42%" stop-color="#00bbfe" stop-opacity=".88"/>
-      <stop offset="76%" stop-color="#00bbfe" stop-opacity=".52"/>
-      <stop offset="100%" stop-color="#00bbfe" stop-opacity="0"/>
-    </radialGradient>
     <!-- Clip only the lower join to the exact card side edges; horn tips remain untouched. -->
     <clipPath id="cardJoinClip" clipPathUnits="userSpaceOnUse">
       <path d="M-3 -3 H1431 V70 H1428 V96 H0 V70 H-3 Z"/>
@@ -43,34 +29,6 @@
         C1380 55 1384 61 1391 64
         C1400 64 1409 59 1417 52
         C1423 47 1427 42 1429 39 Z"/>
-      <!-- Lower inner fill traced from the user's cyan-marked reference; rounded double-lobe contour. -->
-      <path d="M9.5 26.8
-        C5.5 30.5 4.2 36 5.1 42
-        C6 49 7 56 8.2 60.8
-        C10.2 66 15.4 70.8 20.2 72.9
-        C25.5 75 30 74.4 32.5 71.9
-        C36.3 68.3 41.8 64 42.8 60.1
-        C44 56 43.9 52.4 43.1 52.7
-        C42.2 49.7 38.7 47 35.2 45.8
-        C31.5 44.5 28 47.8 25.4 50.1
-        C24.2 49.8 23.5 48.7 23.7 47.6
-        C23.5 43.7 23.3 39.7 23.1 36.2
-        C22.8 32.2 20.5 28.9 17.8 26.7
-        C15 25.7 12 25.8 9.5 26.8 Z"/>
-      <!-- Exact mirrored lower inner fill for the right horn. -->
-      <path d="M1418.5 26.8
-        C1422.5 30.5 1423.8 36 1422.9 42
-        C1422 49 1421 56 1419.8 60.8
-        C1417.8 66 1412.6 70.8 1407.8 72.9
-        C1402.5 75 1398 74.4 1395.5 71.9
-        C1391.7 68.3 1386.2 64 1385.2 60.1
-        C1384 56 1384.1 52.4 1384.9 52.7
-        C1385.8 49.7 1389.3 47 1392.8 45.8
-        C1396.5 44.5 1400 47.8 1402.6 50.1
-        C1403.8 49.8 1404.5 48.7 1404.3 47.6
-        C1404.5 43.7 1404.7 39.7 1404.9 36.2
-        C1405.2 32.2 1407.5 28.9 1410.2 26.7
-        C1413 25.7 1416 25.8 1418.5 26.8 Z"/>
     </clipPath>
   </defs>
 
@@ -83,29 +41,7 @@
   <!-- Preserve the original gradient only within mirrored left and right horn caps. -->
   <path d="M0 93 C0 86 10 82 10 75 C10 65 -1 53 -1 39 C-1 17 7 0 19 0 C27 0 33 32 36 32 C45 32 55 30 64 30 H1364 C1373 30 1383 32 1392 32 C1395 32 1401 0 1409 0 C1421 0 1429 17 1429 39 C1429 53 1418 65 1418 75 C1418 82 1428 86 1428 93 Z" fill="url(#cardFill)" stroke="none" clip-path="url(#hornColorClip)"/>
 
-  <!-- Soft inner cyan wash. The second path is an exact horizontal mirror of the first. -->
-  <!-- Stronger inner cyan patch with a small rounded inward dip on its inner edge. -->
-  <path d="M22 31
-    C15 31 9 35 6 42
-    C3 49 4 58 7 65
-    C11 73 18 77 25 76
-    C33 75 40 69 43 61
-    C45 55 43 49 39 46
-    C36 43 33 43 30 45
-    C28 46 27 45 27 42
-    C27 37 26 33 22 31 Z"
-    fill="url(#hornInnerTintLeft)" clip-path="url(#hornColorClip)"/>
-  <!-- Exact horizontal mirror of the left cyan patch. -->
-  <path d="M1406 31
-    C1413 31 1419 35 1422 42
-    C1425 49 1424 58 1421 65
-    C1417 73 1410 77 1403 76
-    C1395 75 1388 69 1385 61
-    C1383 55 1385 49 1389 46
-    C1392 43 1395 43 1398 45
-    C1400 46 1401 45 1401 42
-    C1401 37 1402 33 1406 31 Z"
-    fill="url(#hornInnerTintRight)" clip-path="url(#hornColorClip)"/>
+  <!-- One uninterrupted vertical gradient fills the exact mirrored horn silhouettes. -->
 
   <!-- One continuous mirrored outline, ending exactly at the card's two upper side corners. -->
   <path
